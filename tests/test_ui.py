@@ -1,7 +1,8 @@
-"""Tests for FastAPI Web Radar Dashboard."""
+"""Tests for FastAPI Web Radar Dashboard and Strike Studio."""
 
 from fastapi.testclient import TestClient
 from src.ui.app import app
+from src.storage.database import Database
 
 client = TestClient(app)
 
@@ -11,6 +12,7 @@ def test_dashboard_html_render():
     assert response.status_code == 200
     assert "Remote AI Contract Radar" in response.text
     assert "Alaa Eddine Roucadi" in response.text
+    assert "Apex Terminal" in response.text
 
 
 def test_api_leads_endpoint():
@@ -19,6 +21,10 @@ def test_api_leads_endpoint():
     data = response.json()
     assert "leads" in data
     assert "count" in data
+    if data["leads"]:
+        lead = data["leads"][0]
+        assert "pitch_pack" in lead
+        assert "inmail_hook" in lead["pitch_pack"]
 
 
 def test_api_stats_endpoint():
@@ -28,3 +34,42 @@ def test_api_stats_endpoint():
     assert "total_active_contracts" in data
     assert "high_yield_contracts" in data
     assert "tier_a_opportunities" in data
+
+
+def test_api_deal_simulator():
+    response = client.get("/api/simulator?target_rate=950&billable_days=218")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["target_rate_eur"] == 950.0
+    assert data["billable_days"] == 218
+    assert data["annual_gross_eur"] == 950.0 * 218
+    assert "qualifying_contracts_count" in data
+
+
+def test_api_lead_detail_and_status_update():
+    leads_res = client.get("/api/leads")
+    leads = leads_res.json().get("leads", [])
+    if not leads:
+        return
+    lead_id = leads[0]["posting_id"]
+
+    # 1. Fetch detail
+    detail_res = client.get(f"/api/lead/{lead_id}")
+    assert detail_res.status_code == 200
+    detail = detail_res.json()
+    assert detail["posting_id"] == lead_id
+    assert "pitch_pack" in detail
+    assert "b2b_proposal" in detail["pitch_pack"]
+    assert "killer_questions" in detail["pitch_pack"]
+
+    # 2. Update status to shortlisted
+    status_res = client.post(f"/api/lead/{lead_id}/status", json={"status": "shortlisted"})
+    assert status_res.status_code == 200
+    assert status_res.json()["new_status"] == "shortlisted"
+
+    # 3. Verify in detail
+    updated = client.get(f"/api/lead/{lead_id}").json()
+    assert updated["status"] == "shortlisted"
+
+    # Reset back to active
+    client.post(f"/api/lead/{lead_id}/status", json={"status": "active"})

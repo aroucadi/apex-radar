@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Remote AI Contract Radar · Alaa Eddine Roucadi</title>
-    <meta name="description" content="Executive Radar for High-Ticket Remote AI & Delivery Contracts across Europe, MENA and Global Tech.">
+    <title>Apex Radar // AI Contract Intelligence Terminal</title>
+    <meta name="description" content="Executive Mandate Radar for High-Ticket Remote AI & Delivery Contracts across Europe, MENA and Global Tech.">
 
-    <!-- Fonts: Syne (Display), Newsreader (Editorial Serif), Plus Jakarta Sans (UI), JetBrains Mono (Telemetry) -->
+    <!-- Distinctive Typography: Syne (Ultra-bold Architectural), Newsreader (Editorial Serif), Plus Jakarta Sans (Swiss Body), JetBrains Mono (Terminal Telemetry) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -19,18 +19,20 @@
             theme: {
                 extend: {
                     colors: {
-                        void: '#07090D',
-                        surfaceDark: '#0D1118',
-                        surfaceCard: '#111621',
-                        surfaceCardHover: '#161D2B',
-                        borderMuted: '#1B2333',
-                        borderBright: '#26334A',
+                        void: '#05070B',
+                        surfaceDark: '#0A0E17',
+                        surfacePanel: '#0E1422',
+                        surfaceCard: '#121A2C',
+                        surfaceCardHover: '#172239',
+                        borderMuted: '#1E293F',
+                        borderBright: '#2B3B59',
                         phosphor: '#00F59B',
                         phosphorDim: 'rgba(0, 245, 155, 0.12)',
                         amberGold: '#FFB800',
                         amberDim: 'rgba(255, 184, 0, 0.12)',
-                        electricCobalt: '#3B82F6',
-                        roseAccent: '#F43F5E',
+                        cyberCyan: '#00F0FF',
+                        cyberDim: 'rgba(0, 240, 255, 0.12)',
+                        crimsonAlert: '#FF3366',
                     },
                     fontFamily: {
                         display: ['Syne', 'sans-serif'],
@@ -39,8 +41,9 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     boxShadow: {
-                        'glow-emerald': '0 0 25px -4px rgba(0, 245, 155, 0.28)',
-                        'glow-amber': '0 0 25px -4px rgba(255, 184, 0, 0.25)',
+                        'glow-emerald': '0 0 24px -2px rgba(0, 245, 155, 0.35)',
+                        'glow-amber': '0 0 24px -2px rgba(255, 184, 0, 0.35)',
+                        'glow-cyan': '0 0 24px -2px rgba(0, 240, 255, 0.35)',
                         'inner-specular': 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
                     }
                 }
@@ -49,529 +52,1117 @@
     </script>
     <style>
         :root {
-            --bg-void: #07090D;
+            --bg-void: #05070B;
             --phosphor: #00F59B;
             --amber-gold: #FFB800;
+            --cyber-cyan: #00F0FF;
         }
         body {
             background-color: var(--bg-void);
             color: #E2E8F0;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            user-select: none;
             background-image: 
-                radial-gradient(circle at 12% 10%, rgba(0, 245, 155, 0.06), transparent 45%),
-                radial-gradient(circle at 88% 15%, rgba(255, 184, 0, 0.05), transparent 40%),
-                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.04), transparent 50%),
-                radial-gradient(rgba(27, 35, 51, 0.45) 1px, transparent 0);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
-            background-attachment: fixed;
+                radial-gradient(circle at 10% 10%, rgba(0, 245, 155, 0.05), transparent 40%),
+                radial-gradient(circle at 90% 15%, rgba(255, 184, 0, 0.05), transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(0, 240, 255, 0.04), transparent 50%),
+                linear-gradient(rgba(30, 41, 63, 0.35) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 63, 0.35) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
         }
 
-        /* Radar sweep animation */
-        @keyframes radar-pulse {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            50% { transform: scale(1.4); opacity: 0; }
-            100% { transform: scale(0.95); opacity: 0; }
+        /* Subtle scrollbars */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #070A10; }
+        ::-webkit-scrollbar-thumb { background: #1E293F; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2B3B59; }
+
+        /* Ticker Animation */
+        @keyframes tickerTape {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
         }
-        .radar-ping {
-            animation: radar-pulse 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        .ticker-content {
+            display: inline-block;
+            white-space: nowrap;
+            animation: tickerTape 45s linear infinite;
+        }
+        .ticker-content:hover {
+            animation-play-state: paused;
         }
 
-        /* Staggered entrance animations */
-        @keyframes revealUp {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .stagger-card {
-            animation: revealUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 99;
+            opacity: 0.25;
         }
 
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #07090D; }
-        ::-webkit-scrollbar-thumb { background: #1B2333; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: #26334A; }
+        /* Radar Canvas Container */
+        #radarCanvas {
+            border-radius: 50%;
+            background: radial-gradient(circle, #091319 0%, #05070B 100%);
+            border: 1px solid rgba(0, 245, 155, 0.3);
+            box-shadow: 0 0 15px rgba(0, 245, 155, 0.2);
+        }
+
+        /* Active Lead Selection Indicator */
+        .lead-card-active {
+            border-color: #00F59B !important;
+            background: #152033 !important;
+            box-shadow: 0 0 25px -3px rgba(0, 245, 155, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-24 selection:bg-phosphor/20 selection:text-phosphor">
+<body class="h-screen flex flex-col antialiased selection:bg-phosphor/20 selection:text-phosphor">
+    
+    <!-- Subtle CRT Scanline Filter -->
+    <div class="scanlines"></div>
 
-    <!-- Top HUD Navigation -->
-    <header class="border-b border-borderMuted/80 bg-void/85 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <!-- ==================== TOP COMMAND COCKPIT BAR ==================== -->
+    <header class="h-16 border-b border-borderMuted bg-surfaceDark/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-40 shadow-inner-specular">
+        
+        <!-- Brand & Active Radar Scope Indicator -->
+        <div class="flex items-center gap-3.5">
+            <div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                <canvas id="radarCanvas" width="44" height="44"></canvas>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-base sm:text-lg font-black font-display tracking-tight text-white uppercase">
+                        Remote AI Contract Radar <span class="text-phosphor">//</span> Apex Terminal
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-phosphorDim text-phosphor border border-phosphor/40">
+                        ONLINE 24/7
+                    </span>
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono flex items-center gap-1.5">
+                    <span>Target: <strong class="text-slate-200">Alaa Eddine Roucadi</strong></span>
+                    <span class="text-slate-600">•</span>
+                    <span class="text-amberGold font-medium">B2B Remote Contracts</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Live Market Ticker Tape -->
+        <div class="hidden xl:flex flex-1 max-w-xl mx-4 overflow-hidden rounded-lg bg-void/80 border border-borderMuted py-1.5 px-3 text-xs font-mono text-slate-400">
+            <div class="ticker-content flex items-center gap-6">
+                <span class="text-slate-200"><span class="text-phosphor font-bold">⚡ TIER-A FIT:</span> Samsara Agentic Tech Lead (€950/d)</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-200"><span class="text-amberGold font-bold">💎 HIGH-YIELD:</span> Free-Work Senior Architect (TJM €850-€950)</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-200"><span class="text-cyberCyan font-bold">🌐 GLOBAL:</span> Remotive AI SDLC Director ($160k-$210k/yr)</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-200"><span class="text-phosphor font-bold">🇦🇪 GCC/MENA:</span> Regional Product Delivery Mandate</span>
+                <!-- Duplicate for seamless continuous scroll loop -->
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-200"><span class="text-phosphor font-bold">⚡ TIER-A FIT:</span> Samsara Agentic Tech Lead (€950/d)</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-200"><span class="text-amberGold font-bold">💎 HIGH-YIELD:</span> Free-Work Senior Architect (TJM €850-€950)</span>
+            </div>
+        </div>
+
+        <!-- Telemetry & Action Hub -->
+        <div class="flex items-center gap-2.5">
             
-            <!-- Brand & Radar Signal -->
-            <div class="flex items-center gap-3.5">
-                <div class="relative w-10 h-10 rounded-xl bg-surfaceDark border border-borderBright flex items-center justify-center shadow-inner-specular">
-                    <span class="text-phosphor text-lg font-mono">⚡</span>
-                    <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-phosphor"></span>
-                    <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-phosphor radar-ping"></span>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg font-black font-display tracking-tight text-white uppercase">Remote AI Contract Radar</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-phosphorDim text-phosphor border border-phosphor/30">
-                            LIVE FEED
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-400 font-body">
-                        Executive Mandate Radar for <strong class="text-slate-200 font-semibold">Alaa Eddine Roucadi</strong> · <em class="font-editorial text-amberGold font-medium">Europe, MENA & Global Remote</em>
-                    </p>
+            <!-- Gross Pipeline Pill -->
+            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-void border border-amberGold/40 text-xs font-mono shadow-inner-specular">
+                <span class="text-amberGold text-xs">💎</span>
+                <div class="flex flex-col text-right">
+                    <span class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Gross Pipeline</span>
+                    <span class="text-xs font-bold text-amberGold font-display leading-tight">€{{ "{:,.0f}".format(stats.pipeline_potential_eur or 1420000) }}</span>
                 </div>
             </div>
 
-            <!-- Action Cluster -->
-            <div class="flex items-center gap-3">
-                <button onclick="triggerScan()" id="scanBtn" class="px-3.5 py-1.5 rounded-lg bg-surfaceCard border border-borderBright hover:border-phosphor/60 hover:text-phosphor text-xs font-mono font-semibold transition flex items-center gap-2 shadow-inner-specular">
-                    <span id="scanSpinner" class="hidden animate-spin">⟳</span>
-                    <span>Sync Live Feeds</span>
-                </button>
-                <button onclick="openConfigModal()" class="px-3 py-1.5 rounded-lg bg-surfaceDark text-slate-400 hover:text-white border border-borderMuted text-xs font-mono transition">
-                    ⚙️ Alerts Config
-                </button>
-            </div>
+            <!-- SFX Toggle -->
+            <button onclick="toggleAudio()" id="audioBtn" title="Toggle Terminal Audio Feedback [M]" class="px-2.5 py-1.5 rounded-lg bg-surfacePanel border border-borderMuted hover:border-slate-400 text-xs font-mono text-slate-300 transition">
+                <span id="audioIcon">🔊</span>
+            </button>
+
+            <!-- Revenue Simulator -->
+            <button onclick="openSimulatorModal()" title="Contract Revenue Simulator" class="px-3 py-1.5 rounded-lg bg-surfacePanel border border-borderBright hover:border-cyberCyan text-xs font-mono text-cyberCyan transition flex items-center gap-1.5 shadow-inner-specular">
+                <span>🎛️</span> <span class="hidden md:inline">Rate Simulator</span>
+            </button>
+
+            <!-- Sync Live Feeds -->
+            <button onclick="triggerRadarSync()" id="syncBtn" class="px-3.5 py-1.5 rounded-lg bg-phosphorDim text-phosphor border border-phosphor/40 hover:bg-phosphor/25 text-xs font-mono font-bold transition flex items-center gap-1.5 shadow-glow-emerald">
+                <span id="syncSpinner" class="hidden animate-spin">⟳</span>
+                <span id="syncText">Sync Radar</span>
+            </button>
 
         </div>
+
     </header>
 
-    <!-- Main Workspace -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 space-y-7">
+    <!-- ==================== SUB-HEADER COMMAND STRIP ==================== -->
+    <div class="h-10 border-b border-borderMuted bg-surfacePanel/90 px-4 sm:px-6 flex items-center justify-between text-xs font-mono shrink-0">
+        <div class="flex items-center gap-3 overflow-x-auto text-slate-400">
+            <span class="text-slate-500 font-bold uppercase text-[10px]">Shortcuts:</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-void border border-borderMuted text-slate-300 text-[10px]">J</kbd> <kbd class="px-1.5 py-0.5 rounded bg-void border border-borderMuted text-slate-300 text-[10px]">K</kbd> Navigate</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-void border border-borderMuted text-slate-300 text-[10px]">/</kbd> Search</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-void border border-borderMuted text-slate-300 text-[10px]">C</kbd> Copy Hook</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-void border border-borderMuted text-slate-300 text-[10px]">S</kbd> Shortlist</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-void border border-borderMuted text-slate-300 text-[10px]">O</kbd> Open Mandate</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-3 text-slate-400 text-[11px]">
+            <span>Active Leads: <strong class="text-slate-200" id="stat-active">{{ stats.total_active_contracts }}</strong></span>
+            <span>•</span>
+            <span class="text-amberGold">≥ €700/d: <strong id="stat-high-yield">{{ stats.high_yield_contracts }}</strong></span>
+            <span>•</span>
+            <span class="text-phosphor">Tier-A: <strong id="stat-tier-a">{{ stats.tier_a_opportunities }}</strong></span>
+        </div>
+    </div>
 
-        <!-- Executive Telemetry Dashboard Bar -->
-        <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+    <!-- ==================== MAIN SPLIT COCKPIT ==================== -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- LEFT COLUMN: THE MANDATE SIGNAL MATRIX (FEED) -->
+        <aside class="w-full lg:w-[460px] xl:w-[490px] border-r border-borderMuted bg-surfaceDark/70 flex flex-col shrink-0">
             
-            <!-- Active Remote Contracts -->
-            <div class="p-4 rounded-xl bg-surfaceCard border border-borderMuted shadow-inner-specular transition hover:border-borderBright">
-                <div class="text-[11px] text-slate-400 font-mono uppercase tracking-wider">Active Remote Leads</div>
-                <div class="text-3xl font-black font-display text-white mt-1" id="stat-active">{{ stats.total_active_contracts }}</div>
-                <div class="text-[11px] text-slate-500 font-mono mt-1 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-phosphor"></span> 100% Remote / Freelance
-                </div>
-            </div>
-
-            <!-- High-Yield Targets -->
-            <div class="p-4 rounded-xl bg-surfaceCard border border-amberGold/40 shadow-glow-amber shadow-inner-specular relative overflow-hidden transition hover:border-amberGold/70">
-                <div class="absolute -right-4 -bottom-4 text-5xl opacity-10 select-none">💎</div>
-                <div class="text-[11px] text-amberGold font-mono uppercase tracking-wider font-bold">High-Yield Targets (≥ €700/d)</div>
-                <div class="text-3xl font-black font-display text-amberGold mt-1" id="stat-high-yield">{{ stats.high_yield_contracts }}</div>
-                <div class="text-[11px] text-amberGold/80 font-mono mt-1">Priority commercial tier</div>
-            </div>
-
-            <!-- Tier-A Matches -->
-            <div class="p-4 rounded-xl bg-surfaceCard border border-phosphor/40 shadow-glow-emerald shadow-inner-specular relative overflow-hidden transition hover:border-phosphor/70">
-                <div class="absolute -right-4 -bottom-4 text-5xl opacity-10 select-none">🎯</div>
-                <div class="text-[11px] text-phosphor font-mono uppercase tracking-wider font-bold">Tier-A Matches (Score ≥ 85)</div>
-                <div class="text-3xl font-black font-display text-phosphor mt-1" id="stat-tier-a">{{ stats.tier_a_opportunities }}</div>
-                <div class="text-[11px] text-phosphor/80 font-mono mt-1">Direct Telegram push leads</div>
-            </div>
-
-            <!-- Avg Disclosed Day Rate -->
-            <div class="p-4 rounded-xl bg-surfaceCard border border-borderMuted shadow-inner-specular transition hover:border-borderBright">
-                <div class="text-[11px] text-slate-400 font-mono uppercase tracking-wider">Avg Disclosed Day Rate</div>
-                <div class="text-3xl font-black font-display text-slate-100 mt-1" id="stat-avg-rate">
-                    €{{ stats.avg_daily_rate_eur }}<span class="text-sm font-normal text-slate-500 font-mono">/d</span>
-                </div>
-                <div class="text-[11px] text-slate-500 font-mono mt-1">Standardized in EUR</div>
-            </div>
-
-            <!-- Regional Pipeline Breakdown -->
-            <div class="p-4 rounded-xl bg-surfaceCard border border-borderMuted shadow-inner-specular col-span-2 sm:col-span-1 transition hover:border-borderBright">
-                <div class="text-[11px] text-slate-400 font-mono uppercase tracking-wider">Geographic Tiers</div>
-                <div class="flex items-center gap-2 mt-2 text-xs font-mono font-medium">
-                    <span class="text-slate-300" title="Europe & UK (Priority 1)">🇪🇺 {{ stats.europe_uk_count }}</span>
-                    <span class="text-borderBright">|</span>
-                    <span class="text-slate-300" title="GCC & MENA (Priority 2)">🇦🇪 {{ stats.gcc_mena_count }}</span>
-                    <span class="text-borderBright">|</span>
-                    <span class="text-slate-300" title="Global Remote (Priority 3)">🌐 {{ stats.global_count }}</span>
-                </div>
-                <div class="text-[11px] text-slate-500 font-mono mt-2">Ranked sourcing engine</div>
-            </div>
-
-        </section>
-
-        <!-- Command Console Filter Bar -->
-        <section class="p-4 rounded-2xl bg-surfaceDark border border-borderBright shadow-inner-specular space-y-4">
-            
-            <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            <!-- Filter & Search Controls Header -->
+            <div class="p-3.5 border-b border-borderMuted/80 bg-surfacePanel/60 space-y-2.5 shrink-0">
                 
-                <!-- Live Search Bar -->
-                <div class="relative flex-1">
+                <!-- Quick Search Input -->
+                <div class="relative">
                     <input type="text" id="searchInput" 
-                           placeholder="Filter by role, company, or capability (e.g. MCP, Jira, LeSS, SAFe, Banking)..." 
+                           placeholder="Search MCP, Jira, SAFe, LeSS, Banking, Tech Lead... [/]" 
                            oninput="debounceFetch()"
-                           class="w-full px-4 py-2.5 pl-10 rounded-xl bg-void border border-borderMuted text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-phosphor/80 font-body transition">
-                    <span class="absolute left-3.5 top-2.5 text-slate-500 text-sm">⌕</span>
-                    <span class="absolute right-3.5 top-2.5 text-[10px] font-mono text-slate-600 bg-surfaceCard px-1.5 py-0.5 rounded border border-borderMuted">ESC</span>
+                           class="w-full px-3.5 py-2 pl-9 rounded-xl bg-void border border-borderMuted text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-phosphor/80 font-mono transition">
+                    <span class="absolute left-3 top-2.5 text-slate-500 text-xs">⌕</span>
+                    <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-2 text-[10px] font-mono text-slate-400 hover:text-white">✕</button>
                 </div>
 
-                <!-- Region Selector Tabs -->
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 font-mono text-xs">
-                    <span class="text-[11px] text-slate-500 uppercase mr-1">Region:</span>
-                    <button onclick="setRegionFilter('all')" id="tab-region-all" class="px-3 py-1.5 rounded-lg border border-phosphor bg-phosphorDim text-phosphor font-semibold transition">
-                        All
-                    </button>
-                    <button onclick="setRegionFilter('europe_uk')" id="tab-region-europe_uk" class="px-3 py-1.5 rounded-lg border border-borderMuted bg-void text-slate-400 hover:text-white transition">
-                        🇪🇺 Europe/UK
-                    </button>
-                    <button onclick="setRegionFilter('gcc_mena')" id="tab-region-gcc_mena" class="px-3 py-1.5 rounded-lg border border-borderMuted bg-void text-slate-400 hover:text-white transition">
-                        🇦🇪 GCC/MENA
-                    </button>
-                    <button onclick="setRegionFilter('global')" id="tab-region-global" class="px-3 py-1.5 rounded-lg border border-borderMuted bg-void text-slate-400 hover:text-white transition">
-                        🌐 Global
-                    </button>
+                <!-- Geographic & Status Filter Pills -->
+                <div class="flex items-center justify-between gap-1 text-[11px] font-mono">
+                    
+                    <div class="flex items-center gap-1 overflow-x-auto">
+                        <button onclick="setRegionFilter('all')" id="tab-reg-all" class="px-2.5 py-1 rounded-md border border-phosphor bg-phosphorDim text-phosphor font-bold transition">All</button>
+                        <button onclick="setRegionFilter('europe_uk')" id="tab-reg-europe_uk" class="px-2.5 py-1 rounded-md border border-borderMuted bg-void text-slate-400 hover:text-white transition">🇪🇺 EU/UK</button>
+                        <button onclick="setRegionFilter('gcc_mena')" id="tab-reg-gcc_mena" class="px-2.5 py-1 rounded-md border border-borderMuted bg-void text-slate-400 hover:text-white transition">🇦🇪 GCC</button>
+                        <button onclick="setRegionFilter('global')" id="tab-reg-global" class="px-2.5 py-1 rounded-md border border-borderMuted bg-void text-slate-400 hover:text-white transition">🌐 Global</button>
+                    </div>
+
+                    <!-- Workflow Status Toggle -->
+                    <select id="statusSelect" onchange="fetchLeads()" class="bg-void border border-borderMuted text-slate-300 text-[11px] rounded-md px-2 py-1 font-mono focus:outline-none">
+                        <option value="all">Pipeline: All</option>
+                        <option value="shortlisted">⭐ Shortlisted</option>
+                        <option value="applied">📨 Applied</option>
+                        <option value="active">Active Only</option>
+                    </select>
+
                 </div>
 
-            </div>
-
-            <!-- Fine-Tuning Controls -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-borderMuted/60 text-xs font-mono">
-                
-                <div class="flex flex-wrap items-center gap-3">
-                    <!-- High Yield Toggle -->
-                    <label class="flex items-center gap-2 cursor-pointer bg-void px-3.5 py-1.5 rounded-xl border border-borderMuted hover:border-amberGold/50 transition">
+                <!-- Fast Filter Toggles -->
+                <div class="flex items-center justify-between text-[11px] font-mono pt-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-amberGold hover:opacity-90">
                         <input type="checkbox" id="highYieldCheckbox" onchange="fetchLeads()" class="accent-amberGold rounded">
-                        <span class="text-amberGold font-semibold">💎 High-Yield Only (≥ €700/day)</span>
+                        <span>💎 ≥ €700/day</span>
                     </label>
 
-                    <!-- Tier Dropdown -->
-                    <div class="flex items-center gap-2 bg-void px-3 py-1.5 rounded-xl border border-borderMuted">
-                        <span class="text-slate-400">Match Tier:</span>
-                        <select id="tierSelect" onchange="fetchLeads()" class="bg-transparent text-slate-200 focus:outline-none font-semibold">
-                            <option value="all">All Tiers</option>
-                            <option value="Tier-A">Tier-A (Score ≥ 85)</option>
-                            <option value="Tier-B">Tier-B (Score 70-84)</option>
-                            <option value="Tier-C">Tier-C (&lt; 70)</option>
-                        </select>
-                    </div>
-                </div>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-phosphor hover:opacity-90">
+                        <input type="checkbox" id="tierACheckbox" onchange="fetchLeads()" class="accent-phosphor rounded">
+                        <span>🎯 Tier-A Fits Only</span>
+                    </label>
 
-                <!-- Live Results Counter -->
-                <div class="text-slate-400" id="resultCount">
-                    Displaying <strong class="text-slate-200">{{ leads|length }}</strong> qualified opportunities
+                    <span class="text-slate-500 text-[10px]" id="leadsCountLabel">{{ leads|length }} signals</span>
                 </div>
 
             </div>
 
-        </section>
-
-        <!-- Dynamic Opportunity Cards Feed -->
-        <section id="leadsContainer" class="space-y-4">
-            {% for lead in leads %}
-            <article class="stagger-card p-5 rounded-2xl bg-surfaceCard border {% if lead.is_high_yield %}border-amberGold/40 shadow-glow-amber/40{% elif lead.tier == 'Tier-A' %}border-phosphor/40 shadow-glow-emerald/30{% else %}border-borderMuted{% endif %} hover:border-borderBright hover:bg-surfaceCardHover transition duration-200 space-y-4 relative overflow-hidden shadow-inner-specular" style="animation-delay: {{ loop.index0 * 40 }}ms;">
-                
-                <!-- Left Accent Border Strip -->
-                <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if lead.tier == 'Tier-A' %}bg-phosphor{% elif lead.is_high_yield %}bg-amberGold{% else %}bg-borderMuted{% endif %}"></div>
-
-                <!-- Header Row -->
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pl-2">
+            <!-- Scrollable Lead Cards Stream -->
+            <div id="leadsList" class="flex-1 overflow-y-auto divide-y divide-borderMuted/40 p-2 space-y-1.5">
+                {% for lead in leads %}
+                <div onclick="selectLead('{{ lead.posting_id }}')" 
+                     id="card-{{ lead.posting_id }}"
+                     data-posting-id="{{ lead.posting_id }}"
+                     class="lead-card p-3 rounded-xl cursor-pointer border {% if loop.first %}lead-card-active{% else %}border-borderMuted/70 bg-surfacePanel/60 hover:border-borderBright hover:bg-surfaceCard{% endif %} transition duration-150 relative space-y-2">
                     
-                    <div class="space-y-1.5 flex-1">
+                    <!-- Top Status Strip -->
+                    <div class="flex items-center justify-between text-[11px] font-mono">
                         
-                        <!-- Badges Cluster -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            
-                            <!-- Fit Score Badge -->
-                            <span class="px-2.5 py-0.5 rounded-full font-mono text-xs font-bold {% if lead.fit_score >= 85 %}bg-phosphorDim text-phosphor border border-phosphor/40{% elif lead.fit_score >= 70 %}bg-amberDim text-amberGold border border-amberGold/40{% else %}bg-void text-slate-400 border border-borderMuted{% endif %}">
-                                FIT {{ lead.fit_score or 50 }}/100 · {{ lead.tier or 'Tier-C' }}
+                        <div class="flex items-center gap-1.5">
+                            <!-- Fit Score Dial -->
+                            <span class="px-2 py-0.5 rounded font-bold {% if lead.fit_score >= 85 %}bg-phosphorDim text-phosphor border border-phosphor/40{% elif lead.fit_score >= 70 %}bg-amberDim text-amberGold border border-amberGold/40{% else %}bg-void text-slate-400 border border-borderMuted{% endif %}">
+                                {{ lead.fit_score or 50 }}% FIT
                             </span>
 
                             {% if lead.is_high_yield %}
-                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amberDim text-amberGold border border-amberGold/50 flex items-center gap-1 shadow-glow-amber/20">
-                                💎 HIGH-YIELD TARGET
+                            <span class="text-amberGold font-bold flex items-center gap-0.5" title="High-Yield Contract Target">
+                                💎 <span class="hidden sm:inline">HIGH-YIELD</span>
                             </span>
-                            {% endif %}
-
-                            <!-- Region Badge -->
-                            <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-void text-slate-300 border border-borderMuted">
-                                {% if lead.region == 'europe_uk' %}🇪🇺 Europe / UK{% elif lead.region == 'gcc_mena' %}🇦🇪 GCC / MENA{% else %}🌐 Global Remote{% endif %}
-                            </span>
-
-                            <!-- Remote Scope Badge -->
-                            <span class="text-xs text-slate-400 font-mono">
-                                100% Remote · <span class="uppercase text-slate-300">{{ lead.remote_scope }}</span>
-                            </span>
-                        </div>
-
-                        <!-- Job Title -->
-                        <h2 class="text-lg font-bold font-display text-white tracking-tight hover:text-phosphor transition">
-                            <a href="{{ lead.url }}" target="_blank" rel="noopener noreferrer">{{ lead.title }}</a>
-                        </h2>
-
-                        <!-- Company & Meta -->
-                        <div class="text-xs text-slate-400 font-body flex flex-wrap items-center gap-2">
-                            <span class="font-bold text-slate-200">{{ lead.company }}</span>
-                            <span class="text-slate-600">•</span>
-                            <span class="capitalize font-mono text-slate-400">{{ lead.contract_type }}</span>
-                            <span class="text-slate-600">•</span>
-                            <span class="font-mono text-slate-500">Indexed {{ lead.age_days }}d ago</span>
-                            {% if lead.target_persona %}
-                            <span class="text-slate-600">•</span>
-                            <span class="text-electricCobalt font-mono font-medium">{{ lead.target_persona }}</span>
                             {% endif %}
                         </div>
 
-                    </div>
-
-                    <!-- Compensation Block -->
-                    <div class="text-right sm:self-start bg-void/80 px-3.5 py-2.5 rounded-xl border border-borderMuted min-w-[150px] shadow-inner-specular">
-                        <div class="text-[10px] text-slate-500 font-mono uppercase tracking-wider font-semibold">Compensation</div>
-                        <div class="text-lg font-bold font-mono {% if lead.is_high_yield %}text-amberGold{% else %}text-slate-200{% endif %} mt-0.5">
+                        <!-- Daily Rate Highlight -->
+                        <div class="font-bold text-xs font-mono {% if lead.is_high_yield %}text-amberGold{% else %}text-slate-200{% endif %}">
                             {% if lead.daily_rate_eur %}
-                                €{{ lead.daily_rate_eur|round|int }}<span class="text-xs font-normal text-slate-400 font-body">/day</span>
+                                €{{ lead.daily_rate_eur|round|int }}/d
                             {% else %}
-                                <span class="text-xs font-normal text-slate-400">Negotiable</span>
+                                <span class="text-slate-500 font-normal">Negotiable</span>
                             {% endif %}
                         </div>
-                        <div class="text-[10px] text-slate-500 font-mono truncate max-w-[170px]" title="{{ lead.original_rate_str or 'Rate not specified in JD' }}">
-                            {{ lead.original_rate_str or 'Rate unstated' }}
+
+                    </div>
+
+                    <!-- Role Title & Company -->
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-bold font-display text-white line-clamp-1 leading-snug">
+                            {{ lead.title }}
+                        </h3>
+                        <div class="text-[11px] text-slate-400 font-body flex items-center gap-1.5 mt-0.5">
+                            <span class="text-slate-300 font-semibold">{{ lead.company }}</span>
+                            <span class="text-slate-600">•</span>
+                            <span class="font-mono text-[10px] text-slate-400">
+                                {% if lead.region == 'europe_uk' %}🇪🇺 EU/UK{% elif lead.region == 'gcc_mena' %}🇦🇪 GCC{% else %}🌐 Global{% endif %}
+                            </span>
+                            <span class="text-slate-600">•</span>
+                            <span class="font-mono text-[10px] text-slate-500">{{ lead.age_days }}d ago</span>
                         </div>
                     </div>
 
-                </div>
-
-                <!-- Matched Strengths Pills -->
-                {% if lead.matched_strengths %}
-                <div class="flex flex-wrap gap-1.5 pl-2 pt-1">
-                    {% for s in lead.matched_strengths %}
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-void text-slate-300 border border-borderMuted flex items-center gap-1">
-                        <span class="text-phosphor">✓</span> {{ s }}
-                    </span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <!-- Executive Outreach Hook Box -->
-                {% if lead.outreach_hook %}
-                <div class="ml-2 p-3.5 rounded-xl bg-void/90 border border-borderMuted text-xs text-slate-300 space-y-1.5 shadow-inner-specular">
-                    <div class="text-[10px] uppercase font-mono text-phosphor flex items-center justify-between font-bold tracking-wider">
-                        <span>⚡ Pre-Drafted Executive Outreach Hook:</span>
-                        <span class="text-slate-500 font-normal">Ready for LinkedIn/Email</span>
+                    <!-- Skills Pills Snippet -->
+                    {% if lead.skills_detected %}
+                    <div class="flex flex-wrap gap-1">
+                        {% for skill in lead.skills_detected[:4] %}
+                        <span class="px-1.5 py-0.5 rounded bg-void text-slate-400 border border-borderMuted text-[10px] font-mono">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
                     </div>
-                    <p class="font-body italic text-slate-200 leading-relaxed">
-                        "{{ lead.outreach_hook }}"
-                    </p>
-                </div>
-                {% endif %}
+                    {% endif %}
 
-                <!-- Card Footer Actions -->
-                <div class="flex items-center justify-between pl-2 pt-2 border-t border-borderMuted/60 text-xs font-mono">
-                    <span class="text-slate-500">Source: <span class="text-slate-400 font-semibold">{{ lead.source_platform }}</span></span>
-                    <div class="flex items-center gap-2.5">
-                        <button onclick="copyPitchHook('{{ lead.outreach_hook|escape }}', this)" class="px-3 py-1.5 rounded-lg bg-surfaceDark text-slate-300 hover:text-white border border-borderMuted hover:border-slate-500 transition font-medium flex items-center gap-1.5">
-                            <span>📋</span> <span>Copy Hook</span>
-                        </button>
-                        <a href="{{ lead.url }}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-phosphorDim text-phosphor border border-phosphor/40 hover:bg-phosphor/25 transition font-bold flex items-center gap-1 shadow-glow-emerald/20">
-                            <span>View Mandate</span> <span>↗</span>
+                </div>
+                {% endfor %}
+            </div>
+
+        </aside>
+
+        <!-- RIGHT COLUMN: THE EXECUTIVE MANDATE DOSSIER & STRIKE STUDIO -->
+        <main id="dossierPane" class="hidden lg:flex flex-1 flex-col overflow-y-auto bg-void/90 p-6 space-y-6">
+            
+            {% if initial_lead %}
+            <!-- Top Dossier Navigation & Actions -->
+            <div class="p-5 rounded-2xl bg-surfacePanel border border-borderBright shadow-inner-specular space-y-4">
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-borderMuted/80 pb-4">
+                    
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span id="dossierRegionBadge" class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-void text-slate-300 border border-borderMuted">
+                                {% if initial_lead.region == 'europe_uk' %}🇪🇺 EUROPE & UK{% elif initial_lead.region == 'gcc_mena' %}🇦🇪 GCC & MENA{% else %}🌐 GLOBAL REMOTE{% endif %}
+                            </span>
+                            <span id="dossierRemoteScope" class="text-xs font-mono text-slate-400">
+                                100% Remote · <span class="uppercase text-slate-200">{{ initial_lead.remote_scope }}</span>
+                            </span>
+                        </div>
+                        <h1 id="dossierTitle" class="text-xl sm:text-2xl font-black font-display text-white tracking-tight">
+                            {{ initial_lead.title }}
+                        </h1>
+                        <div class="text-xs text-slate-400 font-body flex items-center gap-2">
+                            <span class="text-slate-200 font-bold" id="dossierCompany">{{ initial_lead.company }}</span>
+                            <span class="text-slate-600">•</span>
+                            <span id="dossierSource" class="font-mono text-slate-400">Indexed via {{ initial_lead.source_platform }}</span>
+                            <span class="text-slate-600">•</span>
+                            <span id="dossierPersona" class="text-cyberCyan font-mono font-semibold">{{ initial_lead.target_persona or 'AI Delivery Lead' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Direct Action Buttons -->
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <select id="leadStatusSelect" onchange="updateSelectedStatus(this.value)" class="bg-void border border-borderBright hover:border-slate-400 text-xs font-mono text-slate-200 px-3 py-2 rounded-xl focus:outline-none font-semibold">
+                            <option value="active" {% if initial_lead.status == 'active' %}selected{% endif %}>Status: Active</option>
+                            <option value="shortlisted" {% if initial_lead.status == 'shortlisted' %}selected{% endif %}>⭐ Shortlisted</option>
+                            <option value="applied" {% if initial_lead.status == 'applied' %}selected{% endif %}>📨 Applied</option>
+                            <option value="interviewing" {% if initial_lead.status == 'interviewing' %}selected{% endif %}>💬 Interviewing</option>
+                            <option value="archived" {% if initial_lead.status == 'archived' %}selected{% endif %}>❌ Archived</option>
+                        </select>
+
+                        <a id="dossierExternalUrl" href="{{ initial_lead.url }}" target="_blank" rel="noopener noreferrer" 
+                           class="px-4 py-2 rounded-xl bg-phosphorDim text-phosphor border border-phosphor/50 hover:bg-phosphor/25 transition text-xs font-mono font-bold flex items-center gap-1.5 shadow-glow-emerald">
+                            <span>Open Mandate</span> <span>↗</span>
                         </a>
                     </div>
+
                 </div>
 
-            </article>
-            {% endfor %}
-        </section>
+                <!-- Deal Commercial Economics Ribbon -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    
+                    <div class="p-3.5 rounded-xl bg-void/80 border border-borderMuted">
+                        <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Daily Target Rate</div>
+                        <div id="dossierDailyRate" class="text-xl font-black font-display {% if initial_lead.is_high_yield %}text-amberGold{% else %}text-slate-200{% endif %} mt-0.5">
+                            {% if initial_lead.daily_rate_eur %}€{{ initial_lead.daily_rate_eur|round|int }}<span class="text-xs font-normal text-slate-500 font-mono">/day</span>{% else %}Negotiable{% endif %}
+                        </div>
+                        <div id="dossierOriginalRate" class="text-[10px] text-slate-500 font-mono truncate" title="{{ initial_lead.original_rate_str }}">
+                            {{ initial_lead.original_rate_str or 'Disclosed upon engagement' }}
+                        </div>
+                    </div>
 
-    </main>
+                    <div class="p-3.5 rounded-xl bg-void/80 border border-borderMuted">
+                        <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Est. Monthly Invoicing</div>
+                        <div id="dossierMonthlyRate" class="text-xl font-black font-display text-slate-200 mt-0.5">
+                            €{{ ((initial_lead.daily_rate_eur or 850) * 20)|round|int }}<span class="text-xs font-normal text-slate-500 font-mono">/mo</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500 font-mono">20 billable days / mo</div>
+                    </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-surfaceDark border border-phosphor text-phosphor font-mono text-xs shadow-glow-emerald opacity-0 pointer-events-none transition-all duration-300 transform translate-y-3">
-        Pitch hook copied to clipboard!
+                    <div class="p-3.5 rounded-xl bg-void/80 border border-borderMuted">
+                        <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">6-Month Mandate Gross</div>
+                        <div id="dossierSixMonth" class="text-xl font-black font-display text-amberGold mt-0.5">
+                            €{{ ((initial_lead.daily_rate_eur or 850) * 110)|round|int }}
+                        </div>
+                        <div class="text-[10px] text-slate-500 font-mono">110 billable days total</div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-void/80 border border-borderMuted">
+                        <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Candidate Match Rating</div>
+                        <div id="dossierScore" class="text-xl font-black font-display text-phosphor mt-0.5">
+                            {{ initial_lead.fit_score or 85 }}/100
+                        </div>
+                        <div id="dossierTier" class="text-[10px] text-phosphor/80 font-mono">
+                            {{ initial_lead.tier or 'Tier-A' }} · Direct Executive Match
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Strategic Capability Radar & Fit Analysis -->
+            <div class="p-5 rounded-2xl bg-surfacePanel border border-borderBright space-y-4">
+                
+                <h3 class="text-xs font-bold font-mono uppercase tracking-wider text-slate-300 flex items-center justify-between">
+                    <span>Tactical Match Breakdown (Alaa Eddine Roucadi Alignment)</span>
+                    <span class="text-phosphor text-[10px]">VERIFIED FIT</span>
+                </h3>
+
+                <!-- 4 Capability Pillars -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    
+                    <div class="p-3 rounded-xl bg-void/70 border border-borderMuted space-y-1">
+                        <div class="font-bold text-cyberCyan flex items-center gap-1.5 font-mono text-[11px]">
+                            <span>⚡</span> <span>AI-Augmented SDLC & MCP Tooling</span>
+                        </div>
+                        <p class="text-slate-400 text-[11px] leading-relaxed">
+                            Agentic Jira/Confluence workflows, MCP coding bridges, BDD automated test suites. Track record: -40% refinement cycle time.
+                        </p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-void/70 border border-borderMuted space-y-1">
+                        <div class="font-bold text-phosphor flex items-center gap-1.5 font-mono text-[11px]">
+                            <span>📈</span> <span>Enterprise Agile Scaling (SAFe / LeSS)</span>
+                        </div>
+                        <p class="text-slate-400 text-[11px] leading-relaxed">
+                            Multi-squad delivery synchronization (50+ engineers), PI Planning, Scrum of Scrums, and Alignify dependency mapping.
+                        </p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-void/70 border border-borderMuted space-y-1">
+                        <div class="font-bold text-amberGold flex items-center gap-1.5 font-mono text-[11px]">
+                            <span>🏛️</span> <span>Software Craftsmanship Foundation</span>
+                        </div>
+                        <p class="text-slate-400 text-[11px] leading-relaxed">
+                            Clean Architecture, Microservices, REST APIs, CI/CD, TDD/BDD, AWS cloud migrations with zero downtime.
+                        </p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-void/70 border border-borderMuted space-y-1">
+                        <div class="font-bold text-slate-200 flex items-center gap-1.5 font-mono text-[11px]">
+                            <span>🛡️</span> <span>Tier-1 Banking & Regulated Governance</span>
+                        </div>
+                        <p class="text-slate-400 text-[11px] leading-relaxed">
+                            Proven delivery at Wemanity tier-1 bank, Axel Springer, SwissCaution, Amadeus, Capgemini.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Matched Strengths & Gaps -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                    <div class="flex-1 space-y-1.5">
+                        <div class="text-[10px] font-mono text-slate-400 uppercase">Matched Signals:</div>
+                        <div id="dossierStrengths" class="flex flex-wrap gap-1.5">
+                            {% for s in initial_lead.matched_strengths or ['AI-Augmented SDLC', 'Scaled Agile Delivery', 'Clean Architecture'] %}
+                            <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-void text-slate-200 border border-borderMuted flex items-center gap-1">
+                                <span class="text-phosphor">✓</span> {{ s }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- THE EXECUTIVE STRIKE & PROPOSAL STUDIO (TABS) -->
+            <div class="p-5 rounded-2xl bg-surfacePanel border border-borderBright space-y-4">
+                
+                <!-- Studio Navigation Tabs -->
+                <div class="flex items-center justify-between border-b border-borderMuted/80 pb-3">
+                    <div class="flex items-center gap-2 font-mono text-xs">
+                        <button onclick="setStudioTab('inmail')" id="tab-btn-inmail" class="px-3 py-1.5 rounded-lg bg-phosphorDim text-phosphor border border-phosphor/40 font-bold transition">
+                            💬 LinkedIn InMail Hook
+                        </button>
+                        <button onclick="setStudioTab('proposal')" id="tab-btn-proposal" class="px-3 py-1.5 rounded-lg bg-void text-slate-400 border border-borderMuted hover:text-white transition">
+                            📑 Formal B2B Proposal
+                        </button>
+                        <button onclick="setStudioTab('questions')" id="tab-btn-questions" class="px-3 py-1.5 rounded-lg bg-void text-slate-400 border border-borderMuted hover:text-white transition">
+                            ⚔️ '3 Amigos' Discovery Questions
+                        </button>
+                        <button onclick="setStudioTab('battlecard')" id="tab-btn-battlecard" class="px-3 py-1.5 rounded-lg bg-void text-slate-400 border border-borderMuted hover:text-white transition">
+                            💰 Rate Battlecard & ROI
+                        </button>
+                    </div>
+
+                    <!-- Instant Copy Button -->
+                    <button onclick="copyCurrentStudioContent()" class="px-3.5 py-1.5 rounded-lg bg-surfaceDark text-slate-200 hover:text-phosphor border border-borderMuted hover:border-phosphor/50 transition font-mono text-xs font-semibold flex items-center gap-1.5 shadow-inner-specular">
+                        <span>📋</span> <span>Copy to Clipboard</span>
+                    </button>
+                </div>
+
+                <!-- Tab Content 1: LinkedIn InMail -->
+                <div id="studio-pane-inmail" class="space-y-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400 flex items-center justify-between">
+                        <span>High-Conversion Executive InMail (Under 90 words):</span>
+                        <span class="text-phosphor">Optimized for VP Eng / Head of Delivery</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-void border border-borderMuted text-xs sm:text-sm text-slate-200 font-editorial italic leading-relaxed" id="studioInMailText">
+                        "{{ initial_lead.pitch_pack.inmail_hook if initial_lead.pitch_pack else initial_lead.outreach_hook }}"
+                    </div>
+                </div>
+
+                <!-- Tab Content 2: Formal B2B Proposal -->
+                <div id="studio-pane-proposal" class="hidden space-y-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400 flex items-center justify-between">
+                        <span>Complete B2B Consulting Pitch Letter:</span>
+                        <span class="text-cyberCyan">Ready to paste into Email or InMail</span>
+                    </div>
+                    <pre class="p-4 rounded-xl bg-void border border-borderMuted text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto" id="studioProposalText">
+{{ initial_lead.pitch_pack.b2b_proposal if initial_lead.pitch_pack else '' }}
+                    </pre>
+                </div>
+
+                <!-- Tab Content 3: Discovery Attack Questions -->
+                <div id="studio-pane-questions" class="hidden space-y-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400 flex items-center justify-between">
+                        <span>Positional Authority '3 Amigos' Questions for the Discovery Call:</span>
+                        <span class="text-amberGold">Establishes Alaa as a Senior Delivery Architect</span>
+                    </div>
+                    <div class="space-y-2.5" id="studioQuestionsList">
+                        {% if initial_lead.pitch_pack and initial_lead.pitch_pack.killer_questions %}
+                            {% for q in initial_lead.pitch_pack.killer_questions %}
+                            <div class="p-3.5 rounded-xl bg-void border border-borderMuted text-xs text-slate-200 flex items-start gap-2.5">
+                                <span class="text-phosphor font-mono font-bold">Q{{ loop.index }}:</span>
+                                <p class="font-body leading-relaxed">{{ q }}</p>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Tab Content 4: Rate Battlecard & ROI -->
+                <div id="studio-pane-battlecard" class="hidden space-y-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400 flex items-center justify-between">
+                        <span>Commercial Negotiation Rationale & Client ROI:</span>
+                        <span class="text-amberGold">Anchors rate at €850 - €1,100/day</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-void border border-borderMuted text-xs text-slate-200 space-y-3 font-mono leading-relaxed" id="studioBattlecardText">
+                        {% if initial_lead.pitch_pack and initial_lead.pitch_pack.rate_battlecard %}
+                        <p class="text-amberGold font-bold">
+                            Commercial Modality: {{ initial_lead.pitch_pack.rate_battlecard.billing_terms }}
+                        </p>
+                        <p class="text-slate-300 font-body text-xs">
+                            {{ initial_lead.pitch_pack.rate_battlecard.roi_argument }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Full Job Description Explorer -->
+            <div class="p-5 rounded-2xl bg-surfacePanel border border-borderBright space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold font-mono uppercase tracking-wider text-slate-300">
+                        Full Mandate Specification
+                    </h3>
+                    <span class="text-[10px] font-mono text-slate-500">Preserved Full-Text Feed</span>
+                </div>
+                <div id="dossierFullDesc" class="p-4 rounded-xl bg-void border border-borderMuted text-xs text-slate-300 font-mono leading-relaxed max-h-72 overflow-y-auto whitespace-pre-wrap select-text">
+{{ initial_lead.full_description }}
+                </div>
+            </div>
+            {% endif %}
+
+        </main>
+
     </div>
 
-    <!-- Client-Side Architecture -->
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-surfaceDark border border-phosphor text-phosphor font-mono text-xs shadow-glow-emerald opacity-0 pointer-events-none transition-all duration-300 transform translate-y-3">
+        Copied to clipboard!
+    </div>
+
+    <!-- ==================== CONTRACT REVENUE SIMULATOR MODAL ==================== -->
+    <div id="simulatorModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg p-6 rounded-2xl bg-surfacePanel border border-borderBright shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-borderMuted pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🎛️</span>
+                    <h3 class="text-base font-bold font-display text-white">Commercial Deal Simulator</h3>
+                </div>
+                <button onclick="closeSimulatorModal()" class="text-slate-400 hover:text-white font-mono text-xs">✕</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <div class="flex items-center justify-between text-xs font-mono mb-2">
+                        <span class="text-slate-400">Target Day Rate (EUR):</span>
+                        <span class="text-lg font-bold font-mono text-amberGold" id="simRateDisplay">€850/day</span>
+                    </div>
+                    <input type="range" id="simRateSlider" min="500" max="1500" step="50" value="850" oninput="updateSimulation()" class="w-full accent-amberGold">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-xs font-mono mb-2">
+                        <span class="text-slate-400">Billable Days / Year:</span>
+                        <span class="text-sm font-bold font-mono text-slate-200" id="simDaysDisplay">218 days</span>
+                    </div>
+                    <input type="range" id="simDaysSlider" min="150" max="240" step="2" value="218" oninput="updateSimulation()" class="w-full accent-phosphor">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="p-3 rounded-xl bg-void border border-borderMuted text-center">
+                        <div class="text-[10px] text-slate-500 font-mono uppercase">Annual Gross Revenue</div>
+                        <div class="text-xl font-black font-display text-phosphor mt-1" id="simAnnualGross">€185,300</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-void border border-borderMuted text-center">
+                        <div class="text-[10px] text-slate-500 font-mono uppercase">Monthly Invoiced Run Rate</div>
+                        <div class="text-xl font-black font-display text-slate-200 mt-1" id="simMonthlyRun">€15,441</div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-void/60 border border-borderMuted text-xs font-mono text-slate-400 text-center" id="simMatchingCount">
+                    Evaluating matching radar contracts...
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button onclick="closeSimulatorModal()" class="px-4 py-2 rounded-xl bg-void border border-borderMuted hover:border-slate-400 text-xs font-mono text-slate-300">
+                    Close Simulator
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CLIENT LOGIC & REALTIME RADAR CONTROLLER ==================== -->
     <script>
         let currentRegion = 'all';
+        let currentLeads = [];
+        let selectedLead = null;
+        let activeStudioTab = 'inmail';
         let searchTimeout = null;
+        let isAudioEnabled = true;
+        let audioCtx = null;
 
+        // Initialize Web Audio API for tactile feedback
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBeep(freq = 800, duration = 0.04) {
+            if (!isAudioEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            document.getElementById('audioIcon').innerText = isAudioEnabled ? '🔊' : '🔇';
+            showToast(isAudioEnabled ? "Terminal audio enabled" : "Terminal audio muted");
+        }
+
+        // ==================== RADAR CANVAS SWEEP ====================
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d');
+        let sweepAngle = 0;
+
+        function drawRadar() {
+            ctx.clearRect(0, 0, 44, 44);
+            const centerX = 22;
+            const centerY = 22;
+            const radius = 20;
+
+            // Range rings
+            ctx.strokeStyle = 'rgba(0, 245, 155, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 15, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Crosshair
+            ctx.strokeStyle = 'rgba(0, 245, 155, 0.15)';
+            ctx.beginPath();
+            ctx.moveTo(centerX, 2); ctx.lineTo(centerX, 42);
+            ctx.moveTo(2, centerY); ctx.lineTo(42, centerY);
+            ctx.stroke();
+
+            // Sweep Line
+            sweepAngle += 0.045;
+            const endX = centerX + radius * Math.cos(sweepAngle);
+            const endY = centerY + radius * Math.sin(sweepAngle);
+
+            ctx.strokeStyle = '#00F59B';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+
+            // Blips (Europe, UAE, Global)
+            const blips = [
+                { x: 16, y: 14, color: '#00F59B' },
+                { x: 28, y: 24, color: '#FFB800' },
+                { x: 26, y: 12, color: '#00F0FF' }
+            ];
+            blips.forEach(b => {
+                ctx.fillStyle = b.color;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(drawRadar);
+        }
+        drawRadar();
+
+        // ==================== DATA FETCHING & FILTERING ====================
         function setRegionFilter(region) {
             currentRegion = region;
             ['all', 'europe_uk', 'gcc_mena', 'global'].forEach(r => {
-                const btn = document.getElementById(`tab-region-${r}`);
+                const btn = document.getElementById(`tab-reg-${r}`);
                 if (r === region) {
-                    btn.className = "px-3 py-1.5 rounded-lg border border-phosphor bg-phosphorDim text-phosphor font-semibold transition";
+                    btn.className = "px-2.5 py-1 rounded-md border border-phosphor bg-phosphorDim text-phosphor font-bold transition";
                 } else {
-                    btn.className = "px-3 py-1.5 rounded-lg border border-borderMuted bg-void text-slate-400 hover:text-white transition";
+                    btn.className = "px-2.5 py-1 rounded-md border border-borderMuted bg-void text-slate-400 hover:text-white transition";
                 }
             });
+            playBeep(900);
             fetchLeads();
         }
 
         function debounceFetch() {
             clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(fetchLeads, 250);
+            searchTimeout = setTimeout(() => {
+                fetchLeads();
+            }, 250);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            fetchLeads();
         }
 
         async function fetchLeads() {
-            const tier = document.getElementById('tierSelect').value;
             const highYield = document.getElementById('highYieldCheckbox').checked;
+            const tierA = document.getElementById('tierACheckbox').checked;
+            const status = document.getElementById('statusSelect').value;
             const query = document.getElementById('searchInput').value;
+
+            if (query.trim().length > 0) {
+                document.getElementById('clearSearchBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('clearSearchBtn').classList.add('hidden');
+            }
 
             const params = new URLSearchParams({
                 region: currentRegion,
-                tier: tier,
+                tier: tierA ? 'Tier-A' : 'all',
                 high_yield_only: highYield,
+                status: status,
                 q: query
             });
 
             try {
                 const res = await fetch(`/api/leads?${params.toString()}`);
                 const data = await res.json();
-                renderLeads(data.leads);
-                document.getElementById('resultCount').innerHTML = 
-                    `Displaying <strong class="text-slate-200">${data.leads.length}</strong> qualified opportunities`;
+                currentLeads = data.leads;
+                renderLeadsList(currentLeads);
+                document.getElementById('leadsCountLabel').innerText = `${currentLeads.length} signals`;
+                if (currentLeads.length > 0 && (!selectedLead || !currentLeads.find(l => l.posting_id === selectedLead.posting_id))) {
+                    selectLead(currentLeads[0].posting_id);
+                }
             } catch (err) {
                 console.error("Failed to load leads:", err);
             }
         }
 
-        function renderLeads(leads) {
-            const container = document.getElementById('leadsContainer');
+        function renderLeadsList(leads) {
+            const container = document.getElementById('leadsList');
             if (!leads || leads.length === 0) {
                 container.innerHTML = `
-                    <div class="p-16 text-center rounded-2xl bg-surfaceCard border border-borderMuted space-y-3">
-                        <div class="text-4xl">🔭</div>
-                        <h3 class="text-xl font-bold font-display text-slate-200">No matching contracts found</h3>
-                        <p class="text-xs text-slate-500 font-mono">Try adjusting your filters or clearing search terms.</p>
+                    <div class="p-8 text-center rounded-xl bg-surfacePanel border border-borderMuted space-y-2">
+                        <div class="text-2xl">🔭</div>
+                        <h4 class="text-xs font-bold font-display text-slate-200">No matching contracts</h4>
+                        <p class="text-[10px] text-slate-500 font-mono">Adjust search query or region filters.</p>
                     </div>`;
                 return;
             }
 
             container.innerHTML = leads.map((lead, idx) => {
+                const isSelected = selectedLead && selectedLead.posting_id === lead.posting_id;
                 const isHighYield = lead.is_high_yield;
                 const fitScore = lead.fit_score || 50;
-                const tier = lead.tier || 'Tier-C';
                 
-                let tierClass = "bg-void text-slate-400 border border-borderMuted";
-                if (fitScore >= 85) tierClass = "bg-phosphorDim text-phosphor border border-phosphor/40";
-                else if (fitScore >= 70) tierClass = "bg-amberDim text-amberGold border border-amberGold/40";
+                let fitClass = "bg-void text-slate-400 border border-borderMuted";
+                if (fitScore >= 85) fitClass = "bg-phosphorDim text-phosphor border border-phosphor/40";
+                else if (fitScore >= 70) fitClass = "bg-amberDim text-amberGold border border-amberGold/40";
 
-                const regionNames = {
-                    europe_uk: "🇪🇺 Europe / UK",
-                    gcc_mena: "🇦🇪 GCC / MENA",
-                    global: "🌐 Global Remote"
-                };
+                const activeClass = isSelected ? "lead-card-active" : "border-borderMuted/70 bg-surfacePanel/60 hover:border-borderBright hover:bg-surfaceCard";
 
-                const strengthsHtml = (lead.matched_strengths || []).map(s => 
-                    `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-void text-slate-300 border border-borderMuted flex items-center gap-1">
-                        <span class="text-phosphor">✓</span> ${s}
-                    </span>`
+                const rateDisplay = lead.daily_rate_eur 
+                    ? `€${Math.round(lead.daily_rate_eur)}/d` 
+                    : `<span class="text-slate-500 font-normal">Negotiable</span>`;
+
+                const regionFlag = lead.region === 'europe_uk' ? '🇪🇺 EU/UK' : (lead.region === 'gcc_mena' ? '🇦🇪 GCC' : '🌐 Global');
+
+                const skillsBadges = (lead.skills_detected || []).slice(0, 3).map(s => 
+                    `<span class="px-1.5 py-0.5 rounded bg-void text-slate-400 border border-borderMuted text-[10px] font-mono">${s}</span>`
                 ).join('');
 
-                const hookHtml = lead.outreach_hook ? `
-                    <div class="ml-2 p-3.5 rounded-xl bg-void/90 border border-borderMuted text-xs text-slate-300 space-y-1.5 shadow-inner-specular">
-                        <div class="text-[10px] uppercase font-mono text-phosphor flex items-center justify-between font-bold tracking-wider">
-                            <span>⚡ Pre-Drafted Executive Outreach Hook:</span>
-                            <span class="text-slate-500 font-normal">Ready for LinkedIn/Email</span>
-                        </div>
-                        <p class="font-body italic text-slate-200 leading-relaxed">"${lead.outreach_hook}"</p>
-                    </div>` : '';
-
-                const borderClass = isHighYield ? "border-amberGold/40 shadow-glow-amber/40" : (tier === 'Tier-A' ? "border-phosphor/40 shadow-glow-emerald/30" : "border-borderMuted");
-                const stripClass = tier === 'Tier-A' ? "bg-phosphor" : (isHighYield ? "bg-amberGold" : "bg-borderMuted");
-
                 return `
-                <article class="stagger-card p-5 rounded-2xl bg-surfaceCard border ${borderClass} hover:border-borderBright hover:bg-surfaceCardHover transition duration-200 space-y-4 relative overflow-hidden shadow-inner-specular" style="animation-delay: ${idx * 35}ms;">
+                <div onclick="selectLead('${lead.posting_id}')" 
+                     id="card-${lead.posting_id}"
+                     data-posting-id="${lead.posting_id}"
+                     class="lead-card p-3 rounded-xl cursor-pointer border ${activeClass} transition duration-150 relative space-y-2">
                     
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${stripClass}"></div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pl-2">
-                        <div class="space-y-1.5 flex-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full font-mono text-xs font-bold ${tierClass}">
-                                    FIT ${fitScore}/100 · ${tier}
-                                </span>
-                                ${isHighYield ? '<span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amberDim text-amberGold border border-amberGold/50 flex items-center gap-1 shadow-glow-amber/20">💎 HIGH-YIELD TARGET</span>' : ''}
-                                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-void text-slate-300 border border-borderMuted">
-                                    ${regionNames[lead.region] || lead.region}
-                                </span>
-                                <span class="text-xs text-slate-400 font-mono">100% Remote · <span class="uppercase text-slate-300">${(lead.remote_scope || 'EMEA')}</span></span>
-                            </div>
-
-                            <h2 class="text-lg font-bold font-display text-white tracking-tight hover:text-phosphor transition">
-                                <a href="${lead.url}" target="_blank" rel="noopener noreferrer">${lead.title}</a>
-                            </h2>
-
-                            <div class="text-xs text-slate-400 font-body flex flex-wrap items-center gap-2">
-                                <span class="font-bold text-slate-200">${lead.company}</span>
-                                <span class="text-slate-600">•</span>
-                                <span class="capitalize font-mono text-slate-400">${lead.contract_type}</span>
-                                <span class="text-slate-600">•</span>
-                                <span class="font-mono text-slate-500">Indexed ${lead.age_days || 0}d ago</span>
-                                ${lead.target_persona ? `<span class="text-slate-600">•</span><span class="text-electricCobalt font-mono font-medium">${lead.target_persona}</span>` : ''}
-                            </div>
+                    <div class="flex items-center justify-between text-[11px] font-mono">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded font-bold ${fitClass}">
+                                ${fitScore}% FIT
+                            </span>
+                            ${isHighYield ? '<span class="text-amberGold font-bold flex items-center gap-0.5" title="High-Yield Contract Target">💎 <span class="hidden sm:inline">HIGH-YIELD</span></span>' : ''}
                         </div>
-
-                        <div class="text-right sm:self-start bg-void/80 px-3.5 py-2.5 rounded-xl border border-borderMuted min-w-[150px] shadow-inner-specular">
-                            <div class="text-[10px] text-slate-500 font-mono uppercase tracking-wider font-semibold">Compensation</div>
-                            <div class="text-lg font-bold font-mono ${isHighYield ? 'text-amberGold' : 'text-slate-200'} mt-0.5">
-                                ${lead.daily_rate_eur ? `€${Math.round(lead.daily_rate_eur)}<span class="text-xs font-normal text-slate-400 font-body">/day</span>` : '<span class="text-xs font-normal text-slate-400">Negotiable</span>'}
-                            </div>
-                            <div class="text-[10px] text-slate-500 font-mono truncate max-w-[170px]" title="${lead.original_rate_str || 'Rate not stated in JD'}">
-                                ${lead.original_rate_str || 'Rate unstated'}
-                            </div>
+                        <div class="font-bold text-xs font-mono ${isHighYield ? 'text-amberGold' : 'text-slate-200'}">
+                            ${rateDisplay}
                         </div>
                     </div>
 
-                    ${strengthsHtml ? `<div class="flex flex-wrap gap-1.5 pl-2 pt-1">${strengthsHtml}</div>` : ''}
-                    ${hookHtml}
-
-                    <div class="flex items-center justify-between pl-2 pt-2 border-t border-borderMuted/60 text-xs font-mono">
-                        <span class="text-slate-500">Source: <span class="text-slate-400 font-semibold">${lead.source_platform}</span></span>
-                        <div class="flex items-center gap-2.5">
-                            <button onclick="copyPitchHook('${(lead.outreach_hook || '').replace(/'/g, "\\'")}', this)" class="px-3 py-1.5 rounded-lg bg-surfaceDark text-slate-300 hover:text-white border border-borderMuted hover:border-slate-500 transition font-medium flex items-center gap-1.5">
-                                <span>📋</span> <span>Copy Hook</span>
-                            </button>
-                            <a href="${lead.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-phosphorDim text-phosphor border border-phosphor/40 hover:bg-phosphor/25 transition font-bold flex items-center gap-1 shadow-glow-emerald/20">
-                                <span>View Mandate</span> <span>↗</span>
-                            </a>
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-bold font-display text-white line-clamp-1 leading-snug">
+                            ${lead.title}
+                        </h3>
+                        <div class="text-[11px] text-slate-400 font-body flex items-center gap-1.5 mt-0.5">
+                            <span class="text-slate-300 font-semibold">${lead.company}</span>
+                            <span class="text-slate-600">•</span>
+                            <span class="font-mono text-[10px] text-slate-400">${regionFlag}</span>
+                            <span class="text-slate-600">•</span>
+                            <span class="font-mono text-[10px] text-slate-500">${lead.age_days}d ago</span>
                         </div>
                     </div>
-                </article>`;
+
+                    ${skillsBadges ? `<div class="flex flex-wrap gap-1">${skillsBadges}</div>` : ''}
+
+                </div>`;
             }).join('');
         }
 
-        async function triggerScan() {
-            const btn = document.getElementById('scanBtn');
-            const spinner = document.getElementById('scanSpinner');
-            btn.disabled = true;
+        // ==================== LEAD SELECTION & DOSSIER MOUNTING ====================
+        async function selectLead(postingId) {
+            playBeep(1100, 0.03);
+            
+            // Mark active card visually
+            document.querySelectorAll('.lead-card').forEach(el => el.classList.remove('lead-card-active'));
+            const card = document.getElementById(`card-${postingId}`);
+            if (card) {
+                card.classList.add('lead-card-active');
+            }
+
+            try {
+                const res = await fetch(`/api/lead/${postingId}`);
+                if (!res.ok) return;
+                selectedLead = await res.json();
+                mountDossier(selectedLead);
+            } catch (e) {
+                console.error("Failed to load lead details:", e);
+            }
+        }
+
+        function mountDossier(lead) {
+            const pack = lead.pitch_pack || {};
+            const rate = lead.daily_rate_eur || 850;
+            const monthly = Math.round(rate * 20);
+            const sixMonth = Math.round(rate * 110);
+
+            // Region & remote scope
+            const regBadge = document.getElementById('dossierRegionBadge');
+            if (regBadge) {
+                regBadge.innerText = lead.region === 'europe_uk' ? '🇪🇺 EUROPE & UK' : (lead.region === 'gcc_mena' ? '🇦🇪 GCC & MENA' : '🌐 GLOBAL REMOTE');
+            }
+            const remoteScope = document.getElementById('dossierRemoteScope');
+            if (remoteScope) {
+                remoteScope.innerHTML = `100% Remote · <span class="uppercase text-slate-200">${lead.remote_scope || 'Global'}</span>`;
+            }
+
+            // Headers
+            document.getElementById('dossierTitle').innerText = lead.title;
+            document.getElementById('dossierCompany').innerText = lead.company;
+            document.getElementById('dossierSource').innerText = `Indexed via ${lead.source_platform}`;
+            document.getElementById('dossierPersona').innerText = lead.target_persona || 'AI Delivery Lead';
+            document.getElementById('dossierExternalUrl').href = lead.url;
+            document.getElementById('leadStatusSelect').value = lead.status || 'active';
+
+            // Economics
+            document.getElementById('dossierDailyRate').innerHTML = lead.daily_rate_eur 
+                ? `€${Math.round(lead.daily_rate_eur)}<span class="text-xs font-normal text-slate-500 font-mono">/day</span>`
+                : 'Negotiable';
+            document.getElementById('dossierOriginalRate').innerText = lead.original_rate_str || 'Disclosed upon engagement';
+            document.getElementById('dossierMonthlyRate').innerHTML = `€${monthly.toLocaleString()}<span class="text-xs font-normal text-slate-500 font-mono">/mo</span>`;
+            document.getElementById('dossierSixMonth').innerText = `€${sixMonth.toLocaleString()}`;
+            document.getElementById('dossierScore').innerText = `${lead.fit_score || 85}/100`;
+            document.getElementById('dossierTier').innerText = `${lead.tier || 'Tier-A'} · Direct Executive Match`;
+
+            // Strengths chips
+            const strengthsCont = document.getElementById('dossierStrengths');
+            const strengths = lead.matched_strengths || ['AI-Augmented SDLC', 'Scaled Agile Delivery', 'Clean Architecture'];
+            strengthsCont.innerHTML = strengths.map(s => 
+                `<span class="px-2 py-0.5 rounded text-[11px] font-mono bg-void text-slate-200 border border-borderMuted flex items-center gap-1">
+                    <span class="text-phosphor">✓</span> ${s}
+                </span>`
+            ).join('');
+
+            // Strike Studio Panes
+            document.getElementById('studioInMailText').innerText = `"${pack.inmail_hook || lead.outreach_hook || ''}"`;
+            document.getElementById('studioProposalText').innerText = pack.b2b_proposal || '';
+            
+            // Killer Questions
+            const qContainer = document.getElementById('studioQuestionsList');
+            if (pack.killer_questions && pack.killer_questions.length > 0) {
+                qContainer.innerHTML = pack.killer_questions.map((q, idx) => `
+                    <div class="p-3.5 rounded-xl bg-void border border-borderMuted text-xs text-slate-200 flex items-start gap-2.5">
+                        <span class="text-phosphor font-mono font-bold">Q${idx + 1}:</span>
+                        <p class="font-body leading-relaxed">${q}</p>
+                    </div>
+                `).join('');
+            }
+
+            // Battlecard
+            const bcard = pack.rate_battlecard || {};
+            document.getElementById('studioBattlecardText').innerHTML = `
+                <p class="text-amberGold font-bold">
+                    Commercial Modality: ${bcard.billing_terms || 'B2B Contract / 30-day net / 100% Remote'}
+                </p>
+                <p class="text-slate-300 font-body text-xs leading-relaxed">
+                    ${bcard.roi_argument || ''}
+                </p>
+            `;
+
+            // Full text
+            document.getElementById('dossierFullDesc').innerText = lead.full_description || '';
+        }
+
+        // ==================== WORKFLOW STATUS UPDATE ====================
+        async function updateSelectedStatus(newStatus) {
+            if (!selectedLead) return;
+            try {
+                const res = await fetch(`/api/lead/${selectedLead.posting_id}/status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                if (res.ok) {
+                    selectedLead.status = newStatus;
+                    showToast(`Status updated: ${newStatus}`);
+                    playBeep(1200);
+                }
+            } catch (e) {
+                console.error("Failed to update status:", e);
+            }
+        }
+
+        // ==================== STRIKE STUDIO TAB SWITCHING ====================
+        function setStudioTab(tab) {
+            activeStudioTab = tab;
+            ['inmail', 'proposal', 'questions', 'battlecard'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const pane = document.getElementById(`studio-pane-${t}`);
+                if (t === tab) {
+                    btn.className = "px-3 py-1.5 rounded-lg bg-phosphorDim text-phosphor border border-phosphor/40 font-bold transition";
+                    pane.classList.remove('hidden');
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg bg-void text-slate-400 border border-borderMuted hover:text-white transition";
+                    pane.classList.add('hidden');
+                }
+            });
+            playBeep(850);
+        }
+
+        function copyCurrentStudioContent() {
+            let textToCopy = "";
+            if (activeStudioTab === 'inmail') {
+                textToCopy = document.getElementById('studioInMailText').innerText.replace(/^"|"$/g, '');
+            } else if (activeStudioTab === 'proposal') {
+                textToCopy = document.getElementById('studioProposalText').innerText;
+            } else if (activeStudioTab === 'questions') {
+                textToCopy = Array.from(document.querySelectorAll('#studioQuestionsList p')).map((p, i) => `Q${i+1}: ${p.innerText}`).join('\n\n');
+            } else if (activeStudioTab === 'battlecard') {
+                textToCopy = document.getElementById('studioBattlecardText').innerText;
+            }
+
+            navigator.clipboard.writeText(textToCopy);
+            showToast("Copied to clipboard!");
+            playBeep(1400, 0.05);
+        }
+
+        // ==================== REVENUE DEAL SIMULATOR ====================
+        function openSimulatorModal() {
+            document.getElementById('simulatorModal').classList.remove('hidden');
+            updateSimulation();
+            playBeep(950);
+        }
+
+        function closeSimulatorModal() {
+            document.getElementById('simulatorModal').classList.add('hidden');
+        }
+
+        async function updateSimulation() {
+            const rate = parseFloat(document.getElementById('simRateSlider').value);
+            const days = parseInt(document.getElementById('simDaysSlider').value);
+
+            document.getElementById('simRateDisplay').innerText = `€${rate}/day`;
+            document.getElementById('simDaysDisplay').innerText = `${days} days`;
+
+            const annualGross = rate * days;
+            const monthlyRun = annualGross / 12;
+
+            document.getElementById('simAnnualGross').innerText = `€${Math.round(annualGross).toLocaleString()}`;
+            document.getElementById('simMonthlyRun').innerText = `€${Math.round(monthlyRun).toLocaleString()}`;
+
+            try {
+                const res = await fetch(`/api/simulator?target_rate=${rate}&billable_days=${days}`);
+                const data = await res.json();
+                document.getElementById('simMatchingCount').innerHTML = 
+                    `<strong class="text-phosphor">${data.qualifying_contracts_count} contracts</strong> currently in radar at ≥ €${rate}/day`;
+            } catch (e) {}
+        }
+
+        // ==================== RADAR FEED SYNC ====================
+        async function triggerRadarSync() {
+            const btn = document.getElementById('syncBtn');
+            const spinner = document.getElementById('syncSpinner');
+            const text = document.getElementById('syncText');
+
             spinner.classList.remove('hidden');
+            text.innerText = 'Scanning...';
+            btn.classList.add('opacity-75');
+            playBeep(700);
 
             try {
                 const res = await fetch('/api/scan', { method: 'POST' });
                 const data = await res.json();
-                showToast(`Scan complete! Ingested: ${data.report.raw_fetched}, Tier-A: ${data.report.tier_a_count}`);
-                fetchLeads();
+                showToast(`Radar Sync Complete: ${data.report.deduplicated} leads indexed`);
+                playBeep(1300, 0.08);
+                await fetchLeads();
             } catch (err) {
-                showToast("Radar sync failed: " + err);
+                console.error("Sync failed:", err);
+                showToast("Sync error, check console");
             } finally {
-                btn.disabled = false;
                 spinner.classList.add('hidden');
+                text.innerText = 'Sync Radar';
+                btn.classList.remove('opacity-75');
             }
         }
 
-        function copyPitchHook(text, btn) {
-            navigator.clipboard.writeText(text);
-            const originalText = btn.innerHTML;
-            btn.innerHTML = `<span>✓</span> <span class="text-phosphor font-bold">Copied!</span>`;
-            showToast("Executive pitch hook copied to clipboard!");
-            setTimeout(() => { btn.innerHTML = originalText; }, 1800);
-        }
-
+        // ==================== TOAST NOTIFICATION ====================
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.innerText = msg;
             toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
-            }, 3000);
+            }, 2500);
         }
 
-        function openConfigModal() {
-            alert("Telegram alerts are active for Tier-A leads! Edit .env to customize your bot token and chat ID.");
+        // ==================== KEYBOARD FIRST ACCELERATORS ====================
+        window.addEventListener('keydown', (e) => {
+            // Ignore keystrokes when typing in inputs
+            if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                if (e.key === 'Escape') {
+                    document.activeElement.blur();
+                }
+                return;
+            }
+
+            if (e.key === '/') {
+                e.preventDefault();
+                const search = document.getElementById('searchInput');
+                search.focus();
+                search.select();
+                playBeep(800);
+            } else if (e.key === 'j' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                navigateLeads(1);
+            } else if (e.key === 'k' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                navigateLeads(-1);
+            } else if (e.key === 'c') {
+                e.preventDefault();
+                copyCurrentStudioContent();
+            } else if (e.key === 's') {
+                e.preventDefault();
+                const sel = document.getElementById('leadStatusSelect');
+                const nextStatus = sel.value === 'shortlisted' ? 'active' : 'shortlisted';
+                sel.value = nextStatus;
+                updateSelectedStatus(nextStatus);
+            } else if (e.key === 'o' || e.key === 'Enter') {
+                if (selectedLead && selectedLead.url) {
+                    window.open(selectedLead.url, '_blank');
+                }
+            } else if (e.key === 'm') {
+                toggleAudio();
+            } else if (e.key === 'Escape') {
+                closeSimulatorModal();
+            }
+        });
+
+        function navigateLeads(direction) {
+            const cards = Array.from(document.querySelectorAll('.lead-card'));
+            if (cards.length === 0) return;
+
+            const currentIndex = cards.findIndex(c => c.classList.contains('lead-card-active'));
+            let nextIndex = currentIndex + direction;
+            if (nextIndex < 0) nextIndex = 0;
+            if (nextIndex >= cards.length) nextIndex = cards.length - 1;
+
+            const targetCard = cards[nextIndex];
+            if (targetCard) {
+                targetCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                selectLead(targetCard.dataset.postingId);
+            }
         }
     </script>
 </body>

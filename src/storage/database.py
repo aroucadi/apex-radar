@@ -194,6 +194,18 @@ class Database:
             cur = conn.execute("SELECT 1 FROM contract_leads WHERE posting_id = ?", (posting_id,))
             return cur.fetchone() is not None
 
+    def update_lead_status(self, posting_id: str, status: str) -> bool:
+        """Update workflow status of a contract lead (active, shortlisted, applied, interviewing, archived)."""
+        valid_statuses = {"active", "shortlisted", "applied", "interviewing", "archived"}
+        if status not in valid_statuses:
+            status = "active"
+        with self._get_connection() as conn:
+            cur = conn.execute(
+                "UPDATE contract_leads SET status = ? WHERE posting_id = ?",
+                (status, posting_id),
+            )
+            return cur.rowcount > 0
+
     def get_lead(self, posting_id: str) -> dict[str, Any] | None:
         """Fetch lead with evaluation details."""
         with self._get_connection() as conn:
@@ -325,6 +337,7 @@ class Database:
         is_high_yield: bool | None = None,
         min_rate: float | None = None,
         persona: str | None = None,
+        status: str | None = None,
         search_query: str | None = None,
         limit: int = 100,
         offset: int = 0,
@@ -335,9 +348,15 @@ class Database:
                    e.matched_strengths, e.concerns_or_gaps, e.outreach_hook
             FROM contract_leads l
             LEFT JOIN match_evaluations e ON l.posting_id = e.posting_id
-            WHERE l.status = 'active'
+            WHERE 1=1
         """
         params: list[Any] = []
+
+        if status and status != "all":
+            query += " AND l.status = ?"
+            params.append(status)
+        elif status != "all":
+            query += " AND l.status != 'archived'"
 
         if region and region != "all":
             query += " AND l.region = ?"
@@ -417,6 +436,19 @@ class Database:
             ).fetchone()[0]
             avg_rate = round(avg_rate_row, 1) if avg_rate_row else 0.0
 
+            shortlisted_count = conn.execute(
+                "SELECT COUNT(*) FROM contract_leads WHERE status = 'shortlisted'"
+            ).fetchone()[0]
+            applied_count = conn.execute(
+                "SELECT COUNT(*) FROM contract_leads WHERE status = 'applied'"
+            ).fetchone()[0]
+
+            # Estimated Gross Pipeline Value: sum of 6-month contracts (110 billable days) for all high-yield contracts
+            pipeline_sum = conn.execute(
+                "SELECT SUM(COALESCE(daily_rate_eur, 750) * 110) FROM contract_leads WHERE status != 'archived' AND is_high_yield = 1"
+            ).fetchone()[0]
+            pipeline_value = round(pipeline_sum, 0) if pipeline_sum else 0
+
             return {
                 "total_active_contracts": total_active,
                 "high_yield_contracts": high_yield_count,
@@ -425,6 +457,9 @@ class Database:
                 "europe_uk_count": europe_count,
                 "gcc_mena_count": gcc_count,
                 "global_count": global_count,
+                "shortlisted_count": shortlisted_count,
+                "applied_count": applied_count,
+                "pipeline_potential_eur": pipeline_value,
                 "alerts_dispatched": alerts_count,
                 "avg_daily_rate_eur": avg_rate,
             }

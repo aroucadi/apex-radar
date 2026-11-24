@@ -54,6 +54,30 @@ async def dashboard(request: Request):
     )
 
 
+@app.get("/simulator", response_class=HTMLResponse)
+async def simulator_page(request: Request):
+    """Render the Rate Simulator & Pipeline Yield analytics screen."""
+    db = Database()
+    stats = db.get_stats()
+    return templates.TemplateResponse(
+        request=request,
+        name="simulator.html",
+        context={"stats": stats},
+    )
+
+
+@app.get("/calibration", response_class=HTMLResponse)
+async def calibration_page(request: Request):
+    """Render the Candidate Signal Calibration screen."""
+    db = Database()
+    stats = db.get_stats()
+    return templates.TemplateResponse(
+        request=request,
+        name="calibration.html",
+        context={"stats": stats},
+    )
+
+
 @app.get("/api/leads")
 async def api_leads(
     region: str = Query("all", description="europe_uk, gcc_mena, global, all"),

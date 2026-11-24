@@ -13,6 +13,27 @@ def test_dashboard_html_render():
     assert "Remote AI Contract Radar" in response.text
     assert "Alaa Eddine Roucadi" in response.text
     assert "Apex Terminal" in response.text
+    # Verify in-situ drawers and strategic narrative lenses
+    assert "simulator-drawer" in response.text
+    assert "calibration-drawer" in response.text
+    assert "lens-chip-mcp_sdlc" in response.text
+    assert "lens-chip-alignify_flow" in response.text
+    assert "lens-chip-safe_banking" in response.text
+    assert "shortcuts-modal" in response.text
+
+
+def test_simulator_page_render():
+    response = client.get("/simulator")
+    assert response.status_code == 200
+    assert "B2B Rate Simulator" in response.text
+    assert "Alaa Eddine Roucadi" in response.text
+
+
+def test_calibration_page_render():
+    response = client.get("/calibration")
+    assert response.status_code == 200
+    assert "Radar Calibration" in response.text
+    assert "Alaa Eddine Roucadi" in response.text
 
 
 def test_api_leads_endpoint():
@@ -25,6 +46,10 @@ def test_api_leads_endpoint():
         lead = data["leads"][0]
         assert "pitch_pack" in lead
         assert "inmail_hook" in lead["pitch_pack"]
+        assert "lenses" in lead["pitch_pack"]
+        assert "mcp_sdlc" in lead["pitch_pack"]["lenses"]
+        assert "alignify_flow" in lead["pitch_pack"]["lenses"]
+        assert "safe_banking" in lead["pitch_pack"]["lenses"]
 
 
 def test_api_stats_endpoint():

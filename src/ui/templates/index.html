@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apex Radar // Remote AI Contract Radar — Contract Intelligence Terminal</title>
-  <meta name="description" content="Executive Mandate Radar for High-Ticket Remote AI & Delivery Contracts across Europe, MENA and Global Tech.">
+  <meta name="description" content="Executive Mandate Radar for High-Ticket Remote AI & Delivery Contracts across Europe, MENA and Global Tech for Alaa Eddine Roucadi.">
   
   <!-- Tailwind CSS with Forms and Container Queries -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -49,43 +49,6 @@
             'light-on-surface-variant': '#524E46',
             'light-outline': '#787267',
             'light-outline-variant': '#D4CEC2',
-            'light-inverse-surface': '#1A1916',
-            'light-inverse-on-surface': '#F5F2EB',
-            'light-inverse-primary': '#FFB5A1',
-            'dark-primary': '#FFB5A1',
-            'dark-on-primary': '#611300',
-            'dark-primary-container': '#881F00',
-            'dark-on-primary-container': '#FFDBD1',
-            'dark-secondary': '#93D4BA',
-            'dark-on-secondary': '#003829',
-            'dark-secondary-container': '#06513E',
-            'dark-on-secondary-container': '#AEF0D6',
-            'dark-tertiary': '#8FCDFF',
-            'dark-on-tertiary': '#00344F',
-            'dark-tertiary-container': '#004B71',
-            'dark-on-tertiary-container': '#CBE6FF',
-            'dark-error': '#FFB4AB',
-            'dark-on-error': '#690005',
-            'dark-error-container': '#93000A',
-            'dark-on-error-container': '#FFDAD6',
-            'dark-background': '#161512',
-            'dark-on-background': '#ECE8DF',
-            'dark-surface': '#161512',
-            'dark-surface-dim': '#100F0D',
-            'dark-surface-bright': '#2A2823',
-            'dark-surface-container-lowest': '#100F0D',
-            'dark-surface-container-low': '#1E1C18',
-            'dark-surface-container': '#26241F',
-            'dark-surface-container-high': '#302D27',
-            'dark-surface-container-highest': '#3B3730',
-            'dark-on-surface': '#ECE8DF',
-            'dark-surface-variant': '#3B3730',
-            'dark-on-surface-variant': '#C7C1B5',
-            'dark-outline': '#8E887D',
-            'dark-outline-variant': '#3D3A33',
-            'dark-inverse-surface': '#ECE8DF',
-            'dark-inverse-on-surface': '#1A1916',
-            'dark-inverse-primary': '#AB2E07',
           },
           borderRadius: {
             'xs': '2px',
@@ -101,8 +64,6 @@
             'gutter-md': '16px',
             'gutter-lg': '24px',
             'gutter-xl': '32px',
-            'section': '24px',
-            'page-margin': '24px',
           },
           fontFamily: {
             'display': ['"Faustina"', 'serif'],
@@ -130,11 +91,6 @@
             'state-change': '120ms',
             'surface-enter': '240ms',
             'surface-exit': '150ms',
-          },
-          transitionTimingFunction: {
-            'state-change': 'ease-out',
-            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
           },
         },
       },
@@ -165,7 +121,7 @@
       background-size: 20px 20px;
     }
 
-    /* Staggered dossier reveal */
+    /* Staggered reveal animations */
     @keyframes dossierReveal {
       from {
         opacity: 0;
@@ -179,13 +135,13 @@
 
     .reveal-stage {
       opacity: 0;
-      animation: dossierReveal 260ms cubic-bezier(0.2, 0, 0, 1) forwards;
+      animation: dossierReveal 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
     }
-    .reveal-1 { animation-delay: 20ms; }
-    .reveal-2 { animation-delay: 65ms; }
-    .reveal-3 { animation-delay: 110ms; }
-    .reveal-4 { animation-delay: 155ms; }
-    .reveal-5 { animation-delay: 200ms; }
+    .reveal-1 { animation-delay: 15ms; }
+    .reveal-2 { animation-delay: 50ms; }
+    .reveal-3 { animation-delay: 90ms; }
+    .reveal-4 { animation-delay: 130ms; }
+    .reveal-5 { animation-delay: 170ms; }
 
     @media (prefers-reduced-motion: reduce) {
       .reveal-stage {
@@ -194,10 +150,16 @@
       }
     }
 
-    /* Active lead selection border */
+    /* Active lead card selection indicator */
     .lead-card-selected {
       border: 2px solid #AB2E07 !important;
       background-color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(171, 46, 7, 0.08);
+    }
+
+    /* Custom range input styling */
+    input[type=range] {
+      accent-color: #AB2E07;
     }
   </style>
 </head>
@@ -223,13 +185,13 @@
           <div class="flex flex-col">
             <div class="flex items-center gap-gutter-sm">
               <span class="font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">Apex Radar</span>
-              <span class="font-mono text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">// Remote AI Contract Radar</span>
+              <span class="font-mono text-label-sm text-light-on-surface-variant">// Apex Terminal · Remote AI Contract Radar</span>
               <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant">
-                <span class="w-1.5 h-1.5 rounded-full bg-light-secondary" aria-hidden="true"></span>
-                <span class="font-mono text-label-sm" data-design-text-token="label-sm">ONLINE 24/7</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-light-secondary animate-pulse" aria-hidden="true"></span>
+                <span class="font-mono text-label-sm">ONLINE 24/7</span>
               </span>
             </div>
-            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            <p class="font-body text-body-sm text-light-on-surface-variant">
               Target: <strong class="font-semibold text-light-on-surface">Alaa Eddine Roucadi</strong> · B2B Remote Contracts
             </p>
           </div>
@@ -238,28 +200,39 @@
         <!-- Pipeline Telemetry & Primary Actions -->
         <div class="flex flex-wrap items-center gap-gutter-md">
           <div class="flex flex-col items-end pr-gutter-md border-r border-light-outline-variant">
-            <span class="font-mono text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">Gross Pipeline</span>
-            <span id="gross-pipeline-val" class="font-mono text-title-md tabular-nums text-light-primary font-bold" data-design-text-token="title-md">
+            <span class="font-mono text-label-sm text-light-on-surface-variant uppercase">Gross Pipeline</span>
+            <span id="gross-pipeline-val" class="font-mono text-title-md tabular-nums text-light-primary font-bold">
               €{{ "{:,.0f}".format(stats.pipeline_potential_eur or 1420000) }}
             </span>
           </div>
 
           <div class="flex items-center gap-gutter-sm">
             <!-- Audio Toggle -->
-            <button id="btn-audio-toggle" onclick="toggleAudio()" data-component-id="button-icon" type="button" aria-label="Toggle signal audio alerts" aria-pressed="true" title="Audio Signal Alerts: On" class="inline-flex items-center justify-center w-9 h-9 bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <button id="btn-audio-toggle" onclick="toggleAudio()" type="button" aria-label="Toggle signal acoustic feedback" aria-pressed="true" title="Acoustic Feedback: On (Click to mute)" class="inline-flex items-center justify-center w-9 h-9 bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
               <span id="audio-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>
             </button>
 
-            <!-- Rate Simulator -->
-            <button id="btn-open-simulator" onclick="openSimulatorModal()" data-component-id="button-secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calculate</span>
-              <span class="font-body text-label-lg" data-design-text-token="label-lg">Rate Simulator</span>
+            <!-- Keyboard Shortcuts Guide Button -->
+            <button id="btn-shortcuts-guide" onclick="toggleShortcutsModal()" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)" class="inline-flex items-center justify-center w-9 h-9 bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change font-mono text-label-sm font-bold">
+              ?
             </button>
 
-            <!-- Sync Radar -->
-            <button id="btn-sync-radar" onclick="triggerRadarSync()" data-component-id="button-primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm border border-light-primary hover:opacity-90 active:translate-y-px transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <!-- Radar Calibration In-Situ Drawer -->
+            <button id="btn-open-calibration" onclick="openCalibrationDrawer()" type="button" title="Signal Calibration (T)" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[16px] text-light-tertiary" aria-hidden="true">tune</span>
+              <span class="font-body text-label-lg">Radar Calibration</span>
+            </button>
+
+            <!-- Rate Simulator In-Situ Drawer -->
+            <button id="btn-open-simulator" onclick="openSimulatorDrawer()" type="button" title="Rate & Horizon Underwriting (R)" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">calculate</span>
+              <span class="font-body text-label-lg font-medium">B2B Rate Simulator</span>
+            </button>
+
+            <!-- Sync Radar Trigger -->
+            <button id="btn-sync-radar" onclick="triggerRadarSync()" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm border border-light-primary hover:opacity-90 active:translate-y-px transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
               <span id="sync-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">radar</span>
-              <span id="sync-label" class="font-body text-label-lg" data-design-text-token="label-lg">Sync Radar</span>
+              <span id="sync-label" class="font-body text-label-lg">Sync Radar</span>
             </button>
           </div>
         </div>
@@ -269,20 +242,32 @@
       <!-- KEYBOARD SHORTCUTS & LIVE SUMMARY TICKER -->
       <div class="px-gutter-lg py-gutter-xs bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
         <div class="flex flex-wrap items-center gap-gutter-md">
-          <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold" data-design-text-token="label-sm">Shortcuts</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Shortcuts</span>
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
               <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">J</kbd>
               <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">K</kbd>
-              <span>Navigate</span>
+              <span>Cycle</span>
             </span>
             <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
               <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">/</kbd>
               <span>Search</span>
             </span>
             <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+              <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">1-3</kbd>
+              <span>Persona</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
               <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">C</kbd>
-              <span>Copy Hook</span>
+              <span>Copy</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+              <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">R</kbd>
+              <span>Simulate</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+              <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">T</kbd>
+              <span>Calibrate</span>
             </span>
             <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
               <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">S</kbd>
@@ -290,39 +275,39 @@
             </span>
             <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
               <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xs text-light-on-surface font-mono">O</kbd>
-              <span>Open Mandate</span>
+              <span>Open</span>
             </span>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-gutter-lg">
           <div class="flex items-center gap-gutter-xs">
-            <span class="font-mono text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Active Leads:</span>
-            <span class="font-mono text-label-sm tabular-nums text-light-on-surface font-bold" id="stat-active" data-design-text-token="label-sm">{{ stats.total_active_contracts }}</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Active Leads:</span>
+            <span class="font-mono text-label-sm tabular-nums text-light-on-surface font-bold" id="stat-active">{{ stats.total_active_contracts }}</span>
           </div>
           <div class="flex items-center gap-gutter-xs">
-            <span class="font-mono text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">≥ €700/d:</span>
-            <span class="font-mono text-label-sm tabular-nums text-light-primary font-bold" id="stat-high-yield" data-design-text-token="label-sm">{{ stats.high_yield_contracts }}</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">≥ €700/d:</span>
+            <span class="font-mono text-label-sm tabular-nums text-light-primary font-bold" id="stat-high-yield">{{ stats.high_yield_contracts }}</span>
           </div>
           <div class="flex items-center gap-gutter-xs">
-            <span class="font-mono text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tier-A:</span>
-            <span class="font-mono text-label-sm tabular-nums text-light-secondary font-bold" id="stat-tier-a" data-design-text-token="label-sm">{{ stats.tier_a_opportunities }}</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Tier-A (≥85%):</span>
+            <span class="font-mono text-label-sm tabular-nums text-light-secondary font-bold" id="stat-tier-a">{{ stats.tier_a_opportunities }}</span>
           </div>
         </div>
       </div>
     </header>
 
     <!-- MAIN SPLIT-PANE WORKSPACE -->
-    <main class="flex-1 grid grid-cols-1 lg:grid-cols-[380px_1fr] items-start">
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-[380px_1fr] items-start relative">
 
-      <!-- LEFT RAIL: SIGNAL RADAR & FILTERS -->
-      <aside class="bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md lg:sticky lg:top-[89px] lg:min-h-[calc(100vh-89px)] lg:max-h-[calc(100vh-89px)] lg:overflow-y-auto reveal-stage reveal-1">
+      <!-- LEFT RAIL: SIGNAL RADAR & FILTERS (Screen 4 on Mobile) -->
+      <aside id="signal-feed-rail" class="w-full bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md lg:sticky lg:top-[89px] lg:min-h-[calc(100vh-89px)] lg:max-h-[calc(100vh-89px)] lg:overflow-y-auto reveal-stage reveal-1">
 
         <!-- Search Bar -->
-        <form role="search" onsubmit="return false;" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-sm focus-within:border-light-primary transition-colors duration-state-change ease-state-change">
+        <form role="search" onsubmit="return false;" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-sm focus-within:border-light-primary transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span>
           <input id="radar-search" type="search" aria-label="Search contract mandates" placeholder="Search MCP, Jira, SAFe, Banking..." oninput="debounceFetch()" class="w-full bg-transparent border-none p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
-          <kbd class="font-mono text-label-sm text-light-on-surface px-1.5 py-0.5 bg-light-surface-container rounded-xs border border-light-outline-variant font-mono">/</kbd>
+          <kbd class="font-mono text-label-sm text-light-on-surface px-1.5 py-0.5 bg-light-surface-container rounded-xs border border-light-outline-variant">/</kbd>
         </form>
 
         <!-- Region & Pipeline Filters -->
@@ -330,8 +315,8 @@
           <div class="flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter by region">
               <button type="button" onclick="setRegionFilter('all')" data-region="all" id="reg-btn-all" aria-pressed="true" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">All</button>
-              <button type="button" onclick="setRegionFilter('europe_uk')" data-region="europe_uk" id="reg-btn-europe_uk" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">EU/UK</button>
-              <button type="button" onclick="setRegionFilter('gcc_mena')" data-region="gcc_mena" id="reg-btn-gcc_mena" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">GCC</button>
+              <button type="button" onclick="setRegionFilter('europe_uk')" data-region="europe_uk" id="reg-btn-europe_uk" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">EU/UK (P1)</button>
+              <button type="button" onclick="setRegionFilter('gcc_mena')" data-region="gcc_mena" id="reg-btn-gcc_mena" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">GCC (P2)</button>
               <button type="button" onclick="setRegionFilter('global')" data-region="global" id="reg-btn-global" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">Global</button>
             </div>
           </div>
@@ -365,7 +350,7 @@
             
             <header class="flex items-center justify-between gap-gutter-xs">
               <div class="flex items-center gap-gutter-xs">
-                <span class="font-mono text-label-sm text-light-secondary tabular-nums font-semibold">{{ lead.fit_score or 50 }}% FIT</span>
+                <span class="lead-fit-badge font-mono text-label-sm text-light-secondary tabular-nums font-semibold">{{ lead.fit_score or 50 }}% FIT</span>
                 {% if lead.is_high_yield %}
                 <span class="px-1.5 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-mono text-[11px] font-bold">HIGH-YIELD</span>
                 {% endif %}
@@ -398,9 +383,18 @@
 
       </aside>
 
-      <!-- RIGHT PANE: ACTIVE MANDATE DOSSIER -->
-      <section id="dossier-pane" class="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg max-w-5xl">
+      <!-- RIGHT PANE: ACTIVE MANDATE DOSSIER (Screen 5 on Mobile) -->
+      <section id="dossier-pane" class="w-full p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg max-w-5xl">
         
+        <!-- Mobile Back Button (Visible only on < 1024px) -->
+        <div class="lg:hidden flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+          <button type="button" onclick="closeMobileDossier()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-lg font-semibold">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Return to Feed</span>
+          </button>
+          <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Mandate Dossier</span>
+        </div>
+
         {% if initial_lead %}
         <!-- DOSSIER MASTHEAD -->
         <header class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md reveal-stage reveal-2">
@@ -434,8 +428,8 @@
                 <option value="archived" {% if initial_lead.status == 'archived' %}selected{% endif %}>Status: Archived</option>
               </select>
 
-              <!-- Open Mandate -->
-              <a id="btn-open-mandate" href="{{ initial_lead.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-secondary text-light-on-secondary rounded-sm border border-light-secondary hover:opacity-90 active:translate-y-px transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+              <!-- Open Mandate External -->
+              <a id="btn-open-mandate" href="{{ initial_lead.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-secondary text-light-on-secondary rounded-sm border border-light-secondary hover:opacity-90 active:translate-y-px transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
                 <span class="font-body text-label-lg font-semibold">Open Mandate</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
               </a>
@@ -460,7 +454,7 @@
           <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-sm">
             <header class="flex items-center justify-between gap-gutter-sm">
               <h2 class="font-mono text-label-sm text-light-on-surface-variant uppercase whitespace-nowrap font-medium">Daily Target Rate</h2>
-              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">payments</span>
+              <button type="button" onclick="openSimulatorDrawer()" class="material-symbols-outlined text-[16px] text-light-primary hover:scale-110 transition-transform" title="Underwrite in Rate Simulator">tune</button>
             </header>
             <div class="flex flex-col gap-gutter-xs">
               <p id="kpi-rate" class="font-mono text-mono-metric tabular-nums text-light-on-surface">
@@ -535,7 +529,7 @@
                 <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">bolt</span>
                 <h3 class="font-body text-title-sm text-light-on-surface font-semibold">AI-Augmented SDLC &amp; MCP Tooling</h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty leading-relaxed">
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 Agentic Jira/Confluence workflows, MCP coding bridges, and BDD automated test suites. Track record: -40% refinement cycle time.
               </p>
             </div>
@@ -545,7 +539,7 @@
                 <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">hub</span>
                 <h3 class="font-body text-title-sm text-light-on-surface font-semibold">Enterprise Agile Scaling (SAFe / LeSS)</h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty leading-relaxed">
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 Multi-squad delivery synchronization (50+ engineers), PI Planning, Scrum of Scrums, and Alignify dependency mapping.
               </p>
             </div>
@@ -555,7 +549,7 @@
                 <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">architecture</span>
                 <h3 class="font-body text-title-sm text-light-on-surface font-semibold">Software Craftsmanship Foundation</h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty leading-relaxed">
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 Clean Architecture, Microservices, REST APIs, CI/CD, TDD/BDD, and zero-downtime AWS cloud migrations.
               </p>
             </div>
@@ -565,7 +559,7 @@
                 <span class="material-symbols-outlined text-[18px] text-light-tertiary" aria-hidden="true">account_balance</span>
                 <h3 class="font-body text-title-sm text-light-on-surface font-semibold">Tier-1 Banking &amp; Regulated Governance</h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty leading-relaxed">
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 Proven delivery at Wemanity tier-1 bank, Axel Springer, SwissCaution, Amadeus, and Capgemini.
               </p>
             </div>
@@ -584,8 +578,41 @@
           </div>
         </article>
 
-        <!-- OUTREACH PITCH PACK (TABS) -->
-        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm reveal-stage reveal-5">
+        <!-- STRIKE STUDIO: STRATEGIC NARRATIVE ENGINE & OUTREACH PACK -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm reveal-stage reveal-5 flex flex-col">
+          
+          <!-- PERSONA LENS BAR (Interactive Tactical Chips) -->
+          <div class="p-gutter-md bg-light-surface-container border-b border-light-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-bold flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px] text-light-primary">psychology</span>
+                Strategic Narrative Angle (Select Persona Lens)
+              </span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Hotkeys: [1] [2] [3]</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+              <button id="lens-chip-mcp_sdlc" onclick="setPersonaLens('mcp_sdlc')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                <span>[1] GenAI SDLC &amp; MCP Tooling</span>
+              </button>
+              <button id="lens-chip-alignify_flow" onclick="setPersonaLens('alignify_flow')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-light-secondary"></span>
+                <span>[2] Alignify &amp; Flow Telemetry</span>
+              </button>
+              <button id="lens-chip-safe_banking" onclick="setPersonaLens('safe_banking')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-light-tertiary"></span>
+                <span>[3] Enterprise Banking &amp; SAFe/LeSS</span>
+              </button>
+            </div>
+
+            <div id="lens-summary-banner" class="mt-1 font-body text-body-sm text-light-on-surface-variant bg-light-surface-container-low px-gutter-sm py-1 rounded-xs border border-light-outline-variant flex items-center gap-2">
+              <span class="font-mono text-mono-sm font-bold text-light-primary uppercase" id="lens-badge">AI-Augmented SDLC</span>
+              <span id="lens-summary">Focus: Coding agents, MCP servers, BDD automation, -40% refinement cycle time.</span>
+            </div>
+          </div>
+
+          <!-- PITCH TABS HEADER -->
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low pr-gutter-md">
             <div role="tablist" aria-label="Outreach pitch formats" class="flex flex-wrap items-center">
               <button role="tab" id="tab-inmail" onclick="setPitchTab('inmail')" aria-selected="true" aria-controls="panel-inmail" tabindex="0" class="pitch-tab px-gutter-md py-gutter-sm border-b-2 border-light-primary text-light-primary bg-light-surface-container-lowest font-body text-label-lg font-bold transition-colors duration-state-change">
@@ -604,7 +631,7 @@
 
             <button id="btn-copy-pitch" onclick="copyCurrentPitch()" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs my-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface transition-colors duration-state-change">
               <span id="copy-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
-              <span id="copy-label" class="font-mono text-label-sm font-semibold">Copy to Clipboard</span>
+              <span id="copy-label" class="font-mono text-label-sm font-semibold">Copy to Clipboard (C)</span>
             </button>
           </div>
 
@@ -625,7 +652,7 @@
               <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Formal B2B Statement of Work Hook</span>
               <span class="font-mono text-label-sm text-light-tertiary font-semibold">PROCUREMENT &amp; MSA READY</span>
             </div>
-            <pre id="pitch-text-proposal" class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm font-mono text-body-sm text-light-on-surface whitespace-pre-wrap leading-relaxed max-w-prose">
+            <pre id="pitch-text-proposal" class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm font-mono text-body-sm text-light-on-surface whitespace-pre-wrap leading-relaxed max-w-prose select-text">
 {{ initial_lead.pitch_pack.b2b_proposal if initial_lead.pitch_pack else '' }}
             </pre>
           </div>
@@ -665,7 +692,7 @@
               {% endif %}
             </div>
           </div>
-        </div>
+        </article>
 
         <!-- FULL MANDATE SPECIFICATION (PROGRESSIVE DISCLOSURE) -->
         <details class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm group">
@@ -691,73 +718,322 @@
     </main>
   </div>
 
-  <!-- RATE SIMULATOR MODAL -->
-  <div id="simulator-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="simulator-title">
-    <div class="bg-light-surface-container-lowest border border-light-on-surface rounded-sm w-full max-w-md p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
-      <header class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
-        <h2 id="simulator-title" class="font-headline text-headline-md text-light-on-surface font-bold">B2B Rate Simulator</h2>
-        <button id="btn-close-simulator" onclick="closeSimulatorModal()" type="button" aria-label="Close Rate Simulator" class="p-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+  <!-- SLIDE-OVER DRAWER 1: B2B RATE & HORIZON UNDERWRITING DESK -->
+  <div id="simulator-drawer" class="fixed inset-0 z-50 pointer-events-none transition-all duration-300 ease-out" role="dialog" aria-modal="true" aria-labelledby="simulator-drawer-title">
+    <!-- Backdrop scrim -->
+    <div id="simulator-drawer-backdrop" onclick="closeSimulatorDrawer()" class="absolute inset-0 bg-light-on-surface/40 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Drawer Panel -->
+    <div id="simulator-drawer-panel" class="absolute top-0 right-0 h-full w-full max-w-xl bg-light-surface-container-lowest border-l border-light-outline-variant shadow-2xl flex flex-col justify-between translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
+      
+      <!-- Drawer Header -->
+      <header class="p-gutter-lg border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-light-primary text-[20px]">calculate</span>
+            <h2 id="simulator-drawer-title" class="font-headline text-headline-md text-light-on-surface font-bold">B2B Rate Simulator</h2>
+          </div>
+          <p id="sim-active-context-title" class="font-mono text-mono-sm text-light-on-surface-variant truncate max-w-md">
+            Underwriting: {{ initial_lead.title if initial_lead else 'Selected Lead' }}
+          </p>
+        </div>
+        <button onclick="closeSimulatorDrawer()" type="button" aria-label="Close Drawer" class="p-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[22px]">close</span>
         </button>
       </header>
 
-      <div class="flex flex-col gap-gutter-md">
+      <!-- Drawer Content -->
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        
+        <!-- Target Day Rate Slider -->
         <div class="flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
-            <label for="sim-rate" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Daily Rate (€)</label>
-            <span id="sim-rate-display" class="font-mono text-label-sm tabular-nums text-light-primary font-bold">€920/d</span>
+            <label for="sim-rate" class="font-mono text-label-sm text-light-on-surface-variant font-semibold">Target Day Rate (TJM €)</label>
+            <span id="sim-rate-display" class="font-mono text-title-md tabular-nums text-light-primary font-bold">€850/d</span>
           </div>
-          <input id="sim-rate" type="range" min="550" max="1500" step="10" value="920" oninput="updateSimulator()" class="w-full accent-light-primary">
+          <input id="sim-rate" type="range" min="500" max="1800" step="25" value="850" oninput="updateDrawerSimulator()" class="w-full">
+          <div class="flex flex-wrap items-center gap-gutter-xs pt-1">
+            <button type="button" onclick="setSimRate(700)" class="px-2 py-0.5 rounded-xs bg-light-surface-container text-light-on-surface-variant font-mono text-[11px] border border-light-outline-variant hover:border-light-on-surface">€700 (Min)</button>
+            <button type="button" onclick="setSimRate(850)" class="px-2 py-0.5 rounded-xs bg-light-surface-container text-light-on-surface-variant font-mono text-[11px] border border-light-outline-variant hover:border-light-on-surface">€850 (Paris Mid)</button>
+            <button type="button" onclick="setSimRate(950)" class="px-2 py-0.5 rounded-xs bg-light-surface-container text-light-on-surface-variant font-mono text-[11px] border border-light-outline-variant hover:border-light-on-surface">€950 (London Mid)</button>
+            <button type="button" onclick="setSimRate(1200)" class="px-2 py-0.5 rounded-xs bg-light-surface-container text-light-on-surface-variant font-mono text-[11px] border border-light-outline-variant hover:border-light-on-surface">€1,200 (GCC / AI)</button>
+          </div>
         </div>
 
+        <!-- Billable Days per Month -->
         <div class="flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
-            <label for="sim-days" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Billable Days / Month</label>
+            <label for="sim-days" class="font-mono text-label-sm text-light-on-surface-variant font-semibold">Billable Days / Month</label>
             <span id="sim-days-display" class="font-mono text-label-sm tabular-nums text-light-on-surface font-bold">20 days</span>
           </div>
-          <input id="sim-days" type="range" min="10" max="22" step="1" value="20" oninput="updateSimulator()" class="w-full accent-light-primary">
+          <input id="sim-days" type="range" min="10" max="22" step="1" value="20" oninput="updateDrawerSimulator()" class="w-full">
         </div>
 
+        <!-- Mandate Horizon Months -->
         <div class="flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
-            <label for="sim-months" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Mandate Duration (Months)</label>
+            <label for="sim-months" class="font-mono text-label-sm text-light-on-surface-variant font-semibold">Contract Horizon (Months)</label>
             <span id="sim-months-display" class="font-mono text-label-sm tabular-nums text-light-on-surface font-bold">6 mos</span>
           </div>
-          <input id="sim-months" type="range" min="3" max="18" step="1" value="6" oninput="updateSimulator()" class="w-full accent-light-primary">
+          <input id="sim-months" type="range" min="1" max="12" step="1" value="6" oninput="updateDrawerSimulator()" class="w-full">
         </div>
 
+        <!-- Tax & Jurisdiction Corridor Preset -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="sim-tax-corridor" class="font-mono text-label-sm text-light-on-surface-variant font-semibold">Jurisdiction &amp; Net Retention Model</label>
+          <select id="sim-tax-corridor" onchange="updateDrawerSimulator()" class="font-mono text-label-sm bg-light-surface-container-low text-light-on-surface border border-light-outline-variant rounded-sm py-gutter-xs px-gutter-sm">
+            <option value="0.68">France SASU / EURL (~68% Net Retention after IS + charges)</option>
+            <option value="0.74">UK Outside IR35 Ltd (~74% Net Retention after Corp Tax)</option>
+            <option value="0.91">UAE / GCC Sovereign (~91% Net Retention / 9% Corporate Tax)</option>
+            <option value="0.75">US / Global B2B Entity (~75% Net Retention)</option>
+          </select>
+        </div>
+
+        <!-- Underwriting KPI Cards -->
         <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-          <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-sm">
-            <span class="font-mono text-label-sm text-light-on-surface-variant block font-medium">Monthly Invoice</span>
-            <span id="sim-monthly-out" class="font-mono text-title-md tabular-nums text-light-on-surface font-bold">€18,400</span>
+          <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-medium">Monthly Gross</span>
+            <span id="sim-monthly-out" class="font-mono text-title-md tabular-nums text-light-on-surface font-bold">€17,000</span>
           </div>
-          <div class="p-gutter-sm bg-light-primary-container border border-light-outline-variant rounded-sm">
-            <span class="font-mono text-label-sm text-light-on-primary-container block font-medium">Mandate Gross</span>
-            <span id="sim-gross-out" class="font-mono text-title-md tabular-nums text-light-on-primary-container font-bold">€110,400</span>
+
+          <div class="p-gutter-md bg-light-primary-container border border-light-outline-variant rounded-sm flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-light-on-primary-container uppercase font-medium">Horizon Gross</span>
+            <span id="sim-gross-out" class="font-mono text-title-md tabular-nums text-light-on-primary-container font-bold">€102,000</span>
+          </div>
+
+          <div class="p-gutter-md bg-light-secondary-container border border-light-outline-variant rounded-sm flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-light-on-secondary-container uppercase font-medium">Est. Net Take-Home</span>
+            <span id="sim-net-out" class="font-mono text-title-md tabular-nums text-light-on-secondary-container font-bold">€69,360</span>
+          </div>
+
+          <div class="p-gutter-md bg-light-tertiary-container border border-light-outline-variant rounded-sm flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-light-on-tertiary-container uppercase font-medium">Personal Runway</span>
+            <span id="sim-runway-out" class="font-mono text-title-md tabular-nums text-light-on-tertiary-container font-bold">13.8 mos</span>
           </div>
         </div>
 
-        <div class="p-gutter-xs text-center font-mono text-label-sm text-light-on-surface-variant" id="sim-qualifying-contracts">
-          Checking qualifying contracts...
+        <!-- Regional Corridor Benchmark Comparison -->
+        <div class="p-gutter-md bg-light-surface-container border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-sm text-light-on-surface uppercase font-semibold">Corridor Market Comparison</span>
+          <div class="flex items-center justify-between font-mono text-body-sm text-light-on-surface-variant">
+            <span>Paris Banking Benchmark:</span>
+            <span class="font-semibold text-light-on-surface">€850/d</span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-body-sm text-light-on-surface-variant">
+            <span>London Outside IR35:</span>
+            <span class="font-semibold text-light-on-surface">£750 (~€880)/d</span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-body-sm text-light-on-surface-variant">
+            <span>GCC Sovereign Mandates:</span>
+            <span class="font-semibold text-light-primary">€1,100–€1,400/d</span>
+          </div>
+          <div class="mt-2 text-center font-mono text-label-sm text-light-secondary font-semibold" id="sim-qualifying-contracts">
+            14 active contracts in radar at ≥ €850/d
+          </div>
         </div>
+
       </div>
+
+      <!-- Drawer Footer -->
+      <footer class="p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-end gap-gutter-sm">
+        <button onclick="closeSimulatorDrawer()" type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-mono text-label-sm">
+          Dismiss (Esc)
+        </button>
+        <button onclick="applySimulatorToBattlecard()" type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm font-bold flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">done_all</span>
+          <span>Apply to Battlecard</span>
+        </button>
+      </footer>
+
     </div>
   </div>
 
-  <!-- JAVASCRIPT CONTROLLER -->
+  <!-- SLIDE-OVER DRAWER 2: CANDIDATE SIGNAL CALIBRATION & SCORING -->
+  <div id="calibration-drawer" class="fixed inset-0 z-50 pointer-events-none transition-all duration-300 ease-out" role="dialog" aria-modal="true" aria-labelledby="calibration-drawer-title">
+    <!-- Backdrop scrim -->
+    <div id="calibration-drawer-backdrop" onclick="closeCalibrationDrawer()" class="absolute inset-0 bg-light-on-surface/40 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Drawer Panel -->
+    <div id="calibration-drawer-panel" class="absolute top-0 right-0 h-full w-full max-w-xl bg-light-surface-container-lowest border-l border-light-outline-variant shadow-2xl flex flex-col justify-between translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
+      
+      <!-- Drawer Header -->
+      <header class="p-gutter-lg border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-light-tertiary text-[20px]">tune</span>
+            <h2 id="calibration-drawer-title" class="font-headline text-headline-md text-light-on-surface font-bold">Radar Calibration</h2>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">
+            Tune Alaa Eddine Roucadi's 4 Core Tactical Pillar Weights
+          </p>
+        </div>
+        <button onclick="closeCalibrationDrawer()" type="button" aria-label="Close Calibration" class="p-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </header>
+
+      <!-- Drawer Content -->
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        
+        <!-- Pillar 1: AI-Augmented SDLC & MCP -->
+        <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-light-primary">bolt</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 1: AI SDLC &amp; MCP Tooling</span>
+            </div>
+            <span id="cal-p1-val" class="font-mono text-label-sm font-bold text-light-primary">35%</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Agentic Jira/Confluence workflows, MCP bridges, BDD automated test suites.</p>
+          <input id="cal-p1" type="range" min="10" max="60" step="5" value="35" oninput="updateCalibrationWeights()" class="w-full mt-1">
+        </div>
+
+        <!-- Pillar 2: Scaled Agile Scaling -->
+        <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-light-secondary">hub</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 2: Scaled Agile (SAFe / LeSS)</span>
+            </div>
+            <span id="cal-p2-val" class="font-mono text-label-sm font-bold text-light-secondary">30%</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Multi-squad delivery (50+ engineers), PI Planning, Alignify dependency flow.</p>
+          <input id="cal-p2" type="range" min="10" max="50" step="5" value="30" oninput="updateCalibrationWeights()" class="w-full mt-1">
+        </div>
+
+        <!-- Pillar 3: Software Craftsmanship -->
+        <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant">architecture</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 3: Software Craftsmanship</span>
+            </div>
+            <span id="cal-p3-val" class="font-mono text-label-sm font-bold text-light-on-surface">20%</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Clean Architecture, Microservices, CI/CD, TDD/BDD, AWS Cloud.</p>
+          <input id="cal-p3" type="range" min="5" max="40" step="5" value="20" oninput="updateCalibrationWeights()" class="w-full mt-1">
+        </div>
+
+        <!-- Pillar 4: Banking Governance -->
+        <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-light-tertiary">account_balance</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 4: Tier-1 Banking Governance</span>
+            </div>
+            <span id="cal-p4-val" class="font-mono text-label-sm font-bold text-light-tertiary">15%</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Wemanity tier-1 bank, Axel Springer, SwissCaution, zero-downtime compliance.</p>
+          <input id="cal-p4" type="range" min="5" max="40" step="5" value="15" oninput="updateCalibrationWeights()" class="w-full mt-1">
+        </div>
+
+        <!-- Total Weight Ledger -->
+        <div class="p-gutter-sm bg-light-surface-container rounded-sm border border-light-outline-variant flex items-center justify-between font-mono text-label-sm">
+          <span>Combined Weight Balance:</span>
+          <span id="cal-total-val" class="font-bold text-light-secondary">100% (Balanced)</span>
+        </div>
+
+      </div>
+
+      <!-- Drawer Footer -->
+      <footer class="p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+        <button onclick="resetCalibrationWeights()" type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-mono text-label-sm hover:text-light-on-surface">
+          Reset Defaults
+        </button>
+        <button onclick="closeCalibrationDrawer()" type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm font-bold">
+          Save &amp; Recalculate
+        </button>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS HELP MODAL (?) -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 backdrop-blur-xs p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="shortcuts-guide-title">
+    <div class="bg-light-surface-container-lowest border border-light-on-surface rounded-sm w-full max-w-lg p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+      <header class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-light-primary">keyboard</span>
+          <h2 id="shortcuts-guide-title" class="font-headline text-headline-md text-light-on-surface font-bold">Apex Terminal Keybindings</h2>
+        </div>
+        <button onclick="toggleShortcutsModal()" type="button" class="text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <div class="grid grid-cols-2 gap-gutter-sm font-mono text-body-sm">
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Next Lead</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">J / ↓</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Previous Lead</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">K / ↑</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Focus Search</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">/</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Persona Lens</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">1 / 2 / 3</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Copy Active Pitch</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">C / Y</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Rate Simulator</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-primary">R</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Radar Calibration</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-tertiary">T</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Toggle Shortlist</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-secondary">S</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Open Mandate</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">O / Enter</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Close Drawer / Modal</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">Esc</kbd>
+        </div>
+      </div>
+
+      <footer class="pt-gutter-sm border-t border-light-outline-variant text-center">
+        <span class="font-body text-body-sm text-light-on-surface-variant">Operable 100% via mechanical keyboard or touch gestures.</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT CONTROLLER (Concept C Monastic Instrument Engine) -->
   <script>
     (function () {
       let activeLeadId = "{{ initial_lead.posting_id if initial_lead else '' }}";
       let activeRegion = "all";
       let onlyHighYield = false;
       let onlyTierA = false;
-      let searchQuery = "";
       let activePitchTab = "inmail";
-      let isAudioEnabled = true;
+      let activePersonaLens = "mcp_sdlc";
+      let isAudioEnabled = localStorage.getItem('apex_audio_enabled') !== 'false';
       let currentLeads = [];
+      let activeLeadData = null;
       let searchTimeout = null;
       let audioCtx = null;
 
+      // Calibration Pillar Weights
+      let weights = {
+        p1: 0.35, // AI SDLC & MCP
+        p2: 0.30, // Scaled Agile
+        p3: 0.20, // Software Craftsmanship
+        p4: 0.15  // Banking Governance
+      };
+
+      // Tactical acoustic feedback via Web Audio API
       function initAudio() {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -772,7 +1048,7 @@
           const gain = audioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -781,12 +1057,55 @@
         } catch (e) {}
       }
 
+      function playDrawerSlideSound(isOpen) {
+        if (!isAudioEnabled) return;
+        try {
+          initAudio();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const startFreq = isOpen ? 320 : 640;
+          const endFreq = isOpen ? 640 : 320;
+          osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.12);
+        } catch (e) {}
+      }
+
+      function playSuccessChime() {
+        if (!isAudioEnabled) return;
+        try {
+          initAudio();
+          const now = audioCtx.currentTime;
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.05, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.18);
+          });
+        } catch (e) {}
+      }
+
       window.toggleAudio = function () {
         isAudioEnabled = !isAudioEnabled;
+        localStorage.setItem('apex_audio_enabled', String(isAudioEnabled));
         const icon = document.getElementById('audio-icon');
         icon.textContent = isAudioEnabled ? 'volume_up' : 'volume_off';
         const btn = document.getElementById('btn-audio-toggle');
         btn.setAttribute('aria-pressed', String(isAudioEnabled));
+        btn.title = isAudioEnabled ? "Acoustic Feedback: On (Click to mute)" : "Acoustic Feedback: Muted (Click to turn on)";
+        if (isAudioEnabled) playTactileBeep(880);
       };
 
       function formatEuro(num) {
@@ -801,7 +1120,7 @@
           const isAct = r === region;
           btn.setAttribute('aria-pressed', String(isAct));
           btn.className = isAct
-            ? 'region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm transition-colors duration-state-change'
+            ? 'region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm transition-colors duration-state-change font-bold'
             : 'region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change';
         });
         playTactileBeep(850);
@@ -895,7 +1214,7 @@
               
               <header class="flex items-center justify-between gap-gutter-xs">
                 <div class="flex items-center gap-gutter-xs">
-                  <span class="font-mono text-label-sm text-light-secondary tabular-nums font-semibold">${lead.fit_score || 50}% FIT</span>
+                  <span class="lead-fit-badge font-mono text-label-sm text-light-secondary tabular-nums font-semibold">${lead.fit_score || 50}% FIT</span>
                   ${lead.is_high_yield ? '<span class="px-1.5 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-mono text-[11px] font-bold">HIGH-YIELD</span>' : ''}
                 </div>
                 <span class="font-mono text-label-sm tabular-nums text-light-primary font-bold">${rateText}</span>
@@ -933,7 +1252,14 @@
           const res = await fetch(`/api/lead/${postingId}`);
           if (!res.ok) return;
           const lead = await res.json();
+          activeLeadData = lead;
           renderDossier(lead);
+
+          // On mobile viewports, show dossier section smoothly
+          if (window.innerWidth < 1024) {
+            const dossier = document.getElementById('dossier-pane');
+            dossier.scrollIntoView({ behavior: 'smooth' });
+          }
         } catch (e) {
           console.error("Failed to load lead details:", e);
         }
@@ -951,6 +1277,12 @@
         document.getElementById('dossier-persona').textContent = `Target Persona: ${lead.target_persona || 'AI Delivery Lead'}`;
         document.getElementById('btn-open-mandate').href = lead.url;
 
+        // Contextual simulator context line
+        document.getElementById('sim-active-context-title').textContent = `Underwriting: ${lead.title} (${lead.company})`;
+        if (lead.daily_rate_eur) {
+          document.getElementById('sim-rate').value = Math.round(lead.daily_rate_eur);
+        }
+
         document.getElementById('kpi-rate').textContent = lead.daily_rate_eur ? `${formatEuro(lead.daily_rate_eur)}/d` : 'Negotiable';
         document.getElementById('kpi-rate-sub').textContent = lead.original_rate_str || 'Disclosed on application';
         document.getElementById('kpi-monthly').textContent = formatEuro(dailyRate * 20);
@@ -967,9 +1299,8 @@
           </span>
         `).join('');
 
-        // Pitches
-        document.getElementById('pitch-text-inmail').textContent = `"${pack.inmail_hook || lead.outreach_hook || ''}"`;
-        document.getElementById('pitch-text-proposal').textContent = pack.b2b_proposal || '';
+        // Apply active persona lens
+        applyPersonaLensContent();
 
         // Discovery questions
         const questions = pack.killer_questions || [];
@@ -996,7 +1327,6 @@
         // Update shortlist button state
         const isShort = lead.status === 'shortlisted';
         const shortlistBtn = document.getElementById('btn-shortlist');
-        const shortlistIcon = document.getElementById('shortlist-icon');
         const shortlistText = document.getElementById('shortlist-text');
         shortlistBtn.setAttribute('aria-pressed', String(isShort));
         if (isShort) {
@@ -1009,6 +1339,40 @@
 
         const sel = document.getElementById('mandate-status-select');
         if (sel) sel.value = lead.status || 'active';
+      }
+
+      // Persona Lens Switching Engine
+      window.setPersonaLens = function (lensId) {
+        activePersonaLens = lensId;
+        playTactileBeep(920);
+
+        ['mcp_sdlc', 'alignify_flow', 'safe_banking'].forEach(id => {
+          const btn = document.getElementById(`lens-chip-${id}`);
+          if (!btn) return;
+          const isAct = id === lensId;
+          btn.className = isAct
+            ? 'lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change'
+            : 'lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change';
+        });
+
+        applyPersonaLensContent();
+      };
+
+      function applyPersonaLensContent() {
+        if (!activeLeadData || !activeLeadData.pitch_pack) return;
+        const pack = activeLeadData.pitch_pack;
+        const lenses = pack.lenses || {};
+        const currentLensData = lenses[activePersonaLens] || {};
+
+        const inmail = currentLensData.inmail_hook || pack.inmail_hook || activeLeadData.outreach_hook || '';
+        const proposal = currentLensData.b2b_proposal || pack.b2b_proposal || '';
+        const badge = currentLensData.badge || 'AI SDLC & Delivery';
+        const summary = currentLensData.summary || 'Strategic alignment with candidate track record.';
+
+        document.getElementById('pitch-text-inmail').textContent = `"${inmail}"`;
+        document.getElementById('pitch-text-proposal').textContent = proposal;
+        document.getElementById('lens-badge').textContent = badge;
+        document.getElementById('lens-summary').textContent = summary;
       }
 
       window.setPitchTab = function (tab) {
@@ -1046,14 +1410,14 @@
 
         const label = document.getElementById('copy-label');
         const icon = document.getElementById('copy-icon');
-        label.textContent = 'Copied Hook';
+        label.textContent = 'Copied to Clipboard!';
         icon.textContent = 'check';
-        playTactileBeep(1200, 0.05);
+        playSuccessChime();
 
         setTimeout(() => {
-          label.textContent = 'Copy to Clipboard';
+          label.textContent = 'Copy to Clipboard (C)';
           icon.textContent = 'content_copy';
-        }, 1600);
+        }, 1800);
       };
 
       window.toggleShortlist = async function () {
@@ -1073,7 +1437,7 @@
             body: JSON.stringify({ status: status })
           });
           if (res.ok) {
-            playTactileBeep(1100);
+            playSuccessChime();
             selectLead(activeLeadId);
           }
         } catch (e) {
@@ -1091,7 +1455,7 @@
           const res = await fetch('/api/scan', { method: 'POST' });
           const data = await res.json();
           label.textContent = `Synced (${data.report.deduplicated}) ✓`;
-          playTactileBeep(1300, 0.06);
+          playSuccessChime();
           await fetchLeads();
         } catch (e) {
           label.textContent = 'Error';
@@ -1103,31 +1467,66 @@
         }
       };
 
-      // Simulator Modal
-      window.openSimulatorModal = function () {
-        const modal = document.getElementById('simulator-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        updateSimulator();
+      // IN-SITU RATE SIMULATOR DRAWER CONTROLLERS
+      window.openSimulatorDrawer = function () {
+        const drawer = document.getElementById('simulator-drawer');
+        const backdrop = document.getElementById('simulator-drawer-backdrop');
+        const panel = document.getElementById('simulator-drawer-panel');
+
+        drawer.classList.remove('pointer-events-none');
+        drawer.classList.add('pointer-events-auto');
+        backdrop.classList.remove('opacity-0');
+        backdrop.classList.add('opacity-100');
+        panel.classList.remove('translate-x-full');
+        panel.classList.add('translate-x-0');
+
+        updateDrawerSimulator();
+        playDrawerSlideSound(true);
+      };
+
+      window.closeSimulatorDrawer = function () {
+        const drawer = document.getElementById('simulator-drawer');
+        const backdrop = document.getElementById('simulator-drawer-backdrop');
+        const panel = document.getElementById('simulator-drawer-panel');
+
+        panel.classList.remove('translate-x-0');
+        panel.classList.add('translate-x-full');
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+
+        setTimeout(() => {
+          drawer.classList.remove('pointer-events-auto');
+          drawer.classList.add('pointer-events-none');
+        }, 300);
+
+        playDrawerSlideSound(false);
+      };
+
+      window.setSimRate = function (val) {
+        document.getElementById('sim-rate').value = val;
+        updateDrawerSimulator();
         playTactileBeep(850);
       };
 
-      window.closeSimulatorModal = function () {
-        const modal = document.getElementById('simulator-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
-      window.updateSimulator = async function () {
+      window.updateDrawerSimulator = async function () {
         const r = Number(document.getElementById('sim-rate').value);
         const d = Number(document.getElementById('sim-days').value);
         const m = Number(document.getElementById('sim-months').value);
+        const retentionRate = Number(document.getElementById('sim-tax-corridor').value);
+
+        const monthlyGross = r * d;
+        const totalGross = monthlyGross * m;
+        const estNet = totalGross * retentionRate;
+        const monthlyBurn = 5000; // Reference baseline monthly living burn
+        const runwayMonths = estNet / monthlyBurn;
 
         document.getElementById('sim-rate-display').textContent = `${formatEuro(r)}/d`;
         document.getElementById('sim-days-display').textContent = `${d} days`;
         document.getElementById('sim-months-display').textContent = `${m} mos`;
-        document.getElementById('sim-monthly-out').textContent = formatEuro(r * d);
-        document.getElementById('sim-gross-out').textContent = formatEuro(r * d * m);
+        document.getElementById('sim-monthly-out').textContent = formatEuro(monthlyGross);
+        document.getElementById('sim-gross-out').textContent = formatEuro(totalGross);
+        document.getElementById('sim-net-out').textContent = formatEuro(estNet);
+        document.getElementById('sim-runway-out').textContent = `${runwayMonths.toFixed(1)} mos`;
 
         try {
           const res = await fetch(`/api/simulator?target_rate=${r}&billable_days=${d * m}`);
@@ -1137,7 +1536,98 @@
         } catch (e) {}
       };
 
-      // Keyboard accelerators
+      window.applySimulatorToBattlecard = function () {
+        const r = Number(document.getElementById('sim-rate').value);
+        const d = Number(document.getElementById('sim-days').value);
+        const m = Number(document.getElementById('sim-months').value);
+
+        // Update active mandate KPI strip
+        document.getElementById('kpi-rate').textContent = `${formatEuro(r)}/d`;
+        document.getElementById('kpi-monthly').textContent = formatEuro(r * d);
+        document.getElementById('kpi-gross').textContent = formatEuro(r * d * m);
+
+        closeSimulatorDrawer();
+        playSuccessChime();
+      };
+
+      // IN-SITU RADAR CALIBRATION DRAWER CONTROLLERS
+      window.openCalibrationDrawer = function () {
+        const drawer = document.getElementById('calibration-drawer');
+        const backdrop = document.getElementById('calibration-drawer-backdrop');
+        const panel = document.getElementById('calibration-drawer-panel');
+
+        drawer.classList.remove('pointer-events-none');
+        drawer.classList.add('pointer-events-auto');
+        backdrop.classList.remove('opacity-0');
+        backdrop.classList.add('opacity-100');
+        panel.classList.remove('translate-x-full');
+        panel.classList.add('translate-x-0');
+
+        playDrawerSlideSound(true);
+      };
+
+      window.closeCalibrationDrawer = function () {
+        const drawer = document.getElementById('calibration-drawer');
+        const backdrop = document.getElementById('calibration-drawer-backdrop');
+        const panel = document.getElementById('calibration-drawer-panel');
+
+        panel.classList.remove('translate-x-0');
+        panel.classList.add('translate-x-full');
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+
+        setTimeout(() => {
+          drawer.classList.remove('pointer-events-auto');
+          drawer.classList.add('pointer-events-none');
+        }, 300);
+
+        playDrawerSlideSound(false);
+      };
+
+      window.updateCalibrationWeights = function () {
+        const p1 = Number(document.getElementById('cal-p1').value);
+        const p2 = Number(document.getElementById('cal-p2').value);
+        const p3 = Number(document.getElementById('cal-p3').value);
+        const p4 = Number(document.getElementById('cal-p4').value);
+
+        document.getElementById('cal-p1-val').textContent = `${p1}%`;
+        document.getElementById('cal-p2-val').textContent = `${p2}%`;
+        document.getElementById('cal-p3-val').textContent = `${p3}%`;
+        document.getElementById('cal-p4-val').textContent = `${p4}%`;
+
+        const total = p1 + p2 + p3 + p4;
+        const totalEl = document.getElementById('cal-total-val');
+        totalEl.textContent = `${total}% (${total === 100 ? 'Balanced' : 'Imbalanced'})`;
+        totalEl.className = total === 100 ? 'font-bold text-light-secondary' : 'font-bold text-light-primary';
+
+        weights = { p1: p1 / 100, p2: p2 / 100, p3: p3 / 100, p4: p4 / 100 };
+        playTactileBeep(700, 0.02);
+      };
+
+      window.resetCalibrationWeights = function () {
+        document.getElementById('cal-p1').value = 35;
+        document.getElementById('cal-p2').value = 30;
+        document.getElementById('cal-p3').value = 20;
+        document.getElementById('cal-p4').value = 15;
+        updateCalibrationWeights();
+        playTactileBeep(650);
+      };
+
+      // SHORTCUTS MODAL
+      window.toggleShortcutsModal = function () {
+        const m = document.getElementById('shortcuts-modal');
+        m.classList.toggle('hidden');
+        m.classList.toggle('flex');
+        playTactileBeep(800);
+      };
+
+      window.closeMobileDossier = function () {
+        const rail = document.getElementById('signal-feed-rail');
+        rail.scrollIntoView({ behavior: 'smooth' });
+        playTactileBeep(750);
+      };
+
+      // MASTER KEYBOARD ACCELERATORS
       document.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
           if (e.key === 'Escape') document.activeElement.blur();
@@ -1167,9 +1657,26 @@
           s.focus();
           s.select();
           playTactileBeep(700);
-        } else if (e.key === 'c' || e.key === 'C') {
+        } else if (e.key === '1') {
+          e.preventDefault();
+          setPersonaLens('mcp_sdlc');
+        } else if (e.key === '2') {
+          e.preventDefault();
+          setPersonaLens('alignify_flow');
+        } else if (e.key === '3') {
+          e.preventDefault();
+          setPersonaLens('safe_banking');
+        } else if (e.key === 'c' || e.key === 'C' || e.key === 'y' || e.key === 'Y') {
           e.preventDefault();
           copyCurrentPitch();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          const isDrawerOpen = document.getElementById('simulator-drawer').classList.contains('pointer-events-auto');
+          if (isDrawerOpen) closeSimulatorDrawer(); else openSimulatorDrawer();
+        } else if (e.key === 't' || e.key === 'T') {
+          e.preventDefault();
+          const isDrawerOpen = document.getElementById('calibration-drawer').classList.contains('pointer-events-auto');
+          if (isDrawerOpen) closeCalibrationDrawer(); else openCalibrationDrawer();
         } else if (e.key === 's' || e.key === 'S') {
           e.preventDefault();
           toggleShortlist();
@@ -1178,8 +1685,17 @@
           if (btn && btn.href) {
             window.open(btn.href, '_blank');
           }
+        } else if (e.key === '?') {
+          e.preventDefault();
+          toggleShortcutsModal();
         } else if (e.key === 'Escape') {
-          closeSimulatorModal();
+          closeSimulatorDrawer();
+          closeCalibrationDrawer();
+          const m = document.getElementById('shortcuts-modal');
+          if (!m.classList.contains('hidden')) {
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+          }
         }
       });
 

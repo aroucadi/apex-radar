@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Radar // Candidate Signal Calibration</title>
+  <meta name="description" content="Candidate Intelligence Profile & Signal Scoring Engine for Alaa Eddine Roucadi.">
+  
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#D94E28',
+            'success': '#1B5E4A',
+            'warning': '#A16207',
+            'light-primary': '#AB2E07',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#FFE8E0',
+            'light-on-primary-container': '#611300',
+            'light-secondary': '#1B5E4A',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#D8EFE6',
+            'light-on-secondary-container': '#0B3B2D',
+            'light-tertiary': '#005A87',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#DCEEF8',
+            'light-on-tertiary-container': '#00344F',
+            'light-background': '#F5F2EB',
+            'light-on-background': '#1A1916',
+            'light-surface': '#F5F2EB',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#FAF8F3',
+            'light-surface-container': '#EFECE3',
+            'light-on-surface': '#1A1916',
+            'light-surface-variant': '#E6E1D6',
+            'light-on-surface-variant': '#524E46',
+            'light-outline': '#787267',
+            'light-outline-variant': '#D4CEC2',
+          },
+          borderRadius: {
+            'xs': '2px',
+            'sm': '4px',
+            'DEFAULT': '4px',
+            'md': '6px',
+            'lg': '8px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'display': ['"Faustina"', 'serif'],
+            'headline': ['"Faustina"', 'serif'],
+            'title': ['"Poppins"', 'sans-serif'],
+            'body': ['"Poppins"', 'sans-serif'],
+            'mono': ['"Red Hat Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-metric': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Faustina:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .drafting-ground {
+      background-color: #F5F2EB;
+      background-image: radial-gradient(#D4CEC2 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col drafting-ground">
+
+    <!-- STICKY INSTRUMENT HEADER -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded-sm bg-light-on-surface text-light-surface flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"></circle>
+              <line x1="12" y1="2" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <circle cx="16.5" cy="7.5" r="1.75" fill="#D94E28" stroke="none"></circle>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-headline-md text-light-on-surface tracking-tight">Apex Radar</span>
+              <span class="font-mono text-label-sm text-light-on-surface-variant">// CALIBRATION &amp; WEIGHTS</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              Target: <strong class="font-semibold text-light-on-surface">Alaa Eddine Roucadi</strong> · Signal Scoring Engine
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="/" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span class="font-body text-label-lg font-semibold">Back to Terminal</span>
+          </a>
+          <button type="button" id="btn-save-calibration" onclick="saveCalibration()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-secondary text-light-on-secondary rounded-sm border border-light-secondary hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span id="calib-btn-text" class="font-body text-label-lg font-semibold">Apply Calibration</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Masthead -->
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm text-light-secondary uppercase font-semibold">Candidate Intelligence Profile</span>
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance font-bold">
+          Signal Scoring &amp; Radar Calibration
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+          Tune the matching weights, rate floor thresholds, and live B2B contract feeds powering your Tier-A opportunity radar.
+        </p>
+      </section>
+
+      <!-- Two Column Calibration Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+
+        <!-- Alignment Pillar Weights -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <header class="pb-gutter-sm border-b border-light-outline-variant flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface font-bold">Tactical Pillar Weights</h2>
+            <span class="font-mono text-label-sm text-light-secondary font-bold">100% TOTAL</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-title-sm text-light-on-surface font-semibold">AI-Augmented SDLC &amp; MCP Tooling</span>
+                <span class="font-mono text-label-sm text-light-primary tabular-nums font-bold">35%</span>
+              </div>
+              <input type="range" min="10" max="50" value="35" class="w-full accent-light-primary">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Keywords: MCP, Agentic Jira, BDD Automation, LLM Ops</span>
+            </div>
+
+            <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-title-sm text-light-on-surface font-semibold">Enterprise Agile Scaling (SAFe / LeSS)</span>
+                <span class="font-mono text-label-sm text-light-secondary tabular-nums font-bold">30%</span>
+              </div>
+              <input type="range" min="10" max="50" value="30" class="w-full accent-light-secondary">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Keywords: SAFe 6.0, LeSS, PI Planning, Alignify</span>
+            </div>
+
+            <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-title-sm text-light-on-surface font-semibold">Software Craftsmanship Foundation</span>
+                <span class="font-mono text-label-sm text-light-on-surface tabular-nums font-bold">20%</span>
+              </div>
+              <input type="range" min="10" max="50" value="20" class="w-full accent-light-primary">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Keywords: Clean Architecture, Microservices, TDD, AWS</span>
+            </div>
+
+            <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-title-sm text-light-on-surface font-semibold">Tier-1 Banking &amp; Regulated Governance</span>
+                <span class="font-mono text-label-sm text-light-tertiary tabular-nums font-bold">15%</span>
+              </div>
+              <input type="range" min="5" max="40" value="15" class="w-full accent-light-primary">
+              <span class="font-body text-body-sm text-light-on-surface-variant">References: Wemanity Bank, SwissCaution, Axel Springer</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Rate Floor & Source Integrations -->
+        <div class="flex flex-col gap-gutter-lg">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <header class="pb-gutter-sm border-b border-light-outline-variant flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface font-bold">Alert Thresholds</h2>
+              <span class="font-mono text-label-sm text-light-primary font-bold">HIGH-YIELD GUARD</span>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="floor-rate" class="font-mono text-label-sm text-light-on-surface-variant font-medium">High-Yield Floor (€/d)</label>
+                <input id="floor-rate" type="number" value="700" class="font-mono text-body-md bg-light-surface-container-low border border-light-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-light-on-surface focus:border-light-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="tier-a-min" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Tier-A Fit Score Min (%)</label>
+                <input id="tier-a-min" type="number" value="85" class="font-mono text-body-md bg-light-surface-container-low border border-light-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-light-on-surface focus:border-light-primary focus:ring-0">
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md flex-1 shadow-sm">
+            <header class="pb-gutter-sm border-b border-light-outline-variant flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface font-bold">Connected Radar Feeds</h2>
+              <span class="font-mono text-label-sm text-light-secondary font-bold">5 ACTIVE CONNECTORS</span>
+            </header>
+
+            <div class="flex flex-col divide-y divide-light-outline-variant">
+              <div class="py-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-body text-title-sm text-light-on-surface font-semibold">Free-Work (Tech Freelance France/Europe)</p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant">Europe/UK RSS · High-Yield Contract Gated</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-semibold">CONNECTED</span>
+              </div>
+
+              <div class="py-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-body text-title-sm text-light-on-surface font-semibold">WeWorkRemotely Tech &amp; DevOps</p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant">Global &amp; EMEA Regional Feed</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-semibold">CONNECTED</span>
+              </div>
+
+              <div class="py-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-body text-title-sm text-light-on-surface font-semibold">WeWorkRemotely Management &amp; Product</p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant">GCC / MENA / EMEA Overlap</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-semibold">CONNECTED</span>
+              </div>
+
+              <div class="py-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-body text-title-sm text-light-on-surface font-semibold">Jobicy Remote API</p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant">Global Remote Contract Feed</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-semibold">CONNECTED</span>
+              </div>
+
+              <div class="py-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-body text-title-sm text-light-on-surface font-semibold">Remotive Remote API</p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant">Worldwide Tech &amp; Product</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-semibold">CONNECTED</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function saveCalibration() {
+      const btnText = document.getElementById('calib-btn-text');
+      btnText.textContent = 'Calibration Saved ✓';
+      setTimeout(() => {
+        btnText.textContent = 'Apply Calibration';
+      }, 1600);
+    }
+  </script>
+
+</body>
+</html>

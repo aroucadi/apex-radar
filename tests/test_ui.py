@@ -102,3 +102,19 @@ def test_api_lead_detail_and_status_update():
 
     # Reset back to active
     client.post(f"/api/lead/{lead_id}/status", json={"status": "active"})
+
+
+def test_api_dispatch_telegram():
+    leads_res = client.get("/api/leads")
+    leads = leads_res.json().get("leads", [])
+    if not leads:
+        return
+    lead_id = leads[0]["posting_id"]
+
+    # Test dispatch dry-run
+    dispatch_res = client.post(f"/api/lead/{lead_id}/dispatch-telegram", json={"dry_run": True})
+    assert dispatch_res.status_code == 200
+    data = dispatch_res.json()
+    assert data["status"] == "ok"
+    assert "alert_id" in data
+    assert data["channel"] == "telegram"

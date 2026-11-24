@@ -102,6 +102,31 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
   <style>
+    :root {
+      /* Anti-Generic Token System (CSS Custom Properties) */
+      --surface-canvas: #F5F2EB;
+      --surface-raised: #FFFFFF;
+      --surface-overlay: #FAF8F3;
+      --surface-sunken: #EFECE3;
+      --surface-dim: #E5E0D5;
+      --surface-ink: #1A1916;
+      --surface-muted: #524E46;
+
+      --accent-primary: #AB2E07;
+      --accent-secondary: #1B5E4A;
+      --accent-tertiary: #005A87;
+      --accent-glow: rgba(171, 46, 7, 0.15);
+
+      --font-display: "Faustina", serif;
+      --font-body: "Poppins", sans-serif;
+      --font-mono: "Red Hat Mono", monospace;
+
+      --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+      --ease-smooth: cubic-bezier(0.3, 0, 1, 1);
+      --duration-micro: 120ms;
+      --duration-macro: 240ms;
+    }
+
     .material-symbols-outlined {
       display: inline-block;
       width: 1em;
@@ -649,10 +674,17 @@
               </button>
             </div>
 
-            <button id="btn-copy-pitch" onclick="copyCurrentPitch()" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs my-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface transition-colors duration-state-change">
-              <span id="copy-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
-              <span id="copy-label" class="font-mono text-label-sm font-semibold">Copy to Clipboard (C)</span>
-            </button>
+            <div class="flex items-center gap-gutter-xs my-gutter-xs">
+              <button id="btn-dispatch-telegram" onclick="dispatchTelegramAlert()" type="button" title="Push alert to Telegram channel" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-tertiary border border-light-outline-variant hover:border-light-tertiary transition-colors duration-state-change font-mono text-label-sm font-semibold">
+                <span id="telegram-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">send</span>
+                <span id="telegram-label">Push to Telegram</span>
+              </button>
+
+              <button id="btn-copy-pitch" onclick="copyCurrentPitch()" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface transition-colors duration-state-change">
+                <span id="copy-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                <span id="copy-label" class="font-mono text-label-sm font-semibold">Copy to Clipboard (C)</span>
+              </button>
+            </div>
           </div>
 
           <!-- Panel 1: InMail -->
@@ -1470,6 +1502,34 @@
           label.textContent = 'Copy to Clipboard (C)';
           icon.textContent = 'content_copy';
         }, 1800);
+      };
+
+      window.dispatchTelegramAlert = async function () {
+        if (!activeLeadId) return;
+        const label = document.getElementById('telegram-label');
+        const icon = document.getElementById('telegram-icon');
+        label.textContent = 'Pushing...';
+        icon.textContent = 'hourglass_empty';
+
+        try {
+          const res = await fetch(`/api/lead/${activeLeadId}/dispatch-telegram`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dry_run: false })
+          });
+          const data = await res.json();
+          label.textContent = data.alert_status === 'sent' ? 'Pushed ✓' : 'Queued (Dry-run)';
+          icon.textContent = 'check_circle';
+          playSuccessChime();
+        } catch (e) {
+          label.textContent = 'Error';
+          icon.textContent = 'error';
+        } finally {
+          setTimeout(() => {
+            label.textContent = 'Push to Telegram';
+            icon.textContent = 'send';
+          }, 2400);
+        }
       };
 
       window.toggleShortlist = async function () {

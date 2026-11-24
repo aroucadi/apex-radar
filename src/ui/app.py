@@ -134,6 +134,63 @@ async def api_update_lead_status(posting_id: str, payload: dict[str, str] = Body
     return {"status": "ok", "posting_id": posting_id, "new_status": status}
 
 
+@app.post("/api/lead/{posting_id}/dispatch-telegram")
+async def api_dispatch_telegram(posting_id: str, payload: dict[str, Any] = Body(default={})):
+    """Dispatch formatted high-signal opportunity alert to Telegram bot/channel."""
+    db = Database()
+    lead_dict = db.get_lead(posting_id)
+    if not lead_dict:
+        raise HTTPException(status_code=404, detail="Lead not found")
+
+    from datetime import datetime, timezone
+    from src.alerts.telegram import TelegramDispatcher
+    from src.models.lead import ContractLead, Compensation
+    from src.models.evaluation import MatchEvaluation
+
+    dispatcher = TelegramDispatcher()
+    eval_dict = lead_dict.get("evaluation") or {}
+    evaluation = MatchEvaluation(
+        evaluation_id=f"eval_{posting_id[:16]}",
+        posting_id=posting_id,
+        fit_score=lead_dict.get("fit_score", 75),
+        tier=lead_dict.get("tier", "Tier-A"),
+        target_persona=lead_dict.get("target_persona", "AI Delivery Lead"),
+        matched_strengths=lead_dict.get("matched_strengths", ["AI SDLC", "Scaled Agile"]),
+        concerns_or_gaps=eval_dict.get("concerns_or_gaps", []),
+        outreach_hook=lead_dict.get("outreach_hook", ""),
+    )
+    comp = Compensation(
+        currency="EUR",
+        daily_rate_eur=lead_dict.get("daily_rate_eur"),
+        is_high_yield=bool(lead_dict.get("is_high_yield")),
+        raw_str=lead_dict.get("original_rate_str"),
+    )
+    contract_lead = ContractLead(
+        posting_id=posting_id,
+        source_platform=lead_dict.get("source_platform", "radar"),
+        external_id=lead_dict.get("external_id", posting_id),
+        title=lead_dict.get("title", ""),
+        company=lead_dict.get("company", ""),
+        url=lead_dict.get("url", ""),
+        region=lead_dict.get("region", "europe_uk"),
+        remote_scope=lead_dict.get("remote_scope", "worldwide"),
+        contract_type="contract",
+        compensation=comp,
+        full_description=lead_dict.get("full_description", ""),
+        published_date=datetime.now(timezone.utc),
+    )
+    dry_run = payload.get("dry_run", False)
+    alert = dispatcher.dispatch(contract_lead, evaluation, dry_run=dry_run)
+    db.record_alert(alert)
+    return {
+        "status": "ok",
+        "alert_status": alert.status,
+        "alert_id": alert.alert_id,
+        "channel": "telegram",
+        "company": contract_lead.company,
+    }
+
+
 @app.get("/api/lead/{posting_id}/pitch-pack")
 async def api_lead_pitch_pack(posting_id: str):
     """API endpoint dedicated to getting tailor-made executive proposals and attack questions."""

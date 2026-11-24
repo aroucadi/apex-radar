@@ -295,6 +295,26 @@
           </div>
         </div>
       </div>
+
+      <!-- AMBIENT REGIONAL CORRIDOR PULSE TICKER -->
+      <div class="px-gutter-lg py-1 bg-light-surface-container border-t border-light-outline-variant flex items-center justify-between overflow-x-auto text-nowrap font-mono text-[11px] text-light-on-surface-variant">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-bold text-light-on-surface flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-secondary"></span>
+            REGIONAL YIELD CORRIDORS:
+          </span>
+          <span>PARIS TJM: <strong class="text-light-on-surface">€850/d</strong> (Banking Std)</span>
+          <span class="text-light-outline-variant">·</span>
+          <span>LONDON: <strong class="text-light-on-surface">£750/d</strong> (~€880 Outside IR35)</span>
+          <span class="text-light-outline-variant">·</span>
+          <span>GCC SOVEREIGN: <strong class="text-light-primary">$1,150–$1,400/d</strong> (Tax-Free)</span>
+          <span class="text-light-outline-variant">·</span>
+          <span>US GLOBAL REMOTE: <strong class="text-light-on-surface">$120–$160/hr</strong></span>
+        </div>
+        <div class="hidden md:flex items-center gap-gutter-sm text-light-secondary font-semibold">
+          <span>PIPELINE VELOCITY: +38% MoM</span>
+        </div>
+      </div>
     </header>
 
     <!-- MAIN SPLIT-PANE WORKSPACE -->
@@ -695,7 +715,7 @@
         </article>
 
         <!-- FULL MANDATE SPECIFICATION (PROGRESSIVE DISCLOSURE) -->
-        <details class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm group">
+        <details class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm group mb-14 lg:mb-0">
           <summary class="px-gutter-lg py-gutter-md flex items-center justify-between cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
             <div class="flex items-center gap-gutter-sm">
               <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">article</span>
@@ -712,6 +732,21 @@
             </pre>
           </div>
         </details>
+
+        <!-- MOBILE FLOATING ACTION DOCK (Thumb Zone Ergonomics on Viewports < 1024px) -->
+        <aside aria-label="Mobile Quick Actions" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur-md border-t border-light-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm shadow-2xl">
+          <button type="button" onclick="closeMobileDossier()" class="inline-flex items-center justify-center p-2.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low text-light-on-surface active:bg-light-surface-container" title="Return to Signal Feed">
+            <span class="material-symbols-outlined text-[20px]">view_list</span>
+          </button>
+          <button type="button" onclick="openSimulatorDrawer()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-label-sm font-semibold active:bg-light-surface-container-high">
+            <span class="material-symbols-outlined text-[16px] text-light-primary">calculate</span>
+            <span>Simulate</span>
+          </button>
+          <button type="button" onclick="copyCurrentPitch()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm font-bold shadow-md active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[16px]">content_copy</span>
+            <span>Copy Hook</span>
+          </button>
+        </aside>
         {% endif %}
 
       </section>
@@ -931,6 +966,23 @@
         <div class="p-gutter-sm bg-light-surface-container rounded-sm border border-light-outline-variant flex items-center justify-between font-mono text-label-sm">
           <span>Combined Weight Balance:</span>
           <span id="cal-total-val" class="font-bold text-light-secondary">100% (Balanced)</span>
+        </div>
+
+        <!-- Instant Signal Sandbox (Interactive Anti-Generic Feature) -->
+        <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-label-sm text-light-on-surface font-bold uppercase flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px] text-light-primary">science</span>
+              Live Mandate Signal Sandbox
+            </span>
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded-xs bg-light-secondary-container text-light-on-secondary-container font-semibold" id="sandbox-score-pill">Interactive</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Paste any role snippet to observe real-time calibration fit &amp; persona lens assignment:</p>
+          <textarea id="sandbox-input" rows="2" placeholder="e.g. Lead an enterprise squad implementing GenAI MCP agents and SAFe PI planning for banking..." oninput="evaluateSandboxSignal()" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-xs p-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-0"></textarea>
+          <div id="sandbox-output" class="font-mono text-mono-sm text-light-on-surface-variant flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-light-outline-variant">
+            <span>Optimal Lens: <strong id="sandbox-rec-lens" class="text-light-primary">GenAI SDLC</strong></span>
+            <span>Calibrated Fit: <strong id="sandbox-fit-val" class="text-light-secondary">88/100</strong></span>
+          </div>
         </div>
 
       </div>
@@ -1601,7 +1653,59 @@
         totalEl.className = total === 100 ? 'font-bold text-light-secondary' : 'font-bold text-light-primary';
 
         weights = { p1: p1 / 100, p2: p2 / 100, p3: p3 / 100, p4: p4 / 100 };
+        rescoreLoadedLeads();
         playTactileBeep(700, 0.02);
+      };
+
+      function rescoreLoadedLeads() {
+        if (!currentLeads || currentLeads.length === 0) return;
+        document.querySelectorAll('.lead-card').forEach(card => {
+          const leadId = card.dataset.leadId;
+          const lead = currentLeads.find(l => l.posting_id === leadId);
+          if (!lead) return;
+          const skills = (lead.skills_detected || []).map(s => s.toLowerCase());
+          let bonus = 0;
+          if (skills.some(s => s.includes('mcp') || s.includes('ai') || s.includes('agent'))) bonus += (weights.p1 - 0.35) * 50;
+          if (skills.some(s => s.includes('safe') || s.includes('less') || s.includes('agile'))) bonus += (weights.p2 - 0.30) * 45;
+          if (skills.some(s => s.includes('clean') || s.includes('microservice') || s.includes('tdd'))) bonus += (weights.p3 - 0.20) * 40;
+          if (skills.some(s => s.includes('bank') || s.includes('finance') || s.includes('governance'))) bonus += (weights.p4 - 0.15) * 40;
+
+          const baseScore = lead.fit_score || 75;
+          const dynamicScore = Math.min(99, Math.max(45, Math.round(baseScore + bonus)));
+          const badge = card.querySelector('.lead-fit-badge');
+          if (badge) {
+            badge.textContent = `${dynamicScore}% FIT`;
+          }
+        });
+      }
+
+      window.evaluateSandboxSignal = function () {
+        const text = (document.getElementById('sandbox-input').value || '').toLowerCase();
+        if (!text.trim()) {
+          document.getElementById('sandbox-fit-val').textContent = '--/100';
+          document.getElementById('sandbox-rec-lens').textContent = 'Awaiting input';
+          return;
+        }
+
+        let score = 55;
+        const mcpMatch = text.includes('mcp') || text.includes('ai') || text.includes('genai') || text.includes('llm') || text.includes('sdlc') || text.includes('agent');
+        const flowMatch = text.includes('alignify') || text.includes('flow') || text.includes('dependenc') || text.includes('tribe') || text.includes('telemetry');
+        const safeMatch = text.includes('safe') || text.includes('less') || text.includes('bank') || text.includes('pi planning') || text.includes('scrum') || text.includes('governance');
+
+        if (mcpMatch) score += weights.p1 * 60;
+        if (flowMatch) score += weights.p2 * 50;
+        if (safeMatch) score += (weights.p2 + weights.p4) * 45;
+        if (text.includes('remote') || text.includes('contract') || text.includes('tjm')) score += 12;
+
+        score = Math.min(99, Math.round(score));
+        document.getElementById('sandbox-fit-val').textContent = `${score}/100`;
+
+        let lens = 'GenAI SDLC & MCP';
+        if (flowMatch && !mcpMatch) lens = 'Alignify & Flow';
+        else if (safeMatch && !mcpMatch) lens = 'Enterprise Banking LeSS';
+
+        document.getElementById('sandbox-rec-lens').textContent = lens;
+        playTactileBeep(780, 0.02);
       };
 
       window.resetCalibrationWeights = function () {

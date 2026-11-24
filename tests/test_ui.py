@@ -20,6 +20,10 @@ def test_dashboard_html_render():
     assert "lens-chip-alignify_flow" in response.text
     assert "lens-chip-safe_banking" in response.text
     assert "shortcuts-modal" in response.text
+    # Verify anti-generic features: ambient corridor pulse, mobile thumb dock, and sandbox
+    assert "REGIONAL YIELD CORRIDORS" in response.text
+    assert "sandbox-input" in response.text
+    assert "Mobile Quick Actions" in response.text
 
 
 def test_simulator_page_render():

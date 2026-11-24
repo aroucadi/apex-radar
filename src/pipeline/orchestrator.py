@@ -1,0 +1,165 @@
+"""End-to-End Radar Sync Pipeline Orchestrator."""
+
+import hashlib
+import logging
+from datetime import datetime, timezone
+
+from src.alerts.telegram import TelegramDispatcher
+from src.config import settings
+from src.connectors.base import BaseConnector
+from src.connectors.europe_uk import EuropeUKConnector
+from src.connectors.gcc_mena import GCCMenaConnector
+from src.connectors.global_remote import GlobalRemoteConnector
+from src.evaluator.gemini_evaluator import GeminiEvaluator
+from src.models.evaluation import SyncRunReport
+from src.models.lead import ContractLead, RawPosting
+from src.pipeline.deduplicator import Deduplicator
+from src.pipeline.gater import Gater
+from src.pipeline.normalizer import CompensationNormalizer
+from src.storage.database import Database
+
+logger = logging.getLogger(__name__)
+
+
+class RadarOrchestrator:
+    """Coordinates multi-source ingestion, gating, scoring, persistence, and alerting."""
+
+    def __init__(
+        self,
+        db: Database | None = None,
+        connectors: list[BaseConnector] | None = None,
+        evaluator: GeminiEvaluator | None = None,
+        dispatcher: TelegramDispatcher | None = None,
+    ):
+        self.db = db or Database()
+        self.connectors = connectors or [
+            EuropeUKConnector(),
+            GCCMenaConnector(),
+            GlobalRemoteConnector(),
+        ]
+        self.gater = Gater()
+        self.normalizer = CompensationNormalizer()
+        self.deduplicator = Deduplicator(db=self.db)
+        self.evaluator = evaluator or GeminiEvaluator()
+        self.dispatcher = dispatcher or TelegramDispatcher()
+
+    def run_sync(self, dry_run: bool = False, region_filter: str | None = None) -> SyncRunReport:
+        """Execute a full radar sync cycle."""
+        run_id = f"run_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        started_at = datetime.now(timezone.utc)
+        logger.info(f"Starting Radar Sync Run: {run_id}")
+
+        report = SyncRunReport(
+            run_id=run_id,
+            started_at=started_at,
+            status="running",
+        )
+
+        all_raw_postings: list[RawPosting] = []
+
+        # 1. Multi-Regional Ingestion
+        for connector in self.connectors:
+            if region_filter and region_filter != "all" and connector.platform_name != region_filter:
+                continue
+            try:
+                postings = connector.fetch_postings()
+                all_raw_postings.extend(postings)
+                for p in postings:
+                    self.db.save_raw_posting(p)
+            except Exception as e:
+                err_msg = f"Connector {connector.platform_name} error: {e}"
+                logger.error(err_msg)
+                report.errors.append(err_msg)
+
+        report.raw_fetched = len(all_raw_postings)
+        logger.info(f"Total raw postings ingested: {report.raw_fetched}")
+
+        seen_posting_ids = set()
+
+        # 2. Pipeline processing: Gating, Normalization, Deduplication, Scoring, Alerting
+        for raw in all_raw_postings:
+            # Gating (Contract & Remote)
+            gate_res = self.gater.evaluate(raw)
+            if not gate_res.passed:
+                continue
+
+            report.gated_passed += 1
+
+            # Deduplication
+            posting_id = self.deduplicator.generate_posting_id(
+                raw.title, raw.company, raw.full_text
+            )
+            if posting_id in seen_posting_ids:
+                report.deduplicated += 1
+                continue
+            seen_posting_ids.add(posting_id)
+
+            # Staleness check
+            is_stale, age_days = self.deduplicator.is_stale(raw.published_at)
+            status = "stale" if is_stale else "active"
+
+            # Compensation normalization
+            compensation = self.normalizer.extract_and_normalize(raw.full_text)
+
+            # Region mapping
+            region = "global"
+            if raw.source_platform in [
+                "free_work", "free_work_freelance", "freelancermap", "freelancermap_remote", "jobserve", "wwr_management_remote"
+            ]:
+                region = "europe_uk"
+            elif raw.source_platform in [
+                "bayt", "bayt_remote_it", "gulftalent", "gulftalent_tech", "wwr_product_emea", "wwr_devops_emea"
+            ]:
+                region = "gcc_mena"
+            elif any(geo in raw.location_raw.lower() for geo in ["europe", "uk", "france", "germany", "emea", "london", "paris", "berlin"]):
+                region = "europe_uk"
+            elif any(geo in raw.location_raw.lower() for geo in ["dubai", "uae", "saudi", "riyadh", "qatar", "mena", "middle east"]):
+                region = "gcc_mena"
+
+            # Create lead
+            lead = ContractLead(
+                posting_id=posting_id,
+                source_platform=raw.source_platform,
+                external_id=raw.external_id,
+                title=raw.title,
+                company=raw.company,
+                region=region,
+                is_remote=gate_res.is_remote,
+                remote_scope=gate_res.remote_scope,
+                is_contract=gate_res.is_contract,
+                contract_type=gate_res.contract_type,
+                compensation=compensation,
+                published_date=raw.published_at,
+                age_days=age_days,
+                url=raw.raw_url,
+                full_description=raw.full_text,
+                status=status,
+            )
+
+            # Save lead
+            self.db.save_lead(lead)
+
+            # Semantic evaluation
+            evaluation = self.evaluator.evaluate(lead)
+            self.db.save_evaluation(evaluation)
+
+            if evaluation.tier == "Tier-A":
+                report.tier_a_count += 1
+                # Alert Dispatch for Tier-A leads
+                if not self.db.is_alerted(lead.posting_id):
+                    alert_event = self.dispatcher.dispatch(lead, evaluation, dry_run=dry_run)
+                    self.db.record_alert(alert_event)
+                    if alert_event.status == "sent":
+                        report.alerts_sent += 1
+            elif evaluation.tier == "Tier-B":
+                report.tier_b_count += 1
+
+        report.completed_at = datetime.now(timezone.utc)
+        report.status = "partial" if report.errors else "success"
+        self.db.record_sync_run(report)
+
+        logger.info(
+            f"Sync {run_id} completed: Raw={report.raw_fetched}, Gated={report.gated_passed}, "
+            f"Tier-A={report.tier_a_count}, AlertsSent={report.alerts_sent}"
+        )
+        return report

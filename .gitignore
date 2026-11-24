@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Caches and environments
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+venv/
+env/
+.venv/
+
+# Local databases and cache
+data/*.db
+data/*.sqlite
+data/cache/
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

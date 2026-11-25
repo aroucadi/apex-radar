@@ -80,7 +80,7 @@ async def calibration_page(request: Request):
 
 @app.get("/api/leads")
 async def api_leads(
-    region: str = Query("all", description="europe_uk, gcc_mena, global, all"),
+    region: str = Query("all", description="switzerland, europe_uk, gcc_mena, global, all"),
     tier: str = Query("all", description="Tier-A, Tier-B, Tier-C, all"),
     high_yield_only: bool = Query(False, description="Filter daily_rate >= 700 EUR"),
     min_rate: float | None = Query(None, description="Minimum daily rate in EUR"),

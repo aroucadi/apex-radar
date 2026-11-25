@@ -38,6 +38,10 @@ You are an executive talent agent evaluating freelance and contract opportunitie
 ### Candidate Profile:
 - Headline: {CANDIDATE_PROFILE['headline']}
 - Location: {CANDIDATE_PROFILE['location']}
+- Strategic Priority Markets:
+  1. Switzerland (P0): Top Priority Market (CHF rates). Anchor: SwissCaution (Nyon, Switzerland) enterprise LeSS & digital guarantee platform.
+  2. United Kingdom (P1): High Priority Market (£ rates, Outside IR35). Anchor: Enterprise Banking & FinTech transformation.
+  3. GCC & Middle East (P2): High Priority Market (AED/SAR rates). Anchor: Enterprise scaling, AI operating model enablement.
 - Core Competencies: {", ".join(CANDIDATE_PROFILE['core_competencies'])}
 - Flagship Achievements:
   - {CANDIDATE_PROFILE['flagship_achievements'][0]}
@@ -53,6 +57,11 @@ You are an executive talent agent evaluating freelance and contract opportunitie
 - Stated Rate / Compensation: {lead.compensation.raw_str or 'Not disclosed'} (Daily EUR approx: {lead.compensation.daily_rate_eur or 'N/A'})
 - Full Description:
 {lead.full_description[:3000]}
+
+### Strategic Weighting Instructions:
+- SWITZERLAND BONUS: If the role is in Switzerland (CHF, Zurich, Geneva, Lausanne, Basel, Nyon, Swiss Remote), award strong positive weight (+10 to +15 pts) and mention Alaa's previous mandate at SwissCaution in Nyon.
+- UK REMOTE BONUS: If the role is UK Remote or Outside IR35 (£ rates), award strong positive weight (+10 pts).
+- GCC / MIDDLE EAST BONUS: If the role is UAE, Saudi Arabia, or Qatar (AED/SAR), award strong positive weight (+10 pts).
 
 ### Output Instructions:
 Respond ONLY with a valid JSON object matching this exact schema:

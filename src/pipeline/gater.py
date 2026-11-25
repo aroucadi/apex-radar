@@ -17,18 +17,19 @@ class GatingResult(NamedTuple):
 class Gater:
     """Evaluates raw postings against strict contract and remote criteria."""
 
-    # Positive contract / freelance keywords
+    # Positive contract / freelance keywords (EN, FR, DE, Swiss)
     CONTRACT_POSITIVE_RX = re.compile(
         r"\b(contract|freelance|freelancer|contractor|b2b|interim|fractional|"
-        r"tjm|daily\s*rate|day\s*rate|outside\s*ir35|ind[eé]pendant|prestataire|"
-        r"portage\s*salarial|consultant\s*ind[eé]pendant|c2c|corp-to-corp)\b",
+        r"mandat|mandate|prestation|tjm|tagessatz|daily\s*rate|day\s*rate|outside\s*ir35|"
+        r"ind[eé]pendant|prestataire|portage\s*salarial|consultant\s*ind[eé]pendant|"
+        r"consultant\s*externe|c2c|corp-to-corp)\b",
         re.I,
     )
 
     # Positive remote keywords
     REMOTE_POSITIVE_RX = re.compile(
         r"\b(remote|100%\s*remote|fully\s*remote|full\s*remote|t[eé]l[eé]travail(?:\s*total)?|"
-        r"work\s*from\s*(?:anywhere|home)|anywhere|worldwide|distributed|virtual)\b",
+        r"home[\s\-]office|work\s*from\s*(?:anywhere|home)|anywhere|worldwide|distributed|virtual)\b",
         re.I,
     )
 
@@ -57,7 +58,7 @@ class Gater:
         # 2. Contract Evaluation
         is_freelance_platform = any(
             p in posting.source_platform.lower()
-            for p in ["free_work", "freelancermap", "jobserve"]
+            for p in ["free_work", "freelancermap", "jobserve", "swissdevjobs", "remoteok"]
         )
         has_contract_kw = bool(self.CONTRACT_POSITIVE_RX.search(full_blob))
         is_contract = is_freelance_platform or has_contract_kw
@@ -74,6 +75,8 @@ class Gater:
             contract_type = "freelance"
         elif "b2b" in full_blob:
             contract_type = "b2b"
+        elif "mandat" in full_blob or "mandate" in full_blob:
+            contract_type = "contract"
         elif "contract" in full_blob:
             contract_type = "contract"
 
@@ -90,6 +93,8 @@ class Gater:
         remote_scope = "emea"
         if re.search(r"\b(worldwide|anywhere|global)\b", full_blob):
             remote_scope = "worldwide"
+        elif re.search(r"\b(switzerland|swiss|suisse|schweiz)\b", full_blob):
+            remote_scope = "europe"
         elif re.search(r"\b(europe|eu|uk)\b", full_blob):
             remote_scope = "europe"
 

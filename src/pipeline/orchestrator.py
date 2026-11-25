@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from src.alerts.telegram import TelegramDispatcher
 from src.config import settings
 from src.connectors.base import BaseConnector
+from src.connectors.switzerland_dach import SwitzerlandDACHConnector
 from src.connectors.europe_uk import EuropeUKConnector
 from src.connectors.gcc_mena import GCCMenaConnector
 from src.connectors.global_remote import GlobalRemoteConnector
@@ -33,6 +34,7 @@ class RadarOrchestrator:
     ):
         self.db = db or Database()
         self.connectors = connectors or [
+            SwitzerlandDACHConnector(),
             EuropeUKConnector(),
             GCCMenaConnector(),
             GlobalRemoteConnector(),
@@ -101,19 +103,43 @@ class RadarOrchestrator:
             # Compensation normalization
             compensation = self.normalizer.extract_and_normalize(raw.full_text)
 
-            # Region mapping
+            # Region mapping with dedicated Switzerland and Strategic Geographies
             region = "global"
-            if raw.source_platform in [
-                "free_work", "free_work_freelance", "freelancermap", "freelancermap_remote", "jobserve", "wwr_management_remote"
-            ]:
+            source_lower = raw.source_platform.lower()
+            loc_lower = raw.location_raw.lower()
+            full_blob_lower = f"{raw.title} {raw.location_raw} {raw.full_text}".lower()
+
+            if (
+                any(k in source_lower for k in ["swiss", "switzerland"])
+                or any(k in loc_lower for k in [
+                    "switzerland", "suisse", "schweiz", "zurich", "zürich", "geneva", "genève",
+                    "lausanne", "basel", "bern", "zug", "nyon"
+                ])
+                or "chf" in full_blob_lower
+            ):
+                region = "switzerland"
+            elif (
+                raw.source_platform in [
+                    "free_work", "free_work_freelance", "freelancermap", "freelancermap_remote",
+                    "jobserve", "wwr_management_remote", "jobicy_uk", "jobicy_europe"
+                ]
+                or any(geo in loc_lower for geo in [
+                    "europe", "uk", "united kingdom", "london", "england", "france", "paris",
+                    "germany", "berlin", "emea", "ireland", "netherlands", "spain", "italy"
+                ])
+                or any(uk_k in full_blob_lower for uk_k in ["outside ir35", "inside ir35", "gbp", "£"])
+            ):
                 region = "europe_uk"
-            elif raw.source_platform in [
-                "bayt", "bayt_remote_it", "gulftalent", "gulftalent_tech", "wwr_product_emea", "wwr_devops_emea"
-            ]:
-                region = "gcc_mena"
-            elif any(geo in raw.location_raw.lower() for geo in ["europe", "uk", "france", "germany", "emea", "london", "paris", "berlin"]):
-                region = "europe_uk"
-            elif any(geo in raw.location_raw.lower() for geo in ["dubai", "uae", "saudi", "riyadh", "qatar", "mena", "middle east"]):
+            elif (
+                raw.source_platform in [
+                    "bayt", "bayt_remote_it", "gulftalent", "gulftalent_tech",
+                    "wwr_product_emea", "wwr_devops_emea", "jobicy_uae"
+                ]
+                or any(geo in loc_lower for geo in [
+                    "dubai", "uae", "abu dhabi", "saudi", "riyadh", "qatar", "doha", "mena", "middle east", "gcc"
+                ])
+                or any(gcc_k in full_blob_lower for gcc_k in ["aed", "sar", "qar"])
+            ):
                 region = "gcc_mena"
 
             # Create lead

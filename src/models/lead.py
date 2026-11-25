@@ -9,7 +9,7 @@ class Compensation(BaseModel):
     """Normalized compensation structure."""
 
     raw_str: str | None = None
-    currency: str = "EUR"  # EUR, GBP, USD, AED, SAR, CHF
+    currency: str = "EUR"  # EUR, GBP, USD, AED, SAR, CHF, QAR
     min_amount: float | None = None
     max_amount: float | None = None
     period: Literal["hour", "day", "month", "year", "project", "unknown"] = "day"
@@ -41,7 +41,7 @@ class ContractLead(BaseModel):
     title: str
     company: str
     company_domain: str | None = None
-    region: Literal["europe_uk", "gcc_mena", "global"] = "europe_uk"
+    region: Literal["switzerland", "europe_uk", "gcc_mena", "global"] = "europe_uk"
     is_remote: bool = True
     remote_scope: Literal["worldwide", "emea", "europe", "country_restricted"] = "emea"
     is_contract: bool = True
@@ -52,5 +52,5 @@ class ContractLead(BaseModel):
     url: str
     full_description: str
     skills_detected: list[str] = Field(default_factory=list)
-    status: Literal["active", "stale", "archived"] = "active"
+    status: Literal["active", "shortlisted", "applied", "interviewing", "stale", "archived"] = "active"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

@@ -401,9 +401,10 @@
           <div class="flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter by region">
               <button type="button" onclick="setRegionFilter('all')" data-region="all" id="reg-btn-all" aria-pressed="true" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">All</button>
-              <button type="button" onclick="setRegionFilter('europe_uk')" data-region="europe_uk" id="reg-btn-europe_uk" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">EU/UK (P1)</button>
-              <button type="button" onclick="setRegionFilter('gcc_mena')" data-region="gcc_mena" id="reg-btn-gcc_mena" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">GCC (P2)</button>
-              <button type="button" onclick="setRegionFilter('global')" data-region="global" id="reg-btn-global" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">Global</button>
+              <button type="button" onclick="setRegionFilter('switzerland')" data-region="switzerland" id="reg-btn-switzerland" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">🇨🇭 Swiss (P0)</button>
+              <button type="button" onclick="setRegionFilter('europe_uk')" data-region="europe_uk" id="reg-btn-europe_uk" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">🇪🇺/🇬🇧 EU/UK</button>
+              <button type="button" onclick="setRegionFilter('gcc_mena')" data-region="gcc_mena" id="reg-btn-gcc_mena" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">🇦🇪/🇸🇦 GCC</button>
+              <button type="button" onclick="setRegionFilter('global')" data-region="global" id="reg-btn-global" aria-pressed="false" class="region-chip px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm transition-colors duration-state-change">🌐 Global</button>
             </div>
           </div>
 
@@ -449,7 +450,7 @@
             <div class="flex flex-col gap-gutter-xs">
               <h3 class="font-body text-title-sm text-light-on-surface text-pretty font-semibold line-clamp-2">{{ lead.title }}</h3>
               <p class="font-body text-body-sm text-light-on-surface-variant">
-                {{ lead.company }} · {% if lead.region == 'europe_uk' %}EU/UK{% elif lead.region == 'gcc_mena' %}GCC{% else %}Global{% endif %} · {{ lead.age_days }}d ago
+                {{ lead.company }} · {% if lead.region == 'switzerland' %}🇨🇭 Swiss{% elif lead.region == 'europe_uk' %}🇪🇺/🇬🇧 EU/UK{% elif lead.region == 'gcc_mena' %}🇦🇪/🇸🇦 GCC{% else %}🌐 Global{% endif %} · {{ lead.age_days }}d ago
               </p>
             </div>
 
@@ -487,7 +488,7 @@
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
             <div class="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm min-w-0">
               <span id="dossier-region" class="px-gutter-sm py-0.5 rounded-sm bg-light-tertiary-container text-light-on-tertiary-container font-mono text-label-sm uppercase font-semibold">
-                {% if initial_lead.region == 'europe_uk' %}EUROPE &amp; UK{% elif initial_lead.region == 'gcc_mena' %}GCC &amp; MENA{% else %}GLOBAL REMOTE{% endif %}
+                {% if initial_lead.region == 'switzerland' %}🇨🇭 SWITZERLAND (P0){% elif initial_lead.region == 'europe_uk' %}🇪🇺 &amp; 🇬🇧 EUROPE &amp; UK{% elif initial_lead.region == 'gcc_mena' %}🇦🇪 &amp; 🇸🇦 GCC &amp; MENA{% else %}🌐 GLOBAL REMOTE{% endif %}
               </span>
               <span id="dossier-remote" class="font-mono text-label-sm text-light-on-surface-variant font-medium">
                 100% Remote · {{ initial_lead.remote_scope }}
@@ -1239,7 +1240,7 @@
 
       window.setRegionFilter = function (region) {
         activeRegion = region;
-        ['all', 'europe_uk', 'gcc_mena', 'global'].forEach(r => {
+        ['all', 'switzerland', 'europe_uk', 'gcc_mena', 'global'].forEach(r => {
           const btn = document.getElementById(`reg-btn-${r}`);
           if (!btn) return;
           const isAct = r === region;
@@ -1323,7 +1324,7 @@
             ? `${formatEuro(lead.daily_rate_eur)}/d`
             : 'Negotiable';
 
-          const regLabel = lead.region === 'europe_uk' ? 'EU/UK' : (lead.region === 'gcc_mena' ? 'GCC' : 'Global');
+          const regLabel = lead.region === 'switzerland' ? '🇨🇭 Swiss' : (lead.region === 'europe_uk' ? '🇪🇺/🇬🇧 EU/UK' : (lead.region === 'gcc_mena' ? '🇦🇪/🇸🇦 GCC' : '🌐 Global'));
 
           const skills = (lead.skills_detected || []).slice(0, 4).map(s => 
             `<span class="px-1.5 py-0.5 rounded-xs bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm border border-light-outline-variant">${s}</span>`
@@ -1394,7 +1395,7 @@
         const pack = lead.pitch_pack || {};
         const dailyRate = lead.daily_rate_eur || 850;
 
-        document.getElementById('dossier-region').textContent = lead.region === 'europe_uk' ? 'EUROPE & UK' : (lead.region === 'gcc_mena' ? 'GCC & MENA' : 'GLOBAL REMOTE');
+        document.getElementById('dossier-region').textContent = lead.region === 'switzerland' ? '🇨🇭 SWITZERLAND (P0)' : (lead.region === 'europe_uk' ? '🇪🇺 & 🇬🇧 EUROPE & UK' : (lead.region === 'gcc_mena' ? '🇦🇪 & 🇸🇦 GCC & MENA' : '🌐 GLOBAL REMOTE'));
         document.getElementById('dossier-remote').textContent = `100% Remote · ${lead.remote_scope || 'Global'}`;
         document.getElementById('dossier-source').textContent = `Indexed via ${lead.source_platform}`;
         document.getElementById('dossier-title').textContent = lead.title;

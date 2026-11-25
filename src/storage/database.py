@@ -12,9 +12,17 @@ from src.models.evaluation import MatchEvaluation, TelegramAlert, SyncRunReport
 
 
 class Database:
-    """Embedded SQLite database client."""
+    """Persistence client for Remote AI Contract Radar (SQLite or Firestore)."""
+
+    def __new__(cls, *args, **kwargs):
+        if settings.storage_backend == "firestore":
+            from src.storage.firestore_db import FirestoreDatabase
+            return FirestoreDatabase()
+        return super().__new__(cls)
 
     def __init__(self, db_path: Path | str | None = None):
+        if settings.storage_backend == "firestore":
+            return
         self.db_path = Path(db_path or settings.db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
@@ -427,6 +435,7 @@ class Database:
                 """
             ).fetchone()[0]
             europe_count = conn.execute("SELECT COUNT(*) FROM contract_leads WHERE region = 'europe_uk'").fetchone()[0]
+            switzerland_count = conn.execute("SELECT COUNT(*) FROM contract_leads WHERE region = 'switzerland'").fetchone()[0]
             gcc_count = conn.execute("SELECT COUNT(*) FROM contract_leads WHERE region = 'gcc_mena'").fetchone()[0]
             global_count = conn.execute("SELECT COUNT(*) FROM contract_leads WHERE region = 'global'").fetchone()[0]
             alerts_count = conn.execute("SELECT COUNT(*) FROM alert_history WHERE status = 'sent'").fetchone()[0]
@@ -454,6 +463,7 @@ class Database:
                 "high_yield_contracts": high_yield_count,
                 "tier_a_opportunities": tier_a_count,
                 "tier_b_opportunities": tier_b_count,
+                "switzerland_count": switzerland_count,
                 "europe_uk_count": europe_count,
                 "gcc_mena_count": gcc_count,
                 "global_count": global_count,

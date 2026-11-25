@@ -6,34 +6,72 @@ from src.evaluator.gemini_evaluator import GeminiEvaluator
 from src.models.lead import Compensation, ContractLead
 
 
-def test_rule_evaluator_high_match():
+def test_rule_evaluator_swiss_priority_match():
     evaluator = RuleBasedEvaluator()
     lead = ContractLead(
-        posting_id="lead_tier_a_test",
-        source_platform="jobserve_uk",
-        external_id="101",
+        posting_id="lead_swiss_test",
+        source_platform="swissdevjobs",
+        external_id="ch_101",
+        title="Senior Agile Coach & AI Delivery Lead (Mandat)",
+        company="Swiss Financial Group",
+        region="switzerland",
+        is_remote=True,
+        remote_scope="europe",
+        is_contract=True,
+        contract_type="contract",
+        compensation=Compensation(
+            raw_str="CHF 1'400 / jour",
+            currency="CHF",
+            min_amount=1400,
+            max_amount=1400,
+            daily_rate_eur=1484.0,
+            is_high_yield=True,
+        ),
+        published_date=datetime.now(timezone.utc),
+        age_days=1,
+        url="https://swissdevjobs.ch/jobs/lead-agile-coach",
+        full_description=(
+            "Mandat de 12 mois basé à Genève / Zurich (100% Remote en Suisse). "
+            "Accompagnement LeSS et déploiement de l'outillage GenAI pour les squads de delivery bancaire."
+        ),
+    )
+
+    eval_result = evaluator.evaluate(lead)
+    assert eval_result.fit_score >= 85
+    assert eval_result.tier == "Tier-A"
+    # Must include SwissCaution anchor in the tailored outreach hook
+    assert "SwissCaution" in eval_result.outreach_hook
+    assert "Switzerland" in eval_result.outreach_hook
+
+
+def test_rule_evaluator_uk_outside_ir35_match():
+    evaluator = RuleBasedEvaluator()
+    lead = ContractLead(
+        posting_id="lead_uk_tier_a_test",
+        source_platform="jobicy_uk",
+        external_id="uk_101",
         title="Technical Delivery Lead - Agentic SDLC & MCP",
-        company="Global AI Bank",
+        company="London AI FinTech",
         region="europe_uk",
         is_remote=True,
         remote_scope="emea",
         is_contract=True,
         contract_type="contract",
         compensation=Compensation(
-            raw_str="£850/day",
+            raw_str="£850/day Outside IR35",
             currency="GBP",
             min_amount=850,
             max_amount=850,
-            daily_rate_eur=994.5,
+            daily_rate_eur=1003.0,
             is_high_yield=True,
         ),
         published_date=datetime.now(timezone.utc),
         age_days=1,
-        url="https://example.com/tier-a",
+        url="https://example.com/uk-tier-a",
         full_description=(
             "We are seeking an enterprise Technical Delivery Lead to scale agentic AI workflows in Jira "
             "and deploy Model Context Protocol (MCP) integrations across our distributed feature squads. "
-            "Experience with SAFe or LeSS in a regulated banking environment is strongly desired."
+            "Operating Outside IR35."
         ),
     )
 
@@ -41,8 +79,38 @@ def test_rule_evaluator_high_match():
     assert eval_result.fit_score >= 85
     assert eval_result.tier == "Tier-A"
     assert "MCP" in [s.upper() for s in eval_result.matched_strengths]
-    assert len(eval_result.outreach_hook) > 20
-    assert "Global AI Bank" in eval_result.outreach_hook
+    assert "Outside IR35" in eval_result.outreach_hook
+
+
+def test_rule_evaluator_gcc_match():
+    evaluator = RuleBasedEvaluator()
+    lead = ContractLead(
+        posting_id="lead_gcc_test",
+        source_platform="jobicy_uae",
+        external_id="uae_101",
+        title="Head of Delivery & AI Operating Model",
+        company="Dubai Tech Fund",
+        region="gcc_mena",
+        is_remote=True,
+        remote_scope="emea",
+        is_contract=True,
+        contract_type="fractional",
+        compensation=Compensation(
+            raw_str="4,500 AED / day",
+            currency="AED",
+            min_amount=4500,
+            daily_rate_eur=1125.0,
+            is_high_yield=True,
+        ),
+        published_date=datetime.now(timezone.utc),
+        age_days=0,
+        url="https://example.com/gcc-mandate",
+        full_description="Drive scaled delivery operating model and agile flow across Dubai and Riyadh tech entities.",
+    )
+
+    eval_result = evaluator.evaluate(lead)
+    assert eval_result.fit_score >= 80
+    assert "GCC" in eval_result.outreach_hook or "Dubai" in eval_result.outreach_hook
 
 
 def test_rule_evaluator_low_match():
@@ -70,11 +138,10 @@ def test_rule_evaluator_low_match():
 
 
 def test_gemini_fallback_without_key():
-    # Without an API key, GeminiEvaluator should transparently use the rule-based fallback
     evaluator = GeminiEvaluator(api_key=None)
     lead = ContractLead(
         posting_id="fallback_test",
-        source_platform="free_work",
+        source_platform="free_work_freelance",
         external_id="103",
         title="Agile Coach & AI Transformation Lead",
         company="Retail Enterprise",

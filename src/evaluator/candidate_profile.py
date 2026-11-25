@@ -3,10 +3,30 @@
 CANDIDATE_PROFILE = {
     "name": "Alaa Eddine Roucadi",
     "headline": "Technical Delivery Lead & Senior Agile Coach | AI-Augmented SDLC & Scaled Delivery",
-    "location": "Nice, France (100% Remote / Hybrid across Europe & EMEA)",
+    "location": "Nice, France (100% Remote / Hybrid across Switzerland, UK, Europe & GCC/MENA)",
     "years_experience": "10+",
     "target_contract_types": ["B2B", "Freelance", "Contract", "Fractional", "Interim"],
     "target_day_rate_eur": 700.0,
+    "strategic_priority_markets": {
+        "switzerland": {
+            "priority": "P0 (Premier Priority Market)",
+            "typical_rates": "CHF 1,000 - 1,800/day",
+            "experience_anchor": "SwissCaution (Nyon, Switzerland) - Led enterprise LeSS & digital platform delivery squads",
+            "key_hubs": ["Zurich", "Geneva", "Lausanne", "Basel", "Bern", "Zug", "Nyon", "Remote"],
+        },
+        "uk": {
+            "priority": "P1 (High-Rate Contract Market)",
+            "typical_rates": "£600 - £1,000+/day Outside IR35",
+            "experience_anchor": "Enterprise Banking & FinTech digital transformation mandates",
+            "key_hubs": ["London", "Remote UK"],
+        },
+        "gcc_mena": {
+            "priority": "P2 (High-Ticket Digital Transformation)",
+            "typical_rates": "AED 3,500 - 6,000/day ($950 - $1,600/day)",
+            "experience_anchor": "Enterprise scaling, AI operating model enablement, and cloud modernization",
+            "key_hubs": ["Dubai", "Abu Dhabi", "Riyadh", "NEOM", "Doha"],
+        },
+    },
     "core_competencies": [
         "AI-Augmented SDLC & Tooling",
         "Agentic AI Workflows in Jira & Confluence",
@@ -18,6 +38,7 @@ CANDIDATE_PROFILE = {
         "Product Owner Coaching, 3 Amigos Alignment, Technical Change Management",
     ],
     "flagship_achievements": [
+        "Led enterprise agile operating model and digital platform delivery for SwissCaution (Nyon, Switzerland), orchestrating LeSS adoption across multi-disciplinary squads for Swiss digital rental guarantee platforms",
         "Architected and deployed agentic GenAI workflows in Jira & Confluence, cutting refinement cycle time by 40%",
         "Engineered Model Context Protocol (MCP) integrations connecting Jira Cloud context directly to developer coding agents, accelerating scaffolding by 30%",
         "Spearheaded AI enablement & prompt engineering workshops for 6 product squads (40+ engineers & POs), reaching 85% adoption",
@@ -25,9 +46,9 @@ CANDIDATE_PROFILE = {
         "Engineered Alignify, proprietary Jira portfolio app for real-time cross-tribe dependency mapping and flow predictability",
     ],
     "previous_clients_employers": [
+        "SwissCaution (Nyon, Switzerland, LeSS & digital guarantee platform)",
         "Wemanity (Enterprise Banking Mandate)",
         "Axel Springer (Paris, B2B digital media platform & AWS cloud migration)",
-        "SwissCaution (Nyon, Switzerland, LeSS & digital guarantee platform)",
         "Amadeus (Sophia Antipolis, PMS/CRS travel platform squads)",
         "Capgemini (Sophia Antipolis, technical lead enterprise web APIs)",
     ],
@@ -57,7 +78,7 @@ TARGET_PERSONAS = {
     "Enterprise Agile Scaling Coach": {
         "title": "Enterprise Agile & Scaling Coach (FinTech / Banking)",
         "focus": "Scaled delivery operating models (SAFe, LeSS, Spotify Model) in regulated enterprise environments.",
-        "keywords": ["safe", "less", "spotify model", "pi planning", "scrum of scrums", "agile coach", "delivery coach", "banking"],
+        "keywords": ["safe", "less", "spotify model", "pi planning", "scrum of scrums", "agile coach", "delivery coach", "banking", "swisscaution"],
     },
     "Fractional Head of Delivery": {
         "title": "Fractional Head of Delivery (AI Scaleups)",

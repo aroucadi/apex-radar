@@ -38,6 +38,15 @@ class Settings(BaseModel):
     )
 
     # Database & Storage
+    storage_backend: str = Field(
+        default_factory=lambda: os.getenv("STORAGE_BACKEND", "sqlite")
+    )
+    gcp_project_id: str = Field(
+        default_factory=lambda: os.getenv("GCP_PROJECT_ID", "vyra-509011")
+    )
+    firestore_database: str = Field(
+        default_factory=lambda: os.getenv("FIRESTORE_DATABASE", "apex-radar-db")
+    )
     db_path: Path = Field(
         default_factory=lambda: Path(os.getenv("RADAR_DB_PATH", str(DATA_DIR / "radar.db")))
     )

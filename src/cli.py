@@ -162,6 +162,7 @@ def stats():
     table.add_row("Tier-A Opportunities (Score ≥ 85)", f"[bold green]{st['tier_a_opportunities']}[/bold green]")
     table.add_row("Tier-B Opportunities (Score 70-84)", f"[yellow]{st['tier_b_opportunities']}[/yellow]")
     table.add_row("Average Disclosed Day Rate", f"€{st['avg_daily_rate_eur']:.0f}/day" if st['avg_daily_rate_eur'] else "N/A")
+    table.add_row("🇨🇭 Switzerland (P0) Pipeline Count", f"[bold cyan]{st.get('switzerland_count', 0)}[/bold cyan]")
     table.add_row("Europe & UK Pipeline Count", str(st["europe_uk_count"]))
     table.add_row("GCC & MENA Pipeline Count", str(st["gcc_mena_count"]))
     table.add_row("Global Remote Pipeline Count", str(st["global_count"]))

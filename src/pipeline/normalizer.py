@@ -1,4 +1,9 @@
-"""Compensation Normalizer Module."""
+"""Compensation Normalizer Module.
+
+Extracts stated compensation across Swiss Francs (CHF), British Pounds (GBP),
+Euros (EUR), US Dollars (USD), and Gulf currencies (AED, SAR, QAR),
+and computes daily EUR equivalent for threshold filtering.
+"""
 
 import re
 from src.config import settings
@@ -10,14 +15,14 @@ class CompensationNormalizer:
 
     RATES_TO_EUR = {
         "EUR": 1.0,
-        "GBP": 1.17,
+        "GBP": 1.18,
         "USD": 0.92,
         "CHF": 1.06,
         "AED": 0.25,
         "SAR": 0.245,
+        "QAR": 0.25,
     }
 
-    # Regex patterns for matching compensation in text
     CURRENCY_SYMBOLS = {
         "€": "EUR",
         "£": "GBP",
@@ -25,56 +30,59 @@ class CompensationNormalizer:
         "chf": "CHF",
         "aed": "AED",
         "sar": "SAR",
+        "qar": "QAR",
         "eur": "EUR",
         "gbp": "GBP",
         "usd": "USD",
     }
 
-    # Prioritize rate patterns with explicit currency or rate prefixes
-    # Avoid matching contract duration like "6 mois" or "12 months" without currency or rate tag
+    # Regex patterns for matching compensation in text
     EXPLICIT_RATE_RX = re.compile(
-        r"(?:tjm\s*:?\s*|rate\s*:?\s*|salary\s*:?\s*|budget\s*:?\s*|remuneration\s*:?\s*)"
-        r"(?P<curr1>€|£|\$|eur|gbp|usd|chf|aed|sar)?\s*"
-        r"(?P<val1>\d{2,4}(?:[.,]\d{3})*|\d+)\s*"
-        r"(?:(?:-|to|à|–)\s*(?P<val2>\d{2,4}(?:[.,]\d{3})*|\d+)\s*)?"
-        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar)?\s*"
-        r"(?:/(?:jour|day|j|d|heure|hour|h|mois|month|m|yr|year)|per\s*(?:day|hour|month|year)|par\s*(?:jour|heure|mois))?",
+        r"(?:tjm\s*:?\s*|rate\s*:?\s*|salary\s*:?\s*|budget\s*:?\s*|remuneration\s*:?\s*|tagessatz\s*:?\s*)"
+        r"(?P<curr1>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*"
+        r"(?P<val1>\d{1,4}(?:['.,\s]\d{3})*|\d+)\s*(?P<k1>k)?\s*"
+        r"(?:(?:-|to|à|–|bis)\s*(?P<val2>\d{1,4}(?:['.,\s]\d{3})*|\d+)\s*(?P<k2>k)?\s*)?"
+        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*"
+        r"(?:/(?:jour|day|j|d|tag|heure|hour|h|stunde|mois|month|m|monat|yr|year|jahr)|per\s*(?:day|hour|month|year)|pd|p/d|par\s*(?:jour|heure|mois)|pro\s*(?:tag|stunde|monat))?",
         re.I,
     )
 
     CURRENCY_FIRST_RX = re.compile(
-        r"(?P<curr1>€|£|\$|eur|gbp|usd|chf|aed|sar)\s*"
-        r"(?P<val1>\d{2,4}(?:[.,]\d{3})*|\d+)\s*"
-        r"(?:(?:-|to|à|–)\s*(?P<val2>\d{2,4}(?:[.,]\d{3})*|\d+)\s*)?"
-        r"(?:/(?:jour|day|j|d|heure|hour|h|mois|month|m|yr|year)|per\s*(?:day|hour|month|year)|par\s*(?:jour|heure|mois))?",
+        r"(?P<curr1>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)\s*"
+        r"(?P<val1>\d{1,4}(?:['.,\s]\d{3})*|\d+)\s*(?P<k1>k)?\s*"
+        r"(?:(?:-|to|à|–|bis)\s*(?P<val2>\d{1,4}(?:['.,\s]\d{3})*|\d+)\s*(?P<k2>k)?\s*)?"
+        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*"
+        r"(?:/(?:jour|day|j|d|tag|heure|hour|h|stunde|mois|month|m|monat|yr|year|jahr)|per\s*(?:day|hour|month|year)|pd|p/d|par\s*(?:jour|heure|mois)|pro\s*(?:tag|stunde|monat))?",
         re.I,
     )
 
     CURRENCY_SUFFIX_RX = re.compile(
-        r"(?P<val1>\d{2,4}(?:[.,]\d{3})*|\d+)\s*"
-        r"(?:(?:-|to|à|–)\s*(?P<val2>\d{2,4}(?:[.,]\d{3})*|\d+)\s*)?"
-        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar)\s*"
-        r"(?:/(?:jour|day|j|d|heure|hour|h|mois|month|m|yr|year)|per\s*(?:day|hour|month|year)|par\s*(?:jour|heure|mois))?",
+        r"(?P<val1>\d{1,4}(?:['.,\s]\d{3})*|\d+)\s*(?P<k1>k)?\s*"
+        r"(?:(?:-|to|à|–|bis)\s*(?P<val2>\d{1,4}(?:['.,\s]\d{3})*|\d+)\s*(?P<k2>k)?\s*)?"
+        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)\s*"
+        r"(?:/(?:jour|day|j|d|tag|heure|hour|h|stunde|mois|month|m|monat|yr|year|jahr)|per\s*(?:day|hour|month|year)|pd|p/d|par\s*(?:jour|heure|mois)|pro\s*(?:tag|stunde|monat))?",
         re.I,
     )
 
-    def _clean_number(self, s: str) -> float:
+    def _clean_number(self, s: str, is_k: bool = False) -> float:
         if not s:
             return 0.0
-        cleaned = s.replace(",", "").replace(".", "").strip()
-        # Handle decimal like 800.00
-        if "." in s and len(s.split(".")[-1]) == 2:
-            cleaned = s.replace(",", "")
-            return float(cleaned)
-        return float(cleaned)
+        # Remove Swiss apostrophes, spaces, and commas
+        cleaned = s.replace("'", "").replace(" ", "").replace(",", "").strip()
+        # Handle decimal point like 800.00
+        if "." in cleaned:
+            parts = cleaned.split(".")
+            if len(parts[-1]) == 2:
+                num = float(cleaned)
+                return num * 1000.0 if is_k else num
+            cleaned = cleaned.replace(".", "")
+
+        val = float(cleaned) if cleaned else 0.0
+        return val * 1000.0 if is_k else val
 
     def extract_and_normalize(self, text: str, explicit_str: str | None = None) -> Compensation:
         target_str = explicit_str or text or ""
 
-        # Try matching in order of specificity:
-        # 1. Explicit rate prefix (e.g. "TJM 850 - 950 €")
-        # 2. Currency symbol first (e.g. "£750/day", "$100/hour")
-        # 3. Currency symbol suffix (e.g. "800 € / jour")
         match = (
             self.EXPLICIT_RATE_RX.search(target_str)
             or self.CURRENCY_FIRST_RX.search(target_str)
@@ -88,8 +96,10 @@ class CompensationNormalizer:
         currency = self.CURRENCY_SYMBOLS.get(raw_curr, "EUR")
 
         try:
-            val1 = self._clean_number(match.group("val1"))
-            val2 = self._clean_number(match.group("val2")) if match.group("val2") else None
+            k1 = bool(match.groupdict().get("k1"))
+            k2 = bool(match.groupdict().get("k2"))
+            val1 = self._clean_number(match.group("val1"), is_k=k1)
+            val2 = self._clean_number(match.group("val2"), is_k=k2) if match.group("val2") else None
         except Exception:
             return Compensation(is_high_yield=False)
 
@@ -99,18 +109,20 @@ class CompensationNormalizer:
         # Infer period
         period = "day"
         matched_text = match.group(0).lower()
-        if any(h in matched_text for h in ["heure", "hour", "/h"]):
+        if any(h in matched_text for h in ["heure", "hour", "/h", "stunde"]):
             period = "hour"
-        elif any(m in matched_text for m in ["mois", "month", "/m"]):
+        elif any(m in matched_text for m in ["mois", "month", "/m", "monat"]):
             period = "month"
-        elif any(y in matched_text for y in ["year", "yr", "/year"]):
+        elif any(y in matched_text for y in ["year", "yr", "/year", "jahr", "annum"]):
             period = "year"
+        elif any(d in matched_text for d in ["jour", "day", "/j", "/d", "pd", "p/d", "tag", "tagessatz"]):
+            period = "day"
         else:
             # Default by value heuristic
             if val1 < 250:
                 period = "hour"
             elif val1 > 5000:
-                period = "month"
+                period = "year" if val1 >= 40000 else "month"
             else:
                 period = "day"
 

@@ -1,4 +1,10 @@
-"""Deterministic rule-based evaluator for offline or fallback scoring."""
+"""Deterministic rule-based evaluator for offline or fallback scoring.
+
+Calibrated with strategic priority weighting:
+- Switzerland (P0): +15 bonus points & tailored SwissCaution (Nyon) hook
+- UK Outside IR35 / High Rate (P1): +10 bonus points
+- GCC & MENA High-Ticket (P2): +10 bonus points
+"""
 
 import hashlib
 import re
@@ -17,12 +23,16 @@ class RuleBasedEvaluator:
         "agentic": 25,
         "ai delivery": 25,
         "delivery lead": 20,
+        "head of delivery": 20,
+        "operating model": 18,
+        "scaled delivery": 18,
         "sdlc": 20,
         "jira": 18,
         "less": 18,
         "safe": 16,
         "agile coach": 16,
         "flow metrics": 15,
+        "agile flow": 15,
         "alignify": 15,
         "developer productivity": 15,
     }
@@ -42,6 +52,15 @@ class RuleBasedEvaluator:
         "bdd": 8,
         "aws": 8,
     }
+
+    SWISS_KEYWORDS = [
+        "switzerland", "suisse", "schweiz", "chf", "zurich", "zürich",
+        "geneva", "genève", "lausanne", "basel", "bern", "zug", "nyon"
+    ]
+
+    UK_KEYWORDS = ["outside ir35", "inside ir35", "gbp", "£", "london", "uk remote", "united kingdom"]
+
+    GCC_KEYWORDS = ["dubai", "uae", "abu dhabi", "riyadh", "saudi", "qatar", "doha", "aed", "sar", "mena", "gcc"]
 
     def evaluate(self, lead: ContractLead) -> MatchEvaluation:
         text = f"{lead.title} {lead.full_description}".lower()
@@ -64,6 +83,29 @@ class RuleBasedEvaluator:
         if lead.compensation.is_high_yield:
             raw_score += 10
 
+        # --- Strategic Market Priority Bonuses ---
+        is_swiss = (
+            lead.region == "switzerland"
+            or any(sk in text for sk in self.SWISS_KEYWORDS)
+            or "swiss" in lead.source_platform.lower()
+        )
+        is_uk = (
+            lead.region == "europe_uk"
+            and (any(uk_w in text for uk_w in self.UK_KEYWORDS) or "uk" in lead.source_platform.lower())
+        )
+        is_gcc = (
+            lead.region == "gcc_mena"
+            or any(gk in text for gk in self.GCC_KEYWORDS)
+            or "uae" in lead.source_platform.lower()
+        )
+
+        if is_swiss:
+            raw_score += 15  # Swiss Market P0 Weight Bonus
+        elif is_uk:
+            raw_score += 10  # UK High-Rate Market Bonus
+        elif is_gcc:
+            raw_score += 10  # GCC High-Ticket Market Bonus
+
         fit_score = min(100, max(0, raw_score))
 
         # Tier assignment
@@ -85,13 +127,33 @@ class RuleBasedEvaluator:
 
         all_matched = [kw.upper() for kw in matched_high + matched_med]
 
-        # Draft executive 2-sentence hook
+        # Tailored outreach hook by strategic geography
         top_topics = ", ".join(all_matched[:2]) if all_matched else "scaled delivery and AI workflows"
-        hook = (
-            f"Noticed {lead.company} is scaling {top_topics} in a distributed setup. "
-            f"Having architected agentic SDLC workflows in Jira/MCP cutting refinement cycle time by 40% in enterprise banking, "
-            f"I help technical teams establish predictable delivery flow from day one."
-        )
+        if is_swiss:
+            hook = (
+                f"Noticed {lead.company} is driving high-impact technical initiatives in Switzerland. "
+                f"Having led enterprise LeSS & digital platform delivery at SwissCaution in Nyon "
+                f"and architected agentic AI SDLC workflows cutting refinement cycle time by 40%, "
+                f"I help Swiss technical organizations establish predictable, high-cadence delivery flow."
+            )
+        elif is_uk:
+            hook = (
+                f"Noticed {lead.company} is hiring for autonomous contract delivery leadership ({top_topics}). "
+                f"Bringing 10+ years driving large-scale agile delivery and MCP agentic developer workflows, "
+                f"I operate seamlessly Outside IR35 to derisk roadmap execution and accelerate velocity."
+            )
+        elif is_gcc:
+            hook = (
+                f"Noticed {lead.company} is scaling critical digital transformation mandates in the GCC region. "
+                f"Having steered multi-squad scaled delivery across tier-1 regulated banking and AI operating models, "
+                f"I provide executive delivery leadership and rapid team alignment."
+            )
+        else:
+            hook = (
+                f"Noticed {lead.company} is scaling {top_topics} in a distributed setup. "
+                f"Having architected agentic SDLC workflows in Jira/MCP cutting refinement cycle time by 40% in enterprise banking, "
+                f"I help technical teams establish predictable delivery flow from day one."
+            )
 
         eval_id = f"eval_{hashlib.sha256(lead.posting_id.encode('utf-8')).hexdigest()[:16]}"
 

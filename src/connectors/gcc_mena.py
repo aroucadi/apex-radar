@@ -1,7 +1,13 @@
-"""GCC & MENA Regional Connector (Priority Rank 2)."""
+"""GCC & MENA Regional Connector (Priority Rank 2).
+
+Focuses on high-yield UAE (Dubai/Abu Dhabi), Saudi Arabia (Riyadh/NEOM),
+Qatar, and GCC/MENA remote tech advisory and delivery leadership mandates.
+"""
 
 import hashlib
+import json
 import logging
+import re
 from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
 from bs4 import BeautifulSoup
@@ -29,6 +35,15 @@ class GCCMenaConnector(BaseConnector):
             "name": "wwr_devops_emea",
             "url": "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss",
             "type": "rss",
+        },
+    ]
+
+    ENDPOINTS = [
+        # Jobicy: Native UAE & Middle East remote roles
+        {
+            "name": "jobicy_uae",
+            "url": "https://jobicy.com/api/v2/remote-jobs",
+            "params": {"geo": "united-arab-emirates", "count": 50},
         },
     ]
 
@@ -67,7 +82,7 @@ class GCCMenaConnector(BaseConnector):
                 creator_elem = self._find_elem(item, "{http://purl.org/dc/elements/1.1/}creator", "author")
                 company = "MENA Tech / Advisory Client"
                 if creator_elem is not None and creator_elem.text:
-                    company = creator_elem.text
+                    company = creator_elem.text.strip()
 
                 guid_elem = self._find_elem(item, "guid")
                 ext_id = guid_elem.text if guid_elem is not None and guid_elem.text else link
@@ -82,7 +97,7 @@ class GCCMenaConnector(BaseConnector):
                         source_platform=source_tag,
                         external_id=ext_id,
                         title=title.strip(),
-                        company=company.strip(),
+                        company=company,
                         location_raw="GCC / MENA Remote",
                         full_text=f"{title}\n\n{clean_desc}",
                         published_at=datetime.now(timezone.utc),
@@ -94,9 +109,37 @@ class GCCMenaConnector(BaseConnector):
 
         return postings
 
+    def _parse_jobicy(self, data: dict, source_tag: str) -> list[RawPosting]:
+        postings: list[RawPosting] = []
+        jobs = data.get("jobs", [])
+        for j in jobs:
+            title = j.get("jobTitle", "")
+            company = j.get("companyName", "Gulf Tech Client")
+            url = j.get("url", "")
+            desc_raw = j.get("jobDescription", "")
+            clean_desc = self._clean_html(desc_raw)
+            ext_id = str(j.get("id") or url)
+
+            raw_id = f"{source_tag}_{hashlib.sha256(ext_id.encode('utf-8')).hexdigest()[:16]}"
+            postings.append(
+                RawPosting(
+                    raw_id=raw_id,
+                    source_platform=source_tag,
+                    external_id=ext_id,
+                    title=title.strip(),
+                    company=company.strip(),
+                    location_raw=j.get("jobGeo", "UAE / GCC Remote"),
+                    full_text=f"{title}\nJob Type: {j.get('jobType', '')}\nRegion: UAE & Middle East\n\n{clean_desc}",
+                    published_at=datetime.now(timezone.utc),
+                    raw_url=url.strip(),
+                )
+            )
+        return postings
+
     def fetch_postings(self) -> list[RawPosting]:
         all_postings: list[RawPosting] = []
 
+        # 1. RSS Feeds
         for feed in self.FEEDS:
             try:
                 xml_data = self.fetch_url(feed["url"])
@@ -105,5 +148,17 @@ class GCCMenaConnector(BaseConnector):
                 logger.info(f"GCC/MENA connector fetched {len(parsed)} postings from {feed['name']}")
             except Exception as e:
                 logger.warning(f"Failed to fetch {feed['name']}: {e}")
+
+        # 2. JSON Endpoints
+        for ep in self.ENDPOINTS:
+            try:
+                resp = self.fetch_url(ep["url"], params=ep.get("params"))
+                if resp:
+                    data = json.loads(resp)
+                    parsed = self._parse_jobicy(data, ep["name"])
+                    all_postings.extend(parsed)
+                    logger.info(f"GCC/MENA connector fetched {len(parsed)} postings from {ep['name']}")
+            except Exception as e:
+                logger.warning(f"Failed to fetch {ep['name']}: {e}")
 
         return all_postings

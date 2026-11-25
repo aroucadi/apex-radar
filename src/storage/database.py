@@ -121,7 +121,50 @@ class Database:
             CREATE INDEX IF NOT EXISTS idx_eval_score ON match_evaluations(fit_score DESC);
             CREATE INDEX IF NOT EXISTS idx_eval_tier ON match_evaluations(tier);
             CREATE INDEX IF NOT EXISTS idx_alerts_posting ON alert_history(posting_id);
+
+            CREATE TABLE IF NOT EXISTS user_profiles (
+                user_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                headline TEXT NOT NULL,
+                location TEXT,
+                years_experience TEXT,
+                target_industry TEXT DEFAULT 'General',
+                preferred_workplace TEXT,
+                preferred_contract_types TEXT,
+                target_day_rate_eur REAL NOT NULL DEFAULT 700.0,
+                target_annual_salary_eur REAL NOT NULL DEFAULT 120000.0,
+                target_contract_types TEXT,
+                preferred_regions TEXT,
+                core_competencies TEXT,
+                flagship_achievements TEXT,
+                previous_clients_employers TEXT,
+                target_personas TEXT,
+                raw_cv_text TEXT,
+                is_demo BOOLEAN DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS user_lead_interactions (
+                user_id TEXT NOT NULL,
+                posting_id TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, posting_id)
+            );
             """)
+
+            # Migration safety check for existing SQLite databases
+            cur = conn.execute("PRAGMA table_info(user_profiles);")
+            existing_cols = {row[1] for row in cur.fetchall()}
+            if "target_industry" not in existing_cols:
+                conn.execute("ALTER TABLE user_profiles ADD COLUMN target_industry TEXT DEFAULT 'General';")
+            if "preferred_workplace" not in existing_cols:
+                conn.execute("ALTER TABLE user_profiles ADD COLUMN preferred_workplace TEXT;")
+            if "preferred_contract_types" not in existing_cols:
+                conn.execute("ALTER TABLE user_profiles ADD COLUMN preferred_contract_types TEXT;")
+            if "target_annual_salary_eur" not in existing_cols:
+                conn.execute("ALTER TABLE user_profiles ADD COLUMN target_annual_salary_eur REAL DEFAULT 120000.0;")
 
     # ---------------- Raw Postings ----------------
     def save_raw_posting(self, raw: RawPosting) -> None:
@@ -473,3 +516,260 @@ class Database:
                 "alerts_dispatched": alerts_count,
                 "avg_daily_rate_eur": avg_rate,
             }
+
+    # ---------------- Multi-Tenant User Workspaces ----------------
+    def save_user_profile(self, profile: Any) -> None:
+        """Insert or update a candidate user profile."""
+        from src.models.user_profile import UserProfile
+        if not isinstance(profile, UserProfile):
+            profile = UserProfile(**profile)
+
+        personas_data = {k: p.model_dump() for k, p in profile.target_personas.items()}
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO user_profiles
+                (user_id, name, headline, location, years_experience, target_industry, preferred_workplace,
+                 preferred_contract_types, target_day_rate_eur, target_annual_salary_eur,
+                 target_contract_types, preferred_regions, core_competencies,
+                 flagship_achievements, previous_clients_employers, target_personas,
+                 raw_cv_text, is_demo, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    name = excluded.name,
+                    headline = excluded.headline,
+                    location = excluded.location,
+                    years_experience = excluded.years_experience,
+                    target_industry = excluded.target_industry,
+                    preferred_workplace = excluded.preferred_workplace,
+                    preferred_contract_types = excluded.preferred_contract_types,
+                    target_day_rate_eur = excluded.target_day_rate_eur,
+                    target_annual_salary_eur = excluded.target_annual_salary_eur,
+                    target_contract_types = excluded.target_contract_types,
+                    preferred_regions = excluded.preferred_regions,
+                    core_competencies = excluded.core_competencies,
+                    flagship_achievements = excluded.flagship_achievements,
+                    previous_clients_employers = excluded.previous_clients_employers,
+                    target_personas = excluded.target_personas,
+                    raw_cv_text = excluded.raw_cv_text,
+                    is_demo = excluded.is_demo,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (
+                    profile.user_id,
+                    profile.name,
+                    profile.headline,
+                    profile.location,
+                    profile.years_experience,
+                    profile.target_industry,
+                    json.dumps(profile.preferred_workplace),
+                    json.dumps(profile.preferred_contract_types),
+                    profile.target_day_rate_eur,
+                    profile.target_annual_salary_eur,
+                    json.dumps(profile.target_contract_types),
+                    json.dumps(profile.preferred_regions),
+                    json.dumps(profile.core_competencies),
+                    json.dumps(profile.flagship_achievements),
+                    json.dumps(profile.previous_clients_employers),
+                    json.dumps(personas_data),
+                    profile.raw_cv_text,
+                    int(profile.is_demo),
+                ),
+            )
+
+    def get_user_profile(self, user_id: str) -> Any | None:
+        """Fetch candidate user profile by ID, falling back to demo profiles if needed."""
+        from src.models.user_profile import UserProfile, TargetPersona
+        from src.evaluator.cv_parser import CVParser
+
+        with self._get_connection() as conn:
+            cur = conn.execute("SELECT * FROM user_profiles WHERE user_id = ?", (user_id,))
+            row = cur.fetchone()
+            if row:
+                d = dict(row)
+                personas_raw = json.loads(d.get("target_personas") or "{}")
+                personas = {k: TargetPersona(**p) for k, p in personas_raw.items()}
+                return UserProfile(
+                    user_id=d["user_id"],
+                    name=d["name"],
+                    headline=d["headline"],
+                    location=d.get("location") or "Europe / Remote",
+                    years_experience=d.get("years_experience") or "10+",
+                    target_industry=d.get("target_industry") or "General",
+                    preferred_workplace=json.loads(d.get("preferred_workplace") or '["remote", "hybrid", "onsite"]'),
+                    preferred_contract_types=json.loads(d.get("preferred_contract_types") or '["contract", "permanent", "interim"]'),
+                    target_day_rate_eur=float(d.get("target_day_rate_eur") or 700.0),
+                    target_annual_salary_eur=float(d.get("target_annual_salary_eur") or 120000.0),
+                    target_contract_types=json.loads(d.get("target_contract_types") or "[]"),
+                    preferred_regions=json.loads(d.get("preferred_regions") or "[]"),
+                    core_competencies=json.loads(d.get("core_competencies") or "[]"),
+                    flagship_achievements=json.loads(d.get("flagship_achievements") or "[]"),
+                    previous_clients_employers=json.loads(d.get("previous_clients_employers") or "[]"),
+                    target_personas=personas,
+                    raw_cv_text=d.get("raw_cv_text") or "",
+                    is_demo=bool(d.get("is_demo")),
+                )
+
+        demos = CVParser.get_demo_profiles()
+        if user_id in demos:
+            demo_p = demos[user_id]
+            self.save_user_profile(demo_p)
+            return demo_p
+        return None
+
+    def list_user_profiles(self) -> list[Any]:
+        """List all saved candidate profiles."""
+        from src.evaluator.cv_parser import CVParser
+        demos = CVParser.get_demo_profiles()
+
+        profiles = []
+        with self._get_connection() as conn:
+            cur = conn.execute("SELECT user_id FROM user_profiles ORDER BY updated_at DESC")
+            for r in cur.fetchall():
+                p = self.get_user_profile(r["user_id"])
+                if p:
+                    profiles.append(p)
+
+        if not profiles:
+            for demo_p in demos.values():
+                self.save_user_profile(demo_p)
+                profiles.append(demo_p)
+
+        return profiles
+
+    def update_user_lead_status(self, user_id: str, posting_id: str, status: str) -> bool:
+        """Update workflow status of a lead specifically for this user."""
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO user_lead_interactions (user_id, posting_id, status, updated_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(user_id, posting_id) DO UPDATE SET
+                    status = excluded.status,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (user_id, posting_id, status),
+            )
+            return True
+
+    def get_user_leads(
+        self,
+        user_id: str,
+        region: str | None = None,
+        tier: str | None = None,
+        is_high_yield: bool | None = None,
+        min_rate: float | None = None,
+        persona: str | None = None,
+        status: str | None = None,
+        search_query: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Fetch contract leads evaluated dynamically against this candidate's profile."""
+        from src.evaluator.dynamic_scorer import DynamicScorer
+        profile = self.get_user_profile(user_id) or self.get_user_profile("alaa-roucadi")
+        scorer = DynamicScorer(profile)
+
+        raw_leads = self.get_leads(limit=250)
+        user_statuses = {}
+        with self._get_connection() as conn:
+            cur = conn.execute("SELECT posting_id, status FROM user_lead_interactions WHERE user_id = ?", (user_id,))
+            for r in cur.fetchall():
+                user_statuses[r["posting_id"]] = r["status"]
+
+        results = []
+        for l in raw_leads:
+            effective_status = user_statuses.get(l["posting_id"], l.get("status", "active"))
+            if status and effective_status != status:
+                continue
+
+            lead_obj = ContractLead(
+                posting_id=l["posting_id"],
+                source_platform=l["source_platform"],
+                external_id=l["external_id"],
+                title=l["title"],
+                company=l["company"],
+                region=l["region"],
+                location_city=l.get("location_city") or "",
+                location_raw=l.get("location_raw") or "",
+                workplace_type=l.get("workplace_type") or ("remote" if l.get("is_remote") else "onsite"),
+                is_remote=bool(l["is_remote"]),
+                remote_scope=l.get("remote_scope") or "global",
+                is_contract=bool(l["is_contract"]),
+                contract_type=l.get("contract_type") or "contract",
+                industry_domain=l.get("industry_domain") or "General",
+                compensation=Compensation(
+                    currency=l.get("currency") or "EUR",
+                    daily_rate_eur=l.get("daily_rate_eur"),
+                    annual_eur=(l.get("daily_rate_eur") * 220.0) if l.get("daily_rate_eur") else None,
+                    is_high_yield=bool(l.get("is_high_yield")),
+                    raw_str=l.get("original_rate_str"),
+                ),
+                published_date=datetime.now(timezone.utc),
+                url=l["url"],
+                full_description=l.get("full_description", ""),
+                skills_detected=l.get("skills_detected", []),
+                status=effective_status,
+            )
+
+            evaluation = scorer.evaluate_lead(lead_obj)
+
+            if region and region != "all" and l["region"] != region:
+                continue
+            if tier and tier != "all" and evaluation.tier != tier:
+                continue
+            if is_high_yield and not l.get("is_high_yield"):
+                continue
+            if min_rate is not None and (l.get("daily_rate_eur") or 0.0) < min_rate:
+                continue
+            if search_query:
+                q = search_query.lower()
+                blob = f"{l['title']} {l['company']} {l.get('full_description', '')}".lower()
+                if q not in blob:
+                    continue
+
+            lead_dict = dict(l)
+            lead_dict["status"] = effective_status
+            lead_dict["fit_score"] = evaluation.fit_score
+            lead_dict["tier"] = evaluation.tier
+            lead_dict["target_persona"] = evaluation.target_persona
+            lead_dict["matched_strengths"] = evaluation.matched_strengths
+            lead_dict["outreach_hook"] = evaluation.outreach_hook
+            lead_dict["pitch_pack"] = scorer.generate_pitch_pack(lead_dict)
+
+            results.append(lead_dict)
+
+        results.sort(key=lambda x: (x.get("fit_score", 0), x.get("daily_rate_eur") or 0.0), reverse=True)
+        return results[offset : offset + limit]
+
+    def get_user_stats(self, user_id: str) -> dict[str, Any]:
+        """Telemetry tailored to a specific candidate's profile."""
+        leads = self.get_user_leads(user_id=user_id, limit=300)
+        tier_a = sum(1 for l in leads if l.get("tier") == "Tier-A")
+        tier_b = sum(1 for l in leads if l.get("tier") == "Tier-B")
+        high_yield = sum(1 for l in leads if l.get("is_high_yield"))
+
+        regions = {}
+        for l in leads:
+            r = l.get("region", "global")
+            regions[r] = regions.get(r, 0) + 1
+
+        profile = self.get_user_profile(user_id)
+        target_rate = profile.target_day_rate_eur if profile else 750.0
+        pipeline_val = sum((l.get("daily_rate_eur") or target_rate) * 110.0 for l in leads if l.get("tier") in ["Tier-A", "Tier-B"])
+
+        return {
+            "user_id": user_id,
+            "candidate_name": profile.name if profile else "Candidate",
+            "candidate_headline": profile.headline if profile else "Consultant",
+            "total_evaluated_contracts": len(leads),
+            "tier_a_opportunities": tier_a,
+            "tier_b_opportunities": tier_b,
+            "high_yield_contracts": high_yield,
+            "switzerland_count": regions.get("switzerland", 0),
+            "europe_uk_count": regions.get("europe_uk", 0),
+            "gcc_mena_count": regions.get("gcc_mena", 0),
+            "global_count": regions.get("global", 0),
+            "pipeline_potential_eur": round(pipeline_val, 0),
+            "target_day_rate_eur": target_rate,
+        }

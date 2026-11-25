@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 
 class Compensation(BaseModel):
-    """Normalized compensation structure."""
+    """Normalized compensation structure (daily rate or annual salary)."""
 
     raw_str: str | None = None
     currency: str = "EUR"  # EUR, GBP, USD, AED, SAR, CHF, QAR
@@ -14,7 +14,8 @@ class Compensation(BaseModel):
     max_amount: float | None = None
     period: Literal["hour", "day", "month", "year", "project", "unknown"] = "day"
     daily_rate_eur: float | None = None
-    is_high_yield: bool = False  # True when daily_rate_eur >= 700.0
+    annual_eur: float | None = None
+    is_high_yield: bool = False  # True when daily_rate_eur >= 700.0 or annual_eur >= 120,000
 
 
 class RawPosting(BaseModel):
@@ -33,24 +34,29 @@ class RawPosting(BaseModel):
 
 
 class ContractLead(BaseModel):
-    """Normalized, deduplicated, and gated contract opportunity."""
+    """Normalized opportunity across contracts, permanent, remote, hybrid, and onsite."""
 
-    posting_id: str  # SHA256(normalized_title | normalized_company | clean_desc[:300])
+    posting_id: str
     source_platform: str
     external_id: str
     title: str
     company: str
     company_domain: str | None = None
-    region: Literal["switzerland", "europe_uk", "gcc_mena", "global"] = "europe_uk"
+    region: str = "europe_uk"  # switzerland, europe_uk, gcc_mena, global
+    location_city: str = ""
+    location_country: str = ""
+    location_raw: str = ""
+    workplace_type: Literal["remote", "hybrid", "onsite"] = "remote"
     is_remote: bool = True
-    remote_scope: Literal["worldwide", "emea", "europe", "country_restricted"] = "emea"
+    remote_scope: str = "emea"
     is_contract: bool = True
-    contract_type: Literal["freelance", "b2b", "contract", "fractional", "interim"] = "freelance"
+    contract_type: str = "freelance"  # freelance, b2b, contract, fractional, interim, permanent, full_time
+    industry_domain: str = "General"  # Audit & Risk, Finance, AI & Data, Engineering, Operations, Healthcare, Legal
     compensation: Compensation = Field(default_factory=Compensation)
     published_date: datetime
     age_days: int = 0
     url: str
     full_description: str
     skills_detected: list[str] = Field(default_factory=list)
-    status: Literal["active", "shortlisted", "applied", "interviewing", "stale", "archived"] = "active"
+    status: str = "active"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

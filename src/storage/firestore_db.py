@@ -7,7 +7,7 @@ from typing import Any
 from google.cloud import firestore
 from src.config import settings
 from src.models.evaluation import MatchEvaluation, SyncRunReport, TelegramAlert
-from src.models.lead import ContractLead, RawPosting
+from src.models.lead import Compensation, ContractLead, RawPosting
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +24,8 @@ class FirestoreDatabase:
         self.col_alerts = self.client.collection("apex_radar_alerts")
         self.col_sync_runs = self.client.collection("apex_radar_sync_runs")
         self.col_raw = self.client.collection("apex_radar_raw_postings")
+        self.col_users = self.client.collection("apex_radar_users")
+        self.col_user_interactions = self.client.collection("apex_radar_user_interactions")
 
     # ---------------- Raw Postings ----------------
     def save_raw_posting(self, raw: RawPosting) -> None:
@@ -315,4 +317,223 @@ class FirestoreDatabase:
             "pipeline_potential_eur": round(total_pipeline_val, 2),
             "alerts_dispatched": len(alerts),
             "avg_daily_rate_eur": avg_rate,
+        }
+
+    # ---------------- Multi-Tenant User Workspaces ----------------
+    def save_user_profile(self, profile: Any) -> None:
+        """Insert or update candidate profile in Firestore."""
+        from src.models.user_profile import UserProfile
+        if not isinstance(profile, UserProfile):
+            profile = UserProfile(**profile)
+
+        personas_data = {k: p.model_dump() for k, p in profile.target_personas.items()}
+        self.col_users.document(profile.user_id).set({
+            "user_id": profile.user_id,
+            "name": profile.name,
+            "headline": profile.headline,
+            "location": profile.location,
+            "years_experience": profile.years_experience,
+            "target_industry": profile.target_industry,
+            "preferred_workplace": profile.preferred_workplace,
+            "preferred_contract_types": profile.preferred_contract_types,
+            "target_day_rate_eur": profile.target_day_rate_eur,
+            "target_annual_salary_eur": profile.target_annual_salary_eur,
+            "target_contract_types": profile.target_contract_types,
+            "preferred_regions": profile.preferred_regions,
+            "core_competencies": profile.core_competencies,
+            "flagship_achievements": profile.flagship_achievements,
+            "previous_clients_employers": profile.previous_clients_employers,
+            "target_personas": personas_data,
+            "raw_cv_text": profile.raw_cv_text,
+            "is_demo": profile.is_demo,
+            "updated_at": firestore.SERVER_TIMESTAMP,
+        })
+
+    def get_user_profile(self, user_id: str) -> Any | None:
+        """Fetch candidate profile from Firestore, with fallback to demo profiles."""
+        from src.models.user_profile import UserProfile, TargetPersona
+        from src.evaluator.cv_parser import CVParser
+
+        doc = self.col_users.document(user_id).get()
+        if doc.exists:
+            d = doc.to_dict() or {}
+            personas_raw = d.get("target_personas") or {}
+            personas = {k: TargetPersona(**p) for k, p in personas_raw.items()}
+            return UserProfile(
+                user_id=d.get("user_id", user_id),
+                name=d.get("name", "Candidate"),
+                headline=d.get("headline", ""),
+                location=d.get("location", "Europe / Remote"),
+                years_experience=d.get("years_experience", "10+"),
+                target_industry=d.get("target_industry", "General"),
+                preferred_workplace=d.get("preferred_workplace", ["remote", "hybrid", "onsite"]),
+                preferred_contract_types=d.get("preferred_contract_types", ["contract", "permanent", "interim"]),
+                target_day_rate_eur=float(d.get("target_day_rate_eur", 700.0)),
+                target_annual_salary_eur=float(d.get("target_annual_salary_eur", 120000.0)),
+                target_contract_types=d.get("target_contract_types", []),
+                preferred_regions=d.get("preferred_regions", []),
+                core_competencies=d.get("core_competencies", []),
+                flagship_achievements=d.get("flagship_achievements", []),
+                previous_clients_employers=d.get("previous_clients_employers", []),
+                target_personas=personas,
+                raw_cv_text=d.get("raw_cv_text", ""),
+                is_demo=bool(d.get("is_demo")),
+            )
+
+        demos = CVParser.get_demo_profiles()
+        if user_id in demos:
+            demo_p = demos[user_id]
+            self.save_user_profile(demo_p)
+            return demo_p
+        return None
+
+    def list_user_profiles(self) -> list[Any]:
+        """List all saved candidate profiles."""
+        from src.evaluator.cv_parser import CVParser
+        demos = CVParser.get_demo_profiles()
+
+        profiles = []
+        for doc in self.col_users.stream():
+            p = self.get_user_profile(doc.id)
+            if p:
+                profiles.append(p)
+
+        if not profiles:
+            for demo_p in demos.values():
+                self.save_user_profile(demo_p)
+                profiles.append(demo_p)
+
+        return profiles
+
+    def update_user_lead_status(self, user_id: str, posting_id: str, status: str) -> bool:
+        """Update workflow status of a lead specifically for this user in Firestore."""
+        doc_id = f"{user_id}_{posting_id}"
+        self.col_user_interactions.document(doc_id).set({
+            "user_id": user_id,
+            "posting_id": posting_id,
+            "status": status,
+            "updated_at": firestore.SERVER_TIMESTAMP,
+        })
+        return True
+
+    def get_user_leads(
+        self,
+        user_id: str,
+        region: str | None = None,
+        tier: str | None = None,
+        is_high_yield: bool | None = None,
+        min_rate: float | None = None,
+        persona: str | None = None,
+        status: str | None = None,
+        search_query: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Fetch contract leads evaluated dynamically against this candidate's profile."""
+        from src.evaluator.dynamic_scorer import DynamicScorer
+        profile = self.get_user_profile(user_id) or self.get_user_profile("alaa-roucadi")
+        scorer = DynamicScorer(profile)
+
+        raw_leads = self.get_leads(limit=250)
+        
+        user_statuses = {}
+        for doc in self.col_user_interactions.where("user_id", "==", user_id).stream():
+            ud = doc.to_dict() or {}
+            user_statuses[ud.get("posting_id")] = ud.get("status", "active")
+
+        results = []
+        for l in raw_leads:
+            effective_status = user_statuses.get(l["posting_id"], l.get("status", "active"))
+            if status and effective_status != status:
+                continue
+
+            lead_obj = ContractLead(
+                posting_id=l["posting_id"],
+                source_platform=l["source_platform"],
+                external_id=l["external_id"],
+                title=l["title"],
+                company=l["company"],
+                region=l["region"],
+                location_city=l.get("location_city") or "",
+                location_raw=l.get("location_raw") or "",
+                workplace_type=l.get("workplace_type") or ("remote" if l.get("is_remote") else "onsite"),
+                is_remote=bool(l["is_remote"]),
+                remote_scope=l.get("remote_scope") or "global",
+                is_contract=bool(l["is_contract"]),
+                contract_type=l.get("contract_type") or "contract",
+                industry_domain=l.get("industry_domain") or "General",
+                compensation=Compensation(
+                    currency=l.get("currency") or "EUR",
+                    daily_rate_eur=l.get("daily_rate_eur"),
+                    annual_eur=(l.get("daily_rate_eur") * 220.0) if l.get("daily_rate_eur") else None,
+                    is_high_yield=bool(l.get("is_high_yield")),
+                    raw_str=l.get("original_rate_str"),
+                ),
+                published_date=datetime.now(timezone.utc),
+                url=l["url"],
+                full_description=l.get("full_description", ""),
+                skills_detected=l.get("skills_detected", []),
+                status=effective_status,
+            )
+
+            evaluation = scorer.evaluate_lead(lead_obj)
+
+            if region and region != "all" and l["region"] != region:
+                continue
+            if tier and tier != "all" and evaluation.tier != tier:
+                continue
+            if is_high_yield and not l.get("is_high_yield"):
+                continue
+            if min_rate is not None and (l.get("daily_rate_eur") or 0.0) < min_rate:
+                continue
+            if search_query:
+                q = search_query.lower()
+                blob = f"{l['title']} {l['company']} {l.get('full_description', '')}".lower()
+                if q not in blob:
+                    continue
+
+            lead_dict = dict(l)
+            lead_dict["status"] = effective_status
+            lead_dict["fit_score"] = evaluation.fit_score
+            lead_dict["tier"] = evaluation.tier
+            lead_dict["target_persona"] = evaluation.target_persona
+            lead_dict["matched_strengths"] = evaluation.matched_strengths
+            lead_dict["outreach_hook"] = evaluation.outreach_hook
+            lead_dict["pitch_pack"] = scorer.generate_pitch_pack(lead_dict)
+
+            results.append(lead_dict)
+
+        results.sort(key=lambda x: (x.get("fit_score", 0), x.get("daily_rate_eur") or 0.0), reverse=True)
+        return results[offset : offset + limit]
+
+    def get_user_stats(self, user_id: str) -> dict[str, Any]:
+        """Telemetry tailored to a specific candidate's profile."""
+        leads = self.get_user_leads(user_id=user_id, limit=300)
+        tier_a = sum(1 for l in leads if l.get("tier") == "Tier-A")
+        tier_b = sum(1 for l in leads if l.get("tier") == "Tier-B")
+        high_yield = sum(1 for l in leads if l.get("is_high_yield"))
+
+        regions = {}
+        for l in leads:
+            r = l.get("region", "global")
+            regions[r] = regions.get(r, 0) + 1
+
+        profile = self.get_user_profile(user_id)
+        target_rate = profile.target_day_rate_eur if profile else 750.0
+        pipeline_val = sum((l.get("daily_rate_eur") or target_rate) * 110.0 for l in leads if l.get("tier") in ["Tier-A", "Tier-B"])
+
+        return {
+            "user_id": user_id,
+            "candidate_name": profile.name if profile else "Candidate",
+            "candidate_headline": profile.headline if profile else "Consultant",
+            "total_evaluated_contracts": len(leads),
+            "tier_a_opportunities": tier_a,
+            "tier_b_opportunities": tier_b,
+            "high_yield_contracts": high_yield,
+            "switzerland_count": regions.get("switzerland", 0),
+            "europe_uk_count": regions.get("europe_uk", 0),
+            "gcc_mena_count": regions.get("gcc_mena", 0),
+            "global_count": regions.get("global", 0),
+            "pipeline_potential_eur": round(pipeline_val, 0),
+            "target_day_rate_eur": target_rate,
         }

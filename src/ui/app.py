@@ -231,3 +231,95 @@ async def api_trigger_scan(dry_run: bool = True):
     orchestrator = RadarOrchestrator()
     report = orchestrator.run_sync(dry_run=dry_run)
     return {"status": "completed", "report": report.model_dump()}
+
+
+@app.get("/api/export/csv")
+async def api_export_csv(
+    status: str = Query("all", description="all, shortlisted, active, applied"),
+    tier: str = Query("all", description="all, Tier-A, Tier-B"),
+):
+    """Export pipeline leads as CSV."""
+    import csv
+    import io
+    from fastapi.responses import Response
+
+    db = Database()
+    leads = db.get_leads(
+        status=None if status == "all" else status,
+        tier=None if tier == "all" else tier,
+        limit=500,
+    )
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "posting_id", "title", "company", "region", "daily_rate_eur",
+        "original_rate", "fit_score", "tier", "status", "target_persona", "url", "outreach_hook"
+    ])
+
+    for l in leads:
+        writer.writerow([
+            l.get("posting_id", ""),
+            l.get("title", ""),
+            l.get("company", ""),
+            l.get("region", ""),
+            l.get("daily_rate_eur", ""),
+            l.get("original_rate_str", ""),
+            l.get("fit_score", 0),
+            l.get("tier", ""),
+            l.get("status", ""),
+            l.get("target_persona", ""),
+            l.get("url", ""),
+            l.get("outreach_hook", ""),
+        ])
+
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=apex_radar_export_{status}.csv"},
+    )
+
+
+@app.get("/api/export/markdown")
+async def api_export_markdown(
+    status: str = Query("all", description="all, shortlisted, active"),
+):
+    """Export pipeline leads as a structured markdown briefing doc."""
+    from fastapi.responses import PlainTextResponse
+
+    db = Database()
+    leads = db.get_leads(
+        status=None if status == "all" else status,
+        limit=200,
+    )
+
+    lines = [
+        "# Apex Radar · Remote AI Contract Pipeline Dossier",
+        f"**Target Candidate**: Alaa Eddine Roucadi | Technical Delivery Lead & Agile Coach",
+        f"**Scope**: Europe/UK, GCC/MENA & Global Remote Contracts (≥ €700/day target)",
+        f"**Export Status Filter**: `{status}` | **Lead Count**: {len(leads)}",
+        "",
+        "| Fit | Tier | Role Title | Client / Org | Region | Day Rate (EUR) | Action Link |",
+        "| :---: | :---: | :--- | :--- | :---: | :---: | :--- |",
+    ]
+
+    for l in leads:
+        rate = f"€{l['daily_rate_eur']:.0f}/d" if l.get("daily_rate_eur") else "Negotiable"
+        score = l.get("fit_score", 0)
+        lines.append(
+            f"| {score}% | {l.get('tier', 'N/A')} | {l.get('title', '')} | {l.get('company', '')} | {l.get('region', '').upper()} | {rate} | [Open Mandate]({l.get('url', '#')}) |"
+        )
+
+    lines.append("")
+    lines.append("## Executive Outreach Angles")
+    for l in leads[:10]:
+        lines.append(f"### {l.get('title')} ({l.get('company')})")
+        lines.append(f"- **Rate**: €{l.get('daily_rate_eur', 0):.0f}/day · **Region**: {l.get('region', '').upper()}")
+        lines.append(f"- **Persona**: {l.get('target_persona', 'AI Delivery Lead')}")
+        lines.append(f"> \"{l.get('outreach_hook', 'N/A')}\"")
+        lines.append("")
+
+    return PlainTextResponse(
+        content="\n".join(lines),
+        headers={"Content-Disposition": f"attachment; filename=apex_radar_briefing_{status}.md"},
+    )

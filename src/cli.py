@@ -231,5 +231,26 @@ def serve(
     uvicorn.run("src.ui.app:app", host=host, port=port, reload=False)
 
 
+@app.command()
+def schedule(
+    interval_hours: int = typer.Option(4, "--interval-hours", help="Sync interval in hours"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Simulate alerts without sending"),
+):
+    """Run continuous scheduled radar sync loop in background."""
+    import time
+    console.print(f"[bold green]Starting Radar Autonomous Daemon[/bold green] (Interval: every {interval_hours} hours)")
+    orchestrator = RadarOrchestrator()
+
+    try:
+        while True:
+            console.print(f"\n[cyan][{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Triggering scheduled sync...[/cyan]")
+            report = orchestrator.run_sync(dry_run=dry_run)
+            console.print(f"[green]✓ Sync complete: {report.gated_passed} gated, {report.tier_a_count} Tier-A alerts dispatched.[/green]")
+            console.print(f"[dim]Sleeping for {interval_hours} hours. Press Ctrl+C to terminate.[/dim]")
+            time.sleep(interval_hours * 3600)
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Radar daemon stopped by user.[/yellow]")
+
+
 if __name__ == "__main__":
     app()

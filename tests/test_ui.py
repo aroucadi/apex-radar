@@ -118,3 +118,18 @@ def test_api_dispatch_telegram():
     assert data["status"] == "ok"
     assert "alert_id" in data
     assert data["channel"] == "telegram"
+
+
+def test_api_export_csv():
+    res = client.get("/api/export/csv?status=all")
+    assert res.status_code == 200
+    assert "text/csv" in res.headers["content-type"]
+    assert "posting_id,title,company" in res.text
+
+
+def test_api_export_markdown():
+    res = client.get("/api/export/markdown?status=all")
+    assert res.status_code == 200
+    assert "Apex Radar" in res.text
+    assert "Alaa Eddine Roucadi" in res.text
+    assert "| Fit | Tier | Role Title |" in res.text

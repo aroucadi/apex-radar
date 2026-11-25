@@ -186,3 +186,71 @@ def test_api_multi_tenant_routes():
     res_leads = client.get("/api/workspace/sophie-mercier/leads")
     assert res_leads.status_code == 200
     assert "leads" in res_leads.json()
+
+
+def test_dynamic_ui_rendering_and_personas_for_non_tech_candidates():
+    """Verify that when a non-tech candidate (Sophie Mercier - Audit Director) views the dashboard,
+    the cockpit dynamically renders her real personas, achievements, and audit pedigree without hardcoded tech tiles."""
+    client = TestClient(app)
+
+    res = client.get("/?user_id=sophie-mercier")
+    assert res.status_code == 200
+    html = res.text
+
+    # 1. Candidate Identity & Subtitle
+    assert "Sophie Mercier" in html
+    assert "Finance & Audit" in html
+
+    # 2. Dynamic Tactical Alignment Cards
+    # Should display her actual competencies and achievements, NOT "AI-Augmented SDLC"
+    assert "Internal Audit" in html
+    assert "SOX 404 Compliance" in html
+    assert "UBS Wealth Management" in html or "PwC Switzerland" in html
+    assert "CHF 450,000" in html or "FINMA" in html
+
+    # 3. Dynamic Persona Lenses
+    assert "Audit Director" in html
+
+    # 4. Absence of Alaa's signature in Sophie's cockpit
+    assert "alaaeddineroucadi@gmail.com" not in html
+
+
+def test_dynamic_proposal_and_pitch_pack_generation():
+    """Verify StrikeProposalGenerator dynamically tailors proposals, attack questions, and ROI to any candidate DNA."""
+    from src.evaluator.proposal_generator import StrikeProposalGenerator
+
+    demos = CVParser.get_demo_profiles()
+    sophie = demos["sophie-mercier"]
+    marcus = demos["marcus-thorne"]
+    alaa = demos["alaa-roucadi"]
+
+    lead = {
+        "posting_id": "test_mandate_01",
+        "title": "Head of Internal Controls & SOX",
+        "company": "Nestlé Group",
+        "daily_rate_eur": 1300.0,
+        "matched_strengths": ["SOX 404 Compliance", "Internal Audit"],
+    }
+
+    # 1. Sophie Mercier (Finance & Audit)
+    pack_sophie = StrikeProposalGenerator.generate_pitch_pack(lead, profile=sophie)
+    assert "Sophie Mercier" in pack_sophie["b2b_proposal"]
+    assert "Senior Internal Audit & Risk Governance Director" in pack_sophie["b2b_proposal"]
+    assert "UBS Wealth Management" in pack_sophie["b2b_proposal"] or "FINMA" in pack_sophie["b2b_proposal"]
+    assert any("audit" in q.lower() or "sox" in q.lower() or "control" in q.lower() for q in pack_sophie["killer_questions"])
+    assert "external audit" in pack_sophie["rate_battlecard"]["roi_argument"].lower() or "regulatory" in pack_sophie["rate_battlecard"]["roi_argument"].lower()
+    assert "mcp_sdlc" not in pack_sophie["lenses"]
+
+    # 2. Marcus Thorne (Engineering & Cloud)
+    pack_marcus = StrikeProposalGenerator.generate_pitch_pack(lead, profile=marcus)
+    assert "Marcus Thorne" in pack_marcus["b2b_proposal"]
+    assert "Fractional VP of Engineering" in pack_marcus["b2b_proposal"]
+    assert any("cloud" in q.lower() or "architecture" in q.lower() for q in pack_marcus["killer_questions"])
+    assert "cloud" in pack_marcus["rate_battlecard"]["roi_argument"].lower() or "engineering" in pack_marcus["rate_battlecard"]["roi_argument"].lower()
+
+    # 3. Alaa Eddine Roucadi (AI & Scaled Agile - Preserved Backward Compatibility)
+    pack_alaa = StrikeProposalGenerator.generate_pitch_pack(lead, profile=alaa)
+    assert "Alaa Eddine Roucadi" in pack_alaa["b2b_proposal"]
+    assert "mcp_sdlc" in pack_alaa["lenses"]
+    assert "alignify_flow" in pack_alaa["lenses"]
+    assert "safe_banking" in pack_alaa["lenses"]

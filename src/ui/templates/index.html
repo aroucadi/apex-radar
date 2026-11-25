@@ -249,7 +249,7 @@
           <div class="flex flex-col min-w-0">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="font-headline text-title-lg sm:text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">Apex Radar</span>
-              <span class="hidden sm:inline font-mono text-label-sm text-light-on-surface-variant">// Apex Terminal · Remote AI Contract Radar</span>
+              <span class="hidden sm:inline font-mono text-label-sm text-light-on-surface-variant">// Apex Terminal · Universal Mandate Radar ({{ active_profile.target_industry or 'Executive' }})</span>
               <span class="inline-flex items-center gap-gutter-xs px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant shrink-0">
                 <span class="w-1.5 h-1.5 rounded-full bg-light-secondary animate-pulse" aria-hidden="true"></span>
                 <span class="font-mono text-[11px] sm:text-label-sm font-semibold">ONLINE 24/7</span>
@@ -403,7 +403,7 @@
         <!-- Search Bar -->
         <form role="search" onsubmit="return false;" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-sm focus-within:border-light-primary transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span>
-          <input id="radar-search" type="search" aria-label="Search contract mandates" placeholder="Search MCP, Jira, SAFe, Banking..." oninput="debounceFetch()" class="w-full bg-transparent border-none p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          <input id="radar-search" type="search" aria-label="Search contract mandates" placeholder="Search {{ active_profile.target_industry or 'mandates' }}, skills, locations..." oninput="debounceFetch()" class="w-full bg-transparent border-none p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
           <kbd class="font-mono text-label-sm text-light-on-surface px-1.5 py-0.5 bg-light-surface-container rounded-xs border border-light-outline-variant">/</kbd>
         </form>
 
@@ -628,44 +628,52 @@
             </span>
           </header>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+          <div id="tactical-alignment-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
             <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
               <div class="flex items-center gap-gutter-xs">
                 <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">bolt</span>
-                <h3 class="font-body text-title-sm text-light-on-surface font-semibold">AI-Augmented SDLC &amp; MCP Tooling</h3>
+                <h3 class="font-body text-title-sm text-light-on-surface font-semibold" id="tactical-card-1-title">
+                  {{ active_profile.core_competencies[0] if active_profile.core_competencies and active_profile.core_competencies|length > 0 else 'Core Strategic Competency' }}
+                </h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
-                Agentic Jira/Confluence workflows, MCP coding bridges, and BDD automated test suites. Track record: -40% refinement cycle time.
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed" id="tactical-card-1-desc">
+                {{ active_profile.flagship_achievements[0] if active_profile.flagship_achievements and active_profile.flagship_achievements|length > 0 else 'Demonstrated senior execution and strategic leadership.' }}
               </p>
             </div>
 
             <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
               <div class="flex items-center gap-gutter-xs">
                 <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">hub</span>
-                <h3 class="font-body text-title-sm text-light-on-surface font-semibold">Enterprise Agile Scaling (SAFe / LeSS)</h3>
+                <h3 class="font-body text-title-sm text-light-on-surface font-semibold" id="tactical-card-2-title">
+                  {{ active_profile.core_competencies[1] if active_profile.core_competencies and active_profile.core_competencies|length > 1 else 'Framework & Governance' }}
+                </h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
-                Multi-squad delivery synchronization (50+ engineers), PI Planning, Scrum of Scrums, and Alignify dependency mapping.
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed" id="tactical-card-2-desc">
+                {{ active_profile.flagship_achievements[1] if active_profile.flagship_achievements and active_profile.flagship_achievements|length > 1 else 'Delivery synchronization, operating model stewardship, and organizational de-risking.' }}
               </p>
             </div>
 
             <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
               <div class="flex items-center gap-gutter-xs">
                 <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">architecture</span>
-                <h3 class="font-body text-title-sm text-light-on-surface font-semibold">Software Craftsmanship Foundation</h3>
+                <h3 class="font-body text-title-sm text-light-on-surface font-semibold" id="tactical-card-3-title">
+                  {{ active_profile.core_competencies[2] if active_profile.core_competencies and active_profile.core_competencies|length > 2 else 'Methodology & Standards' }}
+                </h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
-                Clean Architecture, Microservices, REST APIs, CI/CD, TDD/BDD, and zero-downtime AWS cloud migrations.
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed" id="tactical-card-3-desc">
+                {{ active_profile.flagship_achievements[2] if active_profile.flagship_achievements and active_profile.flagship_achievements|length > 2 else 'High-rigor operational execution with compliance standards.' }}
               </p>
             </div>
 
             <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
               <div class="flex items-center gap-gutter-xs">
                 <span class="material-symbols-outlined text-[18px] text-light-tertiary" aria-hidden="true">account_balance</span>
-                <h3 class="font-body text-title-sm text-light-on-surface font-semibold">Tier-1 Banking &amp; Regulated Governance</h3>
+                <h3 class="font-body text-title-sm text-light-on-surface font-semibold" id="tactical-card-4-title">
+                  {{ (active_profile.target_industry ~ ' Pedigree') if active_profile.target_industry else 'Enterprise Pedigree' }}
+                </h3>
               </div>
-              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
-                Proven delivery at Wemanity tier-1 bank, Axel Springer, SwissCaution, Amadeus, and Capgemini.
+              <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed" id="tactical-card-4-desc">
+                {{ ('Proven track record with ' ~ (active_profile.previous_clients_employers | join(', '))) if active_profile.previous_clients_employers else ('Demonstrated institutional trust across tier-1 organizations in ' ~ (active_profile.target_industry or 'regulated markets')) }}.
               </p>
             </div>
           </div>
@@ -673,7 +681,7 @@
           <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
             <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Matched Signals:</span>
             <div id="matched-signals-row" class="flex flex-wrap items-center gap-gutter-xs">
-              {% for s in initial_lead.matched_strengths or ['AI-Augmented SDLC', 'Scaled Agile Delivery', 'Clean Architecture'] %}
+              {% for s in initial_lead.matched_strengths or active_profile.core_competencies[:3] or ['Strategic Execution', 'Governance', 'Enterprise Architecture'] %}
               <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm border border-light-outline-variant">
                 <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>
                 {{ s }}
@@ -696,24 +704,39 @@
               <span class="font-mono text-mono-sm text-light-on-surface-variant">Hotkeys: [1] [2] [3]</span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
-              <button id="lens-chip-mcp_sdlc" onclick="setPersonaLens('mcp_sdlc')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change">
-                <span class="w-2 h-2 rounded-full bg-light-primary"></span>
-                <span>[1] GenAI SDLC &amp; MCP Tooling</span>
-              </button>
-              <button id="lens-chip-alignify_flow" onclick="setPersonaLens('alignify_flow')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change">
-                <span class="w-2 h-2 rounded-full bg-light-secondary"></span>
-                <span>[2] Alignify &amp; Flow Telemetry</span>
-              </button>
-              <button id="lens-chip-safe_banking" onclick="setPersonaLens('safe_banking')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change">
-                <span class="w-2 h-2 rounded-full bg-light-tertiary"></span>
-                <span>[3] Enterprise Banking &amp; SAFe/LeSS</span>
-              </button>
+            <div id="lens-chips-container" class="flex flex-wrap items-center gap-gutter-sm pt-1">
+              {% if initial_lead and initial_lead.pitch_pack and initial_lead.pitch_pack.lenses %}
+                {% for lens_id, lens in initial_lead.pitch_pack.lenses.items() %}
+                <button id="lens-chip-{{ lens_id }}" onclick="setPersonaLens('{{ lens_id }}')" type="button" 
+                  class="lens-chip px-gutter-sm py-1.5 rounded-sm {% if loop.first %}bg-light-on-surface text-light-surface border-light-on-surface{% else %}bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:border-light-on-surface{% endif %} border font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change"
+                  data-lens-id="{{ lens_id }}">
+                  <span class="w-2 h-2 rounded-full {% if loop.index == 1 %}bg-light-primary{% elif loop.index == 2 %}bg-light-secondary{% else %}bg-light-tertiary{% endif %}"></span>
+                  <span>[{{ loop.index }}] {{ lens.label }}</span>
+                </button>
+                {% endfor %}
+              {% else %}
+                <button id="lens-chip-primary" onclick="setPersonaLens('primary')" type="button" class="lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change" data-lens-id="primary">
+                  <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                  <span>[1] {{ active_profile.headline or 'Strategic Mandate Lead' }}</span>
+                </button>
+              {% endif %}
             </div>
 
             <div id="lens-summary-banner" class="mt-1 font-body text-body-sm text-light-on-surface-variant bg-light-surface-container-low px-gutter-sm py-1 rounded-xs border border-light-outline-variant flex items-center gap-2">
-              <span class="font-mono text-mono-sm font-bold text-light-primary uppercase" id="lens-badge">AI-Augmented SDLC</span>
-              <span id="lens-summary">Focus: Coding agents, MCP servers, BDD automation, -40% refinement cycle time.</span>
+              <span class="font-mono text-mono-sm font-bold text-light-primary uppercase" id="lens-badge">
+                {% if initial_lead and initial_lead.pitch_pack and initial_lead.pitch_pack.lenses and initial_lead.pitch_pack.active_lens in initial_lead.pitch_pack.lenses %}
+                  {{ initial_lead.pitch_pack.lenses[initial_lead.pitch_pack.active_lens].badge }}
+                {% else %}
+                  {{ active_profile.target_industry or 'Strategic Mandate' }}
+                {% endif %}
+              </span>
+              <span id="lens-summary">
+                {% if initial_lead and initial_lead.pitch_pack and initial_lead.pitch_pack.lenses and initial_lead.pitch_pack.active_lens in initial_lead.pitch_pack.lenses %}
+                  {{ initial_lead.pitch_pack.lenses[initial_lead.pitch_pack.active_lens].summary }}
+                {% else %}
+                  Strategic positioning calibrated to candidate track record.
+                {% endif %}
+              </span>
             </div>
           </div>
 
@@ -1002,55 +1025,55 @@
       <!-- Drawer Content -->
       <div class="p-gutter-sm sm:p-gutter-lg flex flex-col gap-gutter-md sm:gap-gutter-lg min-w-0 max-w-full">
         
-        <!-- Pillar 1: AI-Augmented SDLC & MCP -->
+        <!-- Pillar 1: Primary Competency -->
         <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[16px] text-light-primary">bolt</span>
-              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 1: AI SDLC &amp; MCP Tooling</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 1: {{ active_profile.core_competencies[0] if active_profile.core_competencies and active_profile.core_competencies|length > 0 else 'Primary Competency' }}</span>
             </div>
             <span id="cal-p1-val" class="font-mono text-label-sm font-bold text-light-primary">35%</span>
           </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant">Agentic Jira/Confluence workflows, MCP bridges, BDD automated test suites.</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">{{ active_profile.flagship_achievements[0] if active_profile.flagship_achievements and active_profile.flagship_achievements|length > 0 else 'Core expertise alignment and mandate fit.' }}</p>
           <input id="cal-p1" type="range" min="10" max="60" step="5" value="35" oninput="updateCalibrationWeights()" class="w-full mt-1">
         </div>
 
-        <!-- Pillar 2: Scaled Agile Scaling -->
+        <!-- Pillar 2: Secondary Competency & Governance -->
         <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[16px] text-light-secondary">hub</span>
-              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 2: Scaled Agile (SAFe / LeSS)</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 2: {{ active_profile.core_competencies[1] if active_profile.core_competencies and active_profile.core_competencies|length > 1 else 'Framework & Governance' }}</span>
             </div>
             <span id="cal-p2-val" class="font-mono text-label-sm font-bold text-light-secondary">30%</span>
           </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant">Multi-squad delivery (50+ engineers), PI Planning, Alignify dependency flow.</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">{{ active_profile.flagship_achievements[1] if active_profile.flagship_achievements and active_profile.flagship_achievements|length > 1 else 'Operating model synchronization and delivery stewardship.' }}</p>
           <input id="cal-p2" type="range" min="10" max="50" step="5" value="30" oninput="updateCalibrationWeights()" class="w-full mt-1">
         </div>
 
-        <!-- Pillar 3: Software Craftsmanship -->
+        <!-- Pillar 3: Methodology & Standards -->
         <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant">architecture</span>
-              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 3: Software Craftsmanship</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 3: {{ active_profile.core_competencies[2] if active_profile.core_competencies and active_profile.core_competencies|length > 2 else 'Methodology & Standards' }}</span>
             </div>
             <span id="cal-p3-val" class="font-mono text-label-sm font-bold text-light-on-surface">20%</span>
           </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant">Clean Architecture, Microservices, CI/CD, TDD/BDD, AWS Cloud.</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">{{ active_profile.flagship_achievements[2] if active_profile.flagship_achievements and active_profile.flagship_achievements|length > 2 else 'Quantified operational execution and compliance standards.' }}</p>
           <input id="cal-p3" type="range" min="5" max="40" step="5" value="20" oninput="updateCalibrationWeights()" class="w-full mt-1">
         </div>
 
-        <!-- Pillar 4: Banking Governance -->
+        <!-- Pillar 4: Institutional Pedigree -->
         <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[16px] text-light-tertiary">account_balance</span>
-              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 4: Tier-1 Banking Governance</span>
+              <span class="font-body text-title-sm font-semibold text-light-on-surface">Pillar 4: {{ (active_profile.target_industry ~ ' Pedigree') if active_profile.target_industry else 'Enterprise Pedigree' }}</span>
             </div>
             <span id="cal-p4-val" class="font-mono text-label-sm font-bold text-light-tertiary">15%</span>
           </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant">Wemanity tier-1 bank, Axel Springer, SwissCaution, zero-downtime compliance.</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">{{ ('Proven delivery with ' ~ (active_profile.previous_clients_employers | join(', '))) if active_profile.previous_clients_employers else ('Tier-1 institutional track record in ' ~ (active_profile.target_industry or 'regulated markets')) }}.</p>
           <input id="cal-p4" type="range" min="5" max="40" step="5" value="15" oninput="updateCalibrationWeights()" class="w-full mt-1">
         </div>
 
@@ -1388,10 +1411,13 @@
       let onlyHighYield = false;
       let onlyTierA = false;
       let activePitchTab = "inmail";
-      let activePersonaLens = "mcp_sdlc";
       let isAudioEnabled = localStorage.getItem('apex_audio_enabled') !== 'false';
       let currentLeads = [];
-      let activeLeadData = null;
+      let activeProfileData = {{ active_profile | tojson_safe if active_profile else '{}' }};
+      let activeLeadData = {{ initial_lead | tojson_safe if initial_lead else 'null' }};
+      let activePersonaLens = activeLeadData && activeLeadData.pitch_pack && activeLeadData.pitch_pack.active_lens
+        ? activeLeadData.pitch_pack.active_lens
+        : (activeLeadData && activeLeadData.pitch_pack && activeLeadData.pitch_pack.lenses ? Object.keys(activeLeadData.pitch_pack.lenses)[0] : 'primary');
       let searchTimeout = null;
       let audioCtx = null;
 
@@ -1838,6 +1864,30 @@
           </span>
         `).join('');
 
+        // Dynamic Persona Lenses Rendering
+        if (pack.lenses && Object.keys(pack.lenses).length > 0) {
+          const lensContainer = document.getElementById('lens-chips-container');
+          if (lensContainer) {
+            const lensKeys = Object.keys(pack.lenses);
+            if (!pack.lenses[activePersonaLens]) {
+              activePersonaLens = pack.active_lens || lensKeys[0];
+            }
+            lensContainer.innerHTML = lensKeys.map((k, idx) => {
+              const lens = pack.lenses[k];
+              const isAct = k === activePersonaLens;
+              const color = idx === 0 ? 'bg-light-primary' : (idx === 1 ? 'bg-light-secondary' : 'bg-light-tertiary');
+              return `
+                <button id="lens-chip-${k}" onclick="setPersonaLens('${k}')" type="button"
+                  class="lens-chip px-gutter-sm py-1.5 rounded-sm ${isAct ? 'bg-light-on-surface text-light-surface border-light-on-surface' : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:border-light-on-surface'} border font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change"
+                  data-lens-id="${k}">
+                  <span class="w-2 h-2 rounded-full ${color}"></span>
+                  <span>[${idx + 1}] ${lens.label}</span>
+                </button>
+              `;
+            }).join('');
+          }
+        }
+
         // Apply active persona lens
         applyPersonaLensContent();
 
@@ -1885,9 +1935,8 @@
         activePersonaLens = lensId;
         playTactileBeep(920);
 
-        ['mcp_sdlc', 'alignify_flow', 'safe_banking'].forEach(id => {
-          const btn = document.getElementById(`lens-chip-${id}`);
-          if (!btn) return;
+        document.querySelectorAll('.lens-chip').forEach(btn => {
+          const id = btn.getAttribute('data-lens-id') || btn.id.replace('lens-chip-', '');
           const isAct = id === lensId;
           btn.className = isAct
             ? 'lens-chip px-gutter-sm py-1.5 rounded-sm bg-light-on-surface text-light-surface border border-light-on-surface font-mono text-label-sm font-semibold flex items-center gap-1.5 transition-all duration-state-change'
@@ -1901,11 +1950,11 @@
         if (!activeLeadData || !activeLeadData.pitch_pack) return;
         const pack = activeLeadData.pitch_pack;
         const lenses = pack.lenses || {};
-        const currentLensData = lenses[activePersonaLens] || {};
+        const currentLensData = lenses[activePersonaLens] || lenses[Object.keys(lenses)[0]] || {};
 
         const inmail = currentLensData.inmail_hook || pack.inmail_hook || activeLeadData.outreach_hook || '';
         const proposal = currentLensData.b2b_proposal || pack.b2b_proposal || '';
-        const badge = currentLensData.badge || 'AI SDLC & Delivery';
+        const badge = currentLensData.badge || currentLensData.label || 'Executive Mandate';
         const summary = currentLensData.summary || 'Strategic alignment with candidate track record.';
 
         document.getElementById('pitch-text-inmail').textContent = `"${inmail}"`;
@@ -2174,16 +2223,22 @@
 
       function rescoreLoadedLeads() {
         if (!currentLeads || currentLeads.length === 0) return;
+        const comps = (activeProfileData && activeProfileData.core_competencies) ? activeProfileData.core_competencies.map(c => c.toLowerCase()) : [];
+        const c1 = comps[0] || 'strategic';
+        const c2 = comps[1] || 'governance';
+        const c3 = comps[2] || 'delivery';
+        const c4 = comps[3] || 'compliance';
+
         document.querySelectorAll('.lead-card').forEach(card => {
           const leadId = card.dataset.leadId;
           const lead = currentLeads.find(l => l.posting_id === leadId);
           if (!lead) return;
           const skills = (lead.skills_detected || []).map(s => s.toLowerCase());
           let bonus = 0;
-          if (skills.some(s => s.includes('mcp') || s.includes('ai') || s.includes('agent'))) bonus += (weights.p1 - 0.35) * 50;
-          if (skills.some(s => s.includes('safe') || s.includes('less') || s.includes('agile'))) bonus += (weights.p2 - 0.30) * 45;
-          if (skills.some(s => s.includes('clean') || s.includes('microservice') || s.includes('tdd'))) bonus += (weights.p3 - 0.20) * 40;
-          if (skills.some(s => s.includes('bank') || s.includes('finance') || s.includes('governance'))) bonus += (weights.p4 - 0.15) * 40;
+          if (skills.some(s => s.includes(c1) || s.includes('lead') || s.includes('senior') || s.includes('mcp') || s.includes('ai'))) bonus += (weights.p1 - 0.35) * 50;
+          if (skills.some(s => s.includes(c2) || s.includes('governance') || s.includes('sox') || s.includes('agile') || s.includes('safe'))) bonus += (weights.p2 - 0.30) * 45;
+          if (skills.some(s => s.includes(c3) || s.includes('framework') || s.includes('risk') || s.includes('architecture'))) bonus += (weights.p3 - 0.20) * 40;
+          if (skills.some(s => s.includes(c4) || s.includes('compliance') || s.includes('audit') || s.includes('bank') || s.includes('finance'))) bonus += (weights.p4 - 0.15) * 40;
 
           const baseScore = lead.fit_score || 75;
           const dynamicScore = Math.min(99, Math.max(45, Math.round(baseScore + bonus)));
@@ -2202,24 +2257,23 @@
           return;
         }
 
+        const comps = (activeProfileData && activeProfileData.core_competencies) ? activeProfileData.core_competencies.map(c => c.toLowerCase()) : [];
+        let matched = comps.filter(c => text.includes(c));
         let score = 55;
-        const mcpMatch = text.includes('mcp') || text.includes('ai') || text.includes('genai') || text.includes('llm') || text.includes('sdlc') || text.includes('agent');
-        const flowMatch = text.includes('alignify') || text.includes('flow') || text.includes('dependenc') || text.includes('tribe') || text.includes('telemetry');
-        const safeMatch = text.includes('safe') || text.includes('less') || text.includes('bank') || text.includes('pi planning') || text.includes('scrum') || text.includes('governance');
-
-        if (mcpMatch) score += weights.p1 * 60;
-        if (flowMatch) score += weights.p2 * 50;
-        if (safeMatch) score += (weights.p2 + weights.p4) * 45;
-        if (text.includes('remote') || text.includes('contract') || text.includes('tjm')) score += 12;
+        if (matched.length > 0) score += matched.length * 15;
+        if (text.includes('remote') || text.includes('contract') || text.includes('tjm') || text.includes('lead') || text.includes('director')) score += 12;
 
         score = Math.min(99, Math.round(score));
         document.getElementById('sandbox-fit-val').textContent = `${score}/100`;
 
-        let lens = 'GenAI SDLC & MCP';
-        if (flowMatch && !mcpMatch) lens = 'Alignify & Flow';
-        else if (safeMatch && !mcpMatch) lens = 'Enterprise Banking LeSS';
-
-        document.getElementById('sandbox-rec-lens').textContent = lens;
+        let recLens = activeProfileData.headline || 'Strategic Mandate';
+        if (activeLeadData && activeLeadData.pitch_pack && activeLeadData.pitch_pack.lenses) {
+          const lensKeys = Object.keys(activeLeadData.pitch_pack.lenses);
+          if (lensKeys.length > 0) {
+            recLens = activeLeadData.pitch_pack.lenses[lensKeys[0]].label;
+          }
+        }
+        document.getElementById('sandbox-rec-lens').textContent = recLens;
         playTactileBeep(780, 0.02);
       };
 
@@ -2276,15 +2330,14 @@
           s.focus();
           s.select();
           playTactileBeep(700);
-        } else if (e.key === '1') {
+        } else if (e.key === '1' || e.key === '2' || e.key === '3') {
           e.preventDefault();
-          setPersonaLens('mcp_sdlc');
-        } else if (e.key === '2') {
-          e.preventDefault();
-          setPersonaLens('alignify_flow');
-        } else if (e.key === '3') {
-          e.preventDefault();
-          setPersonaLens('safe_banking');
+          const chips = document.querySelectorAll('.lens-chip');
+          const chipIdx = parseInt(e.key) - 1;
+          if (chips && chips[chipIdx]) {
+            const targetId = chips[chipIdx].getAttribute('data-lens-id') || chips[chipIdx].id.replace('lens-chip-', '');
+            setPersonaLens(targetId);
+          }
         } else if (e.key === 'c' || e.key === 'C' || e.key === 'y' || e.key === 'Y') {
           e.preventDefault();
           copyCurrentPitch();

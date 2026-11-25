@@ -31,6 +31,13 @@ app = FastAPI(
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
+import json
+
+def to_json_safe(val):
+    return json.dumps(val, default=str)
+
+templates.env.filters["tojson_safe"] = to_json_safe
+
 
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request, user_id: str = Query("alaa-roucadi", description="Candidate profile ID")):
@@ -50,6 +57,15 @@ async def dashboard(request: Request, user_id: str = Query("alaa-roucadi", descr
     stats = db.get_user_stats(user_id)
     leads = db.get_user_leads(user_id=user_id, limit=60)
     
+    initial_lead = None
+    if leads:
+        lead_raw = leads[0]
+        initial_lead = lead_raw.model_dump(mode="json") if hasattr(lead_raw, "model_dump") else dict(lead_raw)
+        for k, v in list(initial_lead.items()):
+            if hasattr(v, "isoformat"):
+                initial_lead[k] = v.isoformat()
+        initial_lead["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(initial_lead, profile=active_profile)
+    
     all_profiles = db.list_user_profiles()
     demo_profiles = CVParser.get_demo_profiles()
 
@@ -59,10 +75,10 @@ async def dashboard(request: Request, user_id: str = Query("alaa-roucadi", descr
         context={
             "stats": stats,
             "leads": leads,
-            "initial_lead": leads[0] if leads else None,
-            "active_profile": active_profile.model_dump() if active_profile else {},
-            "all_profiles": [p.model_dump() for p in all_profiles],
-            "demo_profiles": {k: p.model_dump() for k, p in demo_profiles.items()},
+            "initial_lead": initial_lead,
+            "active_profile": active_profile.model_dump(mode="json") if active_profile else {},
+            "all_profiles": [p.model_dump(mode="json") for p in all_profiles],
+            "demo_profiles": {k: p.model_dump(mode="json") for k, p in demo_profiles.items()},
             "active_user_id": user_id,
         },
     )
@@ -290,7 +306,13 @@ async def api_leads(
             limit=limit,
             offset=offset,
         )
-        return {"leads": leads, "count": len(leads), "user_id": user_id}
+        profile = db.get_user_profile(user_id)
+        enriched = []
+        for l in leads:
+            ld = dict(l)
+            ld["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(ld, profile=profile)
+            enriched.append(ld)
+        return {"leads": enriched, "count": len(enriched), "user_id": user_id}
 
     leads = db.get_leads(
         region=None if region == "all" else region,
@@ -319,15 +341,8 @@ async def api_lead_detail(posting_id: str, user_id: str | None = Query(None)):
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
     lead_dict = dict(lead)
-    
-    if user_id:
-        profile = db.get_user_profile(user_id)
-        if profile:
-            scorer = DynamicScorer(profile)
-            lead_dict["pitch_pack"] = scorer.generate_pitch_pack(lead_dict)
-            return lead_dict
-
-    lead_dict["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(lead_dict)
+    profile = db.get_user_profile(user_id) if user_id else None
+    lead_dict["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(lead_dict, profile=profile)
     return lead_dict
 
 
@@ -415,13 +430,8 @@ async def api_lead_pitch_pack(posting_id: str, user_id: str | None = Query(None)
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
     
-    if user_id:
-        profile = db.get_user_profile(user_id)
-        if profile:
-            scorer = DynamicScorer(profile)
-            return scorer.generate_pitch_pack(dict(lead))
-    
-    return StrikeProposalGenerator.generate_pitch_pack(lead)
+    profile = db.get_user_profile(user_id) if user_id else None
+    return StrikeProposalGenerator.generate_pitch_pack(dict(lead), profile=profile)
 
 
 @app.get("/api/simulator")

@@ -132,36 +132,6 @@ class DynamicScorer:
         )
 
     def generate_pitch_pack(self, lead_dict: dict[str, Any]) -> dict[str, Any]:
-        """Generates dynamic strike proposals and interview discovery questions."""
-        company = lead_dict.get("company", "Target Client")
-        title = lead_dict.get("title", "Mandate")
-        rate = lead_dict.get("daily_rate_eur") or self.profile.target_day_rate_eur
-        strengths = lead_dict.get("matched_strengths") or self.profile.core_competencies[:3]
-
-        hook = lead_dict.get("outreach_hook") or self._generate_dynamic_hook(
-            ContractLead(**lead_dict) if isinstance(lead_dict, dict) and "posting_id" in lead_dict else None,
-            strengths,
-            self.profile.headline
-        )
-
-        vehicle = (
-            self.profile.target_contract_types[0]
-            if self.profile.target_contract_types
-            else ("Permanent Direct Hire" if "permanent" in getattr(self.profile, "preferred_contract_types", []) else "B2B Contract")
-        )
-
-        return {
-            "executive_hook": hook,
-            "commercial_framing": {
-                "proposed_rate_eur": rate,
-                "contract_vehicle": vehicle,
-                "recommended_term": "Flexible (Renewable contract or Permanent placement)",
-                "estimated_monthly_value_eur": round(rate * 18.5, 0) if rate else round(self.profile.target_annual_salary_eur / 12, 0),
-            },
-            "discovery_attack_questions": [
-                f"What is the single highest-priority strategic objective {company} needs this {title} role to solve in the next 90 days?",
-                f"What are the existing friction points or operational dependencies that have delayed progress on this initiative so far?",
-                f"What would constitute an undeniable win in the first quarter of this engagement?",
-            ],
-            "candidate_highlights": self.profile.flagship_achievements[:3],
-        }
+        """Generates dynamic strike proposals and interview discovery questions using candidate DNA."""
+        from src.evaluator.proposal_generator import StrikeProposalGenerator
+        return StrikeProposalGenerator.generate_pitch_pack(lead_dict, profile=self.profile)

@@ -133,3 +133,29 @@ def test_api_export_markdown():
     assert "Apex Radar" in res.text
     assert "Alaa Eddine Roucadi" in res.text
     assert "| Fit | Tier | Role Title |" in res.text
+
+
+def test_option_a_day_zero_intake_gate():
+    """Verify that Option A Monastic Drafting Terminal renders on Day Zero (root without user_id)
+    and stays dismissible or hidden when an explicit profile is active."""
+    # 1. Day Zero visit (no user_id) -> Gate must be active and flex
+    res_zero = client.get("/")
+    assert res_zero.status_code == 200
+    html_zero = res_zero.text
+
+    assert 'id="day-zero-gate"' in html_zero
+    assert "Day Zero Intake · Option A Monastic Terminal" in html_zero
+    assert "Sophie Mercier" in html_zero
+    assert "Marcus Thorne" in html_zero
+    assert "Alaa Eddine Roucadi" in html_zero
+    assert "Zero cloud data retention" in html_zero
+    assert "Explore Radar in Universal Mode" in html_zero
+
+    # Gate should be active (flex), not hidden pointer-events-none
+    assert 'class="fixed inset-0 z-50 flex items-center justify-center' in html_zero
+
+    # 2. Direct Calibrated visit (explicit user_id) -> Gate must be hidden pointer-events-none
+    res_calibrated = client.get("/?user_id=sophie-mercier")
+    assert res_calibrated.status_code == 200
+    html_cal = res_calibrated.text
+    assert 'class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center' in html_cal

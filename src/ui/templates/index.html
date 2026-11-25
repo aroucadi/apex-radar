@@ -257,7 +257,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-0.5">
               <span class="font-body text-body-sm text-light-on-surface-variant">Candidate:</span>
-              <button onclick="openProfileDrawer()" type="button" title="Click to switch candidate profile or upload CV" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-light-surface-container-high border border-light-outline-variant hover:border-light-primary text-light-on-surface font-body text-body-sm transition-colors duration-state-change">
+              <button onclick="openDayZeroGate()" type="button" title="Click to switch candidate profile or upload CV" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-light-surface-container-high border border-light-outline-variant hover:border-light-primary text-light-on-surface font-body text-body-sm transition-colors duration-state-change">
                 <span class="font-bold text-light-primary truncate max-w-[150px] sm:max-w-[220px]" id="header-candidate-name">{{ active_profile.name or 'Alaa Eddine Roucadi' }}</span>
                 <span class="font-mono text-[11px] text-light-on-surface-variant hidden md:inline">({{ active_profile.target_industry or 'General' }})</span>
                 <span class="material-symbols-outlined text-[14px] text-light-on-surface-variant">expand_more</span>
@@ -277,7 +277,7 @@
 
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-gutter-sm">
             <!-- Candidate Portal & CV Upload Trigger -->
-            <button id="btn-open-profile" onclick="openProfileDrawer()" type="button" title="Switch Candidate Workspace or Upload CV (U)" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-md py-1.5 sm:py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <button id="btn-open-profile" onclick="openDayZeroGate()" type="button" title="Switch Candidate Workspace or Upload CV (U)" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-md py-1.5 sm:py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
               <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">person_add</span>
               <span class="hidden md:inline font-body text-label-lg font-semibold">Switch / Upload CV</span>
               <span class="md:hidden font-mono text-label-sm font-semibold">Candidate</span>
@@ -1402,6 +1402,179 @@
     </div>
   </div>
 
+  <!-- DAY ZERO INTAKE GATE: OPTION A MONASTIC DRAFTING TERMINAL -->
+  <div id="day-zero-gate" class="fixed inset-0 z-50 {% if not is_day_zero %}hidden pointer-events-none{% else %}flex{% endif %} items-center justify-center p-gutter-sm sm:p-gutter-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="day-zero-title">
+    
+    <!-- Archival Backdrop Scrim -->
+    <div id="day-zero-backdrop" onclick="closeDayZeroGate()" class="fixed inset-0 bg-light-on-surface/45 backdrop-blur-xs transition-opacity duration-300"></div>
+
+    <!-- Monastic Architectural Drafting Sheet -->
+    <div class="relative bg-light-surface-container-lowest border-2 border-light-on-surface rounded-sm w-full max-w-4xl p-gutter-md sm:p-gutter-xl shadow-2xl my-auto flex flex-col gap-gutter-lg max-h-[95vh] overflow-y-auto z-10">
+      
+      <!-- Masthead & Territorial Header -->
+      <header class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-sm bg-light-on-surface text-light-surface flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"></circle>
+                <line x1="12" y1="2" x2="12" y2="22"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <circle cx="16.5" cy="7.5" r="1.75" fill="#D94E28" stroke="none"></circle>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-mono text-label-sm text-light-primary uppercase tracking-wider font-semibold">Day Zero Intake · Option A Monastic Terminal</span>
+              <h1 id="day-zero-title" class="font-headline text-headline-md sm:text-display-lg-mobile text-light-on-surface font-bold tracking-tight">
+                Apex Radar // Universal Mandate Intelligence
+              </h1>
+            </div>
+          </div>
+          <button onclick="closeDayZeroGate()" type="button" aria-label="Dismiss gate and explore radar" class="p-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-[24px]">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-y-1 pt-1 font-mono text-body-sm text-light-on-surface-variant">
+          <span>Archival Intelligence for High-Value Contracts &amp; Leadership Mandates</span>
+          <div class="flex flex-wrap items-center gap-2 text-label-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-light-surface-container border border-light-outline-variant">🇨🇭 SWITZERLAND</span>
+            <span class="px-1.5 py-0.5 rounded-xs bg-light-surface-container border border-light-outline-variant">🇪🇺 &amp; 🇬🇧 EUROPE</span>
+            <span class="px-1.5 py-0.5 rounded-xs bg-light-surface-container border border-light-outline-variant">🇦🇪 &amp; 🇸🇦 GCC</span>
+            <span class="px-1.5 py-0.5 rounded-xs bg-light-surface-container border border-light-outline-variant">🌐 GLOBAL REMOTE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dual Architectural Panes -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+        
+        <!-- PANE 1: INSTANT CV / DOSSIER INGESTION -->
+        <div class="p-gutter-md sm:p-gutter-lg bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-1.5 text-light-primary">
+              <span class="material-symbols-outlined text-[18px]">upload_file</span>
+              <span class="font-mono text-label-sm uppercase font-bold tracking-wide">Ingest Your Professional DNA</span>
+            </div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface font-semibold">
+              Drop Resume or Paste LinkedIn Dossier
+            </h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
+              Extracts competencies, target compensation curve, and workplace modes for any professional domain (Audit, Legal, Tech, Management).
+            </p>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="day-zero-dropzone" onclick="document.getElementById('day-zero-cv-file').click()" class="border-2 border-dashed border-light-outline hover:border-light-primary rounded-sm p-gutter-md flex flex-col items-center justify-center text-center cursor-pointer bg-light-surface-container-lowest transition-colors group">
+            <input type="file" id="day-zero-cv-file" accept=".pdf,.txt,.docx" class="hidden" onchange="handleDayZeroFileUpload(event)">
+            <span class="material-symbols-outlined text-[32px] text-light-primary group-hover:scale-110 transition-transform">upload</span>
+            <span class="font-body text-title-sm text-light-on-surface font-semibold mt-1">Upload CV (PDF, DOCX, TXT)</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Click to browse or drag file here</span>
+          </div>
+
+          <!-- Quick Text Paste Form -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="day-zero-raw-text" class="font-mono text-label-sm text-light-on-surface-variant font-semibold">Or Paste Bio / LinkedIn Text:</label>
+            <textarea id="day-zero-raw-text" rows="3" placeholder="Paste LinkedIn summary, executive bio, or resume bullet points here..." class="font-mono text-body-sm p-2 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm focus:border-light-primary focus:ring-0"></textarea>
+          </div>
+
+          <!-- Action Button & Privacy Guarantee -->
+          <div class="flex flex-col gap-gutter-xs">
+            <button id="btn-day-zero-extract" onclick="submitDayZeroDossier()" type="button" class="w-full py-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-mono text-label-lg font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all shadow-md">
+              <span class="material-symbols-outlined text-[18px]">bolt</span>
+              <span id="day-zero-extract-label">Calibrate Radar to My DNA</span>
+            </button>
+            <div class="flex items-center gap-1.5 text-light-on-surface-variant font-mono text-[11px] justify-center pt-1">
+              <span class="material-symbols-outlined text-[14px] text-light-secondary">verified_user</span>
+              <span>Local Memory Guarantee: Ephemeral parsing · Zero cloud data retention</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 2: ONE-CLICK EXECUTIVE ARCHETYPES -->
+        <div class="p-gutter-md sm:p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-1.5 text-light-secondary">
+              <span class="material-symbols-outlined text-[18px]">switch_account</span>
+              <span class="font-mono text-label-sm uppercase font-bold tracking-wide">Instant Calibration Demo</span>
+            </div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface font-semibold">
+              Explore 3 Real Executive Archetypes
+            </h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
+              Experience how the radar refashions its scoring, tactical tiles, and pitch proposals for different domains:
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Archetype 1: Sophie Mercier (Audit) -->
+            <button onclick="selectArchetype('sophie-mercier')" type="button" class="p-gutter-sm bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant hover:border-light-secondary rounded-sm text-left flex items-start gap-gutter-sm transition-all group">
+              <div class="w-8 h-8 rounded-sm bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[18px]">account_balance</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-title-sm font-bold text-light-on-surface group-hover:text-light-secondary transition-colors">Sophie Mercier</span>
+                  <span class="font-mono text-label-sm text-light-secondary font-bold">CHF 1,250/d</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant truncate">Senior Internal Audit &amp; SOX 404 Director</span>
+                <span class="font-mono text-[11px] text-light-on-surface-variant mt-0.5">Geneva / Zurich · UBS, PwC, Pictet · Onsite/Hybrid</span>
+              </div>
+            </button>
+
+            <!-- Archetype 2: Marcus Thorne (Cloud / VP Eng) -->
+            <button onclick="selectArchetype('marcus-thorne')" type="button" class="p-gutter-sm bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant hover:border-light-tertiary rounded-sm text-left flex items-start gap-gutter-sm transition-all group">
+              <div class="w-8 h-8 rounded-sm bg-light-tertiary text-light-on-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[18px]">cloud</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-title-sm font-bold text-light-on-surface group-hover:text-light-tertiary transition-colors">Marcus Thorne</span>
+                  <span class="font-mono text-label-sm text-light-tertiary font-bold">€950/d (£820)</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant truncate">Fractional VP of Engineering &amp; Cloud Transformation</span>
+                <span class="font-mono text-[11px] text-light-on-surface-variant mt-0.5">London / UK · AWS Multi-Account &amp; FinOps · 100% Remote</span>
+              </div>
+            </button>
+
+            <!-- Archetype 3: Alaa Eddine Roucadi (AI SDLC Lead) -->
+            <button onclick="selectArchetype('alaa-roucadi')" type="button" class="p-gutter-sm bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant hover:border-light-primary rounded-sm text-left flex items-start gap-gutter-sm transition-all group">
+              <div class="w-8 h-8 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[18px]">bolt</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-title-sm font-bold text-light-on-surface group-hover:text-light-primary transition-colors">Alaa Eddine Roucadi</span>
+                  <span class="font-mono text-label-sm text-light-primary font-bold">€750/d</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant truncate">Technical Delivery Lead &amp; Senior Agile Coach</span>
+                <span class="font-mono text-[11px] text-light-on-surface-variant mt-0.5">Nice / Remote · AI-Augmented SDLC, MCP &amp; SAFe Banking</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="p-gutter-xs text-center">
+            <span class="font-mono text-[11px] text-light-on-surface-variant">Switch between profiles anytime via the header or hotkey <kbd class="px-1 bg-light-surface-container rounded-xs border border-light-outline-variant">U</kbd></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer: Ambient Universal Mode Dismiss -->
+      <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span class="font-body text-body-sm text-light-on-surface-variant">
+          No sign-up wall. No cookies required. High-taste executive mandate discovery.
+        </span>
+        <button onclick="closeDayZeroGate()" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-sm bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-label-sm font-semibold transition-colors">
+          <span>Explore Radar in Universal Mode</span>
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </button>
+      </footer>
+
+    </div>
+  </div>
+
   <!-- JAVASCRIPT CONTROLLER (Concept C Monastic Instrument Engine) -->
   <script>
     (function () {
@@ -1420,6 +1593,97 @@
         : (activeLeadData && activeLeadData.pitch_pack && activeLeadData.pitch_pack.lenses ? Object.keys(activeLeadData.pitch_pack.lenses)[0] : 'primary');
       let searchTimeout = null;
       let audioCtx = null;
+
+      // OPTION A: DAY ZERO MONASTIC DRAFTING TERMINAL GATE CONTROLLERS
+      window.openDayZeroGate = function () {
+        const gate = document.getElementById('day-zero-gate');
+        if (!gate) return;
+        gate.classList.remove('hidden', 'pointer-events-none');
+        gate.classList.add('flex', 'pointer-events-auto');
+        playDrawerSlideSound(true);
+      };
+
+      window.closeDayZeroGate = function () {
+        const gate = document.getElementById('day-zero-gate');
+        if (!gate) return;
+        gate.classList.remove('flex', 'pointer-events-auto');
+        gate.classList.add('hidden', 'pointer-events-none');
+        playTactileBeep(680);
+      };
+
+      window.selectArchetype = function (userId) {
+        playTactileBeep(980, 0.04);
+        window.location.href = `/?user_id=${encodeURIComponent(userId)}`;
+      };
+
+      window.handleDayZeroFileUpload = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const text = e.target.result;
+          if (text && typeof text === 'string') {
+            document.getElementById('day-zero-raw-text').value = text;
+          }
+          submitDayZeroDossier(file);
+        };
+        if (file.name.endsWith('.txt')) {
+          reader.readAsText(file);
+        } else {
+          submitDayZeroDossier(file);
+        }
+      };
+
+      window.submitDayZeroDossier = async function (fileObj) {
+        const rawText = document.getElementById('day-zero-raw-text').value.trim();
+        const btnLabel = document.getElementById('day-zero-extract-label');
+        const file = fileObj || (document.getElementById('day-zero-cv-file').files && document.getElementById('day-zero-cv-file').files[0]);
+
+        if (!rawText && !file) {
+          alert("Please paste resume text or select a CV file to extract.");
+          return;
+        }
+
+        btnLabel.textContent = "Extracting DNA & Calibrating Radar...";
+        playTactileBeep(1100);
+
+        try {
+          let res;
+          if (file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            res = await fetch('/api/profile/upload', {
+              method: 'POST',
+              body: formData,
+            });
+          } else {
+            res = await fetch('/api/profile/upload-text', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: rawText }),
+            });
+          }
+
+          if (!res.ok) {
+            throw new Error(`Upload failed with status ${res.status}`);
+          }
+
+          const data = await res.json();
+          const newUserId = data.user_id || (data.profile && data.profile.user_id);
+          btnLabel.textContent = "DNA Extracted! Launching Cockpit...";
+          playTactileBeep(1250);
+
+          setTimeout(() => {
+            window.location.href = `/?user_id=${encodeURIComponent(newUserId)}`;
+          }, 400);
+        } catch (err) {
+          console.error("Day Zero extraction error:", err);
+          btnLabel.textContent = "Extraction Error. Please retry.";
+          setTimeout(() => {
+            btnLabel.textContent = "Calibrate Radar to My DNA";
+          }, 2500);
+        }
+      };
 
       // CANDIDATE WORKSPACE & DNA PORTAL CONTROLLERS
       window.openProfileDrawer = function () {
@@ -2351,8 +2615,9 @@
           if (isDrawerOpen) closeCalibrationDrawer(); else openCalibrationDrawer();
         } else if (e.key === 'u' || e.key === 'U') {
           e.preventDefault();
-          const isDrawerOpen = document.getElementById('profile-drawer').classList.contains('pointer-events-auto');
-          if (isDrawerOpen) closeProfileDrawer(); else openProfileDrawer();
+          const gate = document.getElementById('day-zero-gate');
+          const isGateOpen = gate && !gate.classList.contains('hidden');
+          if (isGateOpen) closeDayZeroGate(); else openDayZeroGate();
         } else if (e.key === 's' || e.key === 'S') {
           e.preventDefault();
           toggleShortlist();
@@ -2368,6 +2633,7 @@
           closeSimulatorDrawer();
           closeCalibrationDrawer();
           closeProfileDrawer();
+          closeDayZeroGate();
           const m = document.getElementById('shortcuts-modal');
           if (!m.classList.contains('hidden')) {
             m.classList.add('hidden');

@@ -40,22 +40,28 @@ templates.env.filters["tojson_safe"] = to_json_safe
 
 
 @app.get("/", response_class=HTMLResponse)
-async def dashboard(request: Request, user_id: str = Query("alaa-roucadi", description="Candidate profile ID")):
+async def dashboard(
+    request: Request,
+    user_id: str | None = Query(None, description="Candidate profile ID"),
+):
     """Render the main interactive radar cockpit dashboard calibrated to the candidate's DNA."""
     db = Database()
     
+    is_day_zero = (user_id is None or user_id.strip() == "")
+    resolved_user_id = user_id.strip() if (user_id and user_id.strip()) else "alaa-roucadi"
+    
     # 1. Fetch active profile or fallback to demo profile
-    active_profile = db.get_user_profile(user_id)
+    active_profile = db.get_user_profile(resolved_user_id)
     if not active_profile:
         demos = CVParser.get_demo_profiles()
         active_profile = demos.get("alaa-roucadi")
         if active_profile:
             db.save_user_profile(active_profile)
-        user_id = active_profile.user_id if active_profile else "alaa-roucadi"
+        resolved_user_id = active_profile.user_id if active_profile else "alaa-roucadi"
 
     # 2. Candidate-specific telemetry and dynamically evaluated leads
-    stats = db.get_user_stats(user_id)
-    leads = db.get_user_leads(user_id=user_id, limit=60)
+    stats = db.get_user_stats(resolved_user_id)
+    leads = db.get_user_leads(user_id=resolved_user_id, limit=60)
     
     initial_lead = None
     if leads:
@@ -79,7 +85,8 @@ async def dashboard(request: Request, user_id: str = Query("alaa-roucadi", descr
             "active_profile": active_profile.model_dump(mode="json") if active_profile else {},
             "all_profiles": [p.model_dump(mode="json") for p in all_profiles],
             "demo_profiles": {k: p.model_dump(mode="json") for k, p in demo_profiles.items()},
-            "active_user_id": user_id,
+            "active_user_id": resolved_user_id,
+            "is_day_zero": is_day_zero,
         },
     )
 

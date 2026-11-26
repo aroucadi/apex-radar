@@ -31,7 +31,7 @@ console = Console()
 
 @app.command()
 def scan(
-    dry_run: bool = typer.Option(False, "--dry-run", help="Simulate alerts without sending to Telegram"),
+    dry_run: bool = typer.Option(False, "--dry-run/--no-dry-run", help="Simulate alerts without sending to Telegram"),
     region: str = typer.Option("all", "--region", help="Filter connectors: all, europe_uk, gcc_mena, global_remote"),
 ):
     """Run full radar scan across Europe/UK, GCC/MENA, and Global tech feeds."""
@@ -235,7 +235,7 @@ def serve(
 @app.command()
 def schedule(
     interval_hours: int = typer.Option(4, "--interval-hours", help="Sync interval in hours"),
-    dry_run: bool = typer.Option(False, "--dry-run", help="Simulate alerts without sending"),
+    dry_run: bool = typer.Option(False, "--dry-run/--no-dry-run", help="Simulate alerts without sending"),
 ):
     """Run continuous scheduled radar sync loop in background."""
     import time

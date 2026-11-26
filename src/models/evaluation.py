@@ -6,10 +6,11 @@ from pydantic import BaseModel, Field
 
 
 class MatchEvaluation(BaseModel):
-    """Semantic evaluation result against Alaa's profile."""
+    """Semantic evaluation result against candidate profile."""
 
     evaluation_id: str
     posting_id: str
+    user_id: str = "default"
     fit_score: int = Field(ge=0, le=100)
     tier: Literal["Tier-A", "Tier-B", "Tier-C"]
     target_persona: str = "AI Delivery Lead"

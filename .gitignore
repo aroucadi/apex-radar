@@ -16,6 +16,7 @@ env/
 # Local databases and cache
 data/*.db
 data/*.sqlite
+data/*.json
 data/cache/
 *.log
 

@@ -1,4 +1,4 @@
-"""FastAPI Web Application for the Remote AI Contract Radar Dashboard."""
+"""FastAPI Web Application for Apex Radar — Multi-Tenant Opportunity & Contract Engine."""
 
 import sys
 from pathlib import Path
@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from fastapi import FastAPI, Query, HTTPException, Body
+from fastapi import FastAPI, Query, HTTPException, Body, File, UploadFile, Form
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -18,68 +18,287 @@ from starlette.requests import Request
 from src.pipeline.orchestrator import RadarOrchestrator
 from src.storage.database import Database
 from src.evaluator.proposal_generator import StrikeProposalGenerator
+from src.evaluator.cv_parser import CVParser
+from src.evaluator.dynamic_scorer import DynamicScorer
+from src.models.user_profile import UserProfile
 
 app = FastAPI(
-    title="Remote AI Contract Radar",
-    description="Executive Mandate Radar for Alaa Eddine Roucadi · Europe, MENA & Global Remote",
-    version="2.0.0",
+    title="Apex Radar · Multi-Tenant Opportunity Terminal",
+    description="Universal Contract & Executive Mandate Intelligence for Any Professional DNA · Europe, MENA & Global",
+    version="2.1.0",
 )
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
+import json
+
+def to_json_safe(val):
+    return json.dumps(val, default=str)
+
+templates.env.filters["tojson_safe"] = to_json_safe
+
 
 @app.get("/", response_class=HTMLResponse)
-async def dashboard(request: Request):
-    """Render the main interactive radar cockpit dashboard."""
+async def dashboard(
+    request: Request,
+    user_id: str | None = Query(None, description="Candidate profile ID"),
+):
+    """Render the main interactive radar cockpit dashboard calibrated to the candidate's DNA."""
     db = Database()
-    stats = db.get_stats()
-    leads = db.get_leads(limit=60)
     
-    # Attach quick proposal pack to top leads for instant hydration
-    enriched_leads = []
-    for l in leads:
-        lead_dict = dict(l)
-        lead_dict["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(lead_dict)
-        enriched_leads.append(lead_dict)
+    is_day_zero = (user_id is None or user_id.strip() == "")
+    resolved_user_id = user_id.strip() if (user_id and user_id.strip()) else "alaa-roucadi"
+    
+    # 1. Fetch active profile or fallback to demo profile
+    active_profile = db.get_user_profile(resolved_user_id)
+    if not active_profile:
+        demos = CVParser.get_demo_profiles()
+        active_profile = demos.get(resolved_user_id) or demos.get("alaa-roucadi")
+        if active_profile:
+            db.save_user_profile(active_profile)
+        resolved_user_id = active_profile.user_id if active_profile else "alaa-roucadi"
+
+    if active_profile:
+        from src.pipeline.market_scout import AutonomousMarketScout
+        scout = AutonomousMarketScout(db=db)
+        scout.detect_and_scout_gaps(active_profile)
+
+    # 2. Candidate-specific telemetry and dynamically evaluated leads
+    stats = db.get_user_stats(resolved_user_id)
+    leads = db.get_user_leads(user_id=resolved_user_id, limit=60)
+    
+    initial_lead = None
+    if leads:
+        lead_raw = leads[0]
+        initial_lead = lead_raw.model_dump(mode="json") if hasattr(lead_raw, "model_dump") else dict(lead_raw)
+        for k, v in list(initial_lead.items()):
+            if hasattr(v, "isoformat"):
+                initial_lead[k] = v.isoformat()
+        initial_lead["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(initial_lead, profile=active_profile)
+    
+    all_profiles = db.list_user_profiles()
+    demo_profiles = CVParser.get_demo_profiles()
 
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
             "stats": stats,
-            "leads": enriched_leads,
-            "initial_lead": enriched_leads[0] if enriched_leads else None,
+            "leads": leads,
+            "initial_lead": initial_lead,
+            "active_profile": active_profile.model_dump(mode="json") if active_profile else {},
+            "all_profiles": [p.model_dump(mode="json") for p in all_profiles],
+            "demo_profiles": {k: p.model_dump(mode="json") for k, p in demo_profiles.items()},
+            "active_user_id": resolved_user_id,
+            "is_day_zero": is_day_zero,
         },
     )
 
 
 @app.get("/simulator", response_class=HTMLResponse)
-async def simulator_page(request: Request):
+async def simulator_page(request: Request, user_id: str = Query("alaa-roucadi")):
     """Render the Rate Simulator & Pipeline Yield analytics screen."""
     db = Database()
-    stats = db.get_stats()
+    stats = db.get_user_stats(user_id)
+    active_profile = db.get_user_profile(user_id)
     return templates.TemplateResponse(
         request=request,
         name="simulator.html",
-        context={"stats": stats},
+        context={
+            "stats": stats,
+            "active_profile": active_profile.model_dump() if active_profile else {},
+            "active_user_id": user_id,
+        },
     )
 
 
 @app.get("/calibration", response_class=HTMLResponse)
-async def calibration_page(request: Request):
+async def calibration_page(request: Request, user_id: str = Query("alaa-roucadi")):
     """Render the Candidate Signal Calibration screen."""
     db = Database()
-    stats = db.get_stats()
+    stats = db.get_user_stats(user_id)
+    active_profile = db.get_user_profile(user_id)
+    demo_profiles = CVParser.get_demo_profiles()
+    all_profiles = db.list_user_profiles()
     return templates.TemplateResponse(
         request=request,
         name="calibration.html",
-        context={"stats": stats},
+        context={
+            "stats": stats,
+            "active_profile": active_profile.model_dump() if active_profile else {},
+            "all_profiles": [p.model_dump() for p in all_profiles],
+            "demo_profiles": {k: p.model_dump() for k, p in demo_profiles.items()},
+            "active_user_id": user_id,
+        },
     )
 
 
+# ---------------- Multi-Tenant Profile & Workspace APIs ----------------
+
+@app.get("/api/profile/demos")
+async def api_get_demo_profiles():
+    """List pre-configured diverse demo archetypes (AI Delivery, Internal Audit & Risk, Fractional VP Eng)."""
+    demos = CVParser.get_demo_profiles()
+    return {k: p.model_dump() for k, p in demos.items()}
+
+
+@app.get("/api/profile/list")
+async def api_list_profiles():
+    """List all candidate profiles currently registered in the platform."""
+    db = Database()
+    profiles = db.list_user_profiles()
+    return {"profiles": [p.model_dump() for p in profiles], "count": len(profiles)}
+
+
+@app.get("/api/profile/{user_id}")
+async def api_get_profile(user_id: str):
+    """Retrieve candidate profile DNA and calibrated parameters."""
+    db = Database()
+    profile = db.get_user_profile(user_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Candidate profile not found")
+    return profile.model_dump()
+
+
+@app.post("/api/profile/upload")
+async def api_upload_cv(
+    file: UploadFile | None = File(None),
+    cv_text: str | None = Form(None),
+    user_id: str | None = Form(None),
+):
+    """Process uploaded CV file (PDF/TXT) or pasted LinkedIn/resume text and generate candidate DNA."""
+    raw_text = ""
+    if file and file.filename:
+        content = await file.read()
+        if file.filename.lower().endswith(".pdf"):
+            raw_text = CVParser.extract_text_from_pdf(content)
+        else:
+            raw_text = content.decode("utf-8", errors="ignore")
+    elif cv_text:
+        raw_text = cv_text.strip()
+
+    if not raw_text or len(raw_text) < 30:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not extract sufficient text from uploaded file or pasted profile.",
+        )
+
+    parser = CVParser()
+    profile = parser.parse_profile(raw_text, user_id=user_id)
+
+    db = Database()
+    db.save_user_profile(profile)
+
+    # Autonomously detect and scout regional/domain gaps (e.g. Singapore, Cybersecurity)
+    from src.pipeline.market_scout import AutonomousMarketScout
+    scout = AutonomousMarketScout(db=db)
+    scout_result = scout.detect_and_scout_gaps(profile)
+
+    return {
+        "status": "ok",
+        "user_id": profile.user_id,
+        "name": profile.name,
+        "headline": profile.headline,
+        "profile": profile.model_dump(),
+        "market_scout": scout_result,
+    }
+
+
+@app.post("/api/profile/calibrate")
+async def api_calibrate_profile(payload: dict[str, Any] = Body(...)):
+    """Save user preference calibration adjustments (rates, workplace mode, contract type, competencies)."""
+    user_id = payload.get("user_id")
+    if not user_id:
+        raise HTTPException(status_code=400, detail="Missing user_id")
+
+    db = Database()
+    profile = db.get_user_profile(user_id)
+    if not profile:
+        demos = CVParser.get_demo_profiles()
+        profile = demos.get(user_id)
+        if not profile:
+            raise HTTPException(status_code=404, detail="Candidate profile not found")
+
+    # Apply adjustments safely
+    if "headline" in payload:
+        profile.headline = str(payload["headline"])
+    if "target_industry" in payload:
+        profile.target_industry = str(payload["target_industry"])
+    if "preferred_workplace" in payload and isinstance(payload["preferred_workplace"], list):
+        profile.preferred_workplace = payload["preferred_workplace"]
+    if "preferred_contract_types" in payload and isinstance(payload["preferred_contract_types"], list):
+        profile.preferred_contract_types = payload["preferred_contract_types"]
+    if "preferred_regions" in payload and isinstance(payload["preferred_regions"], list):
+        profile.preferred_regions = payload["preferred_regions"]
+    if "target_day_rate_eur" in payload:
+        try:
+            profile.target_day_rate_eur = float(payload["target_day_rate_eur"])
+        except (ValueError, TypeError):
+            pass
+    if "target_annual_salary_eur" in payload:
+        try:
+            profile.target_annual_salary_eur = float(payload["target_annual_salary_eur"])
+        except (ValueError, TypeError):
+            pass
+    if "core_competencies" in payload and isinstance(payload["core_competencies"], list):
+        profile.core_competencies = payload["core_competencies"]
+
+    db.save_user_profile(profile)
+    return {"status": "ok", "user_id": profile.user_id, "profile": profile.model_dump()}
+
+
+@app.get("/api/workspace/{user_id}/leads")
+async def api_user_workspace_leads(
+    user_id: str,
+    region: str = Query("all"),
+    tier: str = Query("all"),
+    high_yield_only: bool = Query(False),
+    min_rate: float | None = Query(None),
+    persona: str = Query("all"),
+    status: str = Query("all"),
+    q: str | None = Query(None),
+    limit: int = Query(60, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    """Retrieve opportunities dynamically scored and filtered for this specific candidate."""
+    db = Database()
+    leads = db.get_user_leads(
+        user_id=user_id,
+        region=None if region == "all" else region,
+        tier=None if tier == "all" else tier,
+        is_high_yield=True if high_yield_only else None,
+        min_rate=min_rate,
+        persona=None if persona == "all" else persona,
+        status=None if status == "all" else status,
+        search_query=q,
+        limit=limit,
+        offset=offset,
+    )
+    return {"leads": leads, "count": len(leads), "user_id": user_id}
+
+
+@app.get("/api/workspace/{user_id}/stats")
+async def api_user_workspace_stats(user_id: str):
+    """Candidate-tailored pipeline metrics and portfolio health."""
+    db = Database()
+    return db.get_user_stats(user_id)
+
+
+@app.post("/api/workspace/{user_id}/lead/{posting_id}/status")
+async def api_user_update_lead_status(user_id: str, posting_id: str, payload: dict[str, str] = Body(...)):
+    """Update workflow status of a lead specifically for this candidate."""
+    status = payload.get("status", "active")
+    db = Database()
+    success = db.update_user_lead_status(user_id, posting_id, status)
+    return {"status": "ok", "user_id": user_id, "posting_id": posting_id, "new_status": status}
+
+
+# ---------------- Backward Compatible Endpoints ----------------
+
 @app.get("/api/leads")
 async def api_leads(
+    user_id: str | None = Query(None, description="Optional user ID for personalized scoring"),
     region: str = Query("all", description="switzerland, europe_uk, gcc_mena, global, all"),
     tier: str = Query("all", description="Tier-A, Tier-B, Tier-C, all"),
     high_yield_only: bool = Query(False, description="Filter daily_rate >= 700 EUR"),
@@ -90,8 +309,29 @@ async def api_leads(
     limit: int = Query(60, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ):
-    """API endpoint to query contract leads with dynamic filtering."""
+    """API endpoint to query contract leads with dynamic filtering (supports optional tenant user_id)."""
     db = Database()
+    if user_id:
+        leads = db.get_user_leads(
+            user_id=user_id,
+            region=None if region == "all" else region,
+            tier=None if tier == "all" else tier,
+            is_high_yield=True if high_yield_only else None,
+            min_rate=min_rate,
+            persona=None if persona == "all" else persona,
+            status=None if status == "all" else status,
+            search_query=q,
+            limit=limit,
+            offset=offset,
+        )
+        profile = db.get_user_profile(user_id)
+        enriched = []
+        for l in leads:
+            ld = dict(l)
+            ld["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(ld, profile=profile)
+            enriched.append(ld)
+        return {"leads": enriched, "count": len(enriched), "user_id": user_id}
+
     leads = db.get_leads(
         region=None if region == "all" else region,
         tier=None if tier == "all" else tier,
@@ -112,22 +352,31 @@ async def api_leads(
 
 
 @app.get("/api/lead/{posting_id}")
-async def api_lead_detail(posting_id: str):
-    """API endpoint for single opportunity dossier with full strike proposal pack."""
+async def api_lead_detail(posting_id: str, user_id: str | None = Query(None)):
+    """API endpoint for single opportunity dossier with custom strike proposal pack."""
     db = Database()
     lead = db.get_lead(posting_id)
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
     lead_dict = dict(lead)
-    lead_dict["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(lead_dict)
+    profile = db.get_user_profile(user_id) if user_id else None
+    lead_dict["pitch_pack"] = StrikeProposalGenerator.generate_pitch_pack(lead_dict, profile=profile)
     return lead_dict
 
 
 @app.post("/api/lead/{posting_id}/status")
-async def api_update_lead_status(posting_id: str, payload: dict[str, str] = Body(...)):
+async def api_update_lead_status(
+    posting_id: str,
+    payload: dict[str, str] = Body(...),
+    user_id: str | None = Query(None),
+):
     """Update pipeline workflow status (shortlisted, applied, interviewing, archived, active)."""
     status = payload.get("status", "active")
     db = Database()
+    if user_id:
+        db.update_user_lead_status(user_id, posting_id, status)
+        return {"status": "ok", "user_id": user_id, "posting_id": posting_id, "new_status": status}
+    
     success = db.update_lead_status(posting_id, status)
     if not success:
         raise HTTPException(status_code=404, detail="Lead not found or update failed")
@@ -154,8 +403,8 @@ async def api_dispatch_telegram(posting_id: str, payload: dict[str, Any] = Body(
         posting_id=posting_id,
         fit_score=lead_dict.get("fit_score", 75),
         tier=lead_dict.get("tier", "Tier-A"),
-        target_persona=lead_dict.get("target_persona", "AI Delivery Lead"),
-        matched_strengths=lead_dict.get("matched_strengths", ["AI SDLC", "Scaled Agile"]),
+        target_persona=lead_dict.get("target_persona", "Delivery Lead"),
+        matched_strengths=lead_dict.get("matched_strengths", ["Delivery", "Agile"]),
         concerns_or_gaps=eval_dict.get("concerns_or_gaps", []),
         outreach_hook=lead_dict.get("outreach_hook", ""),
     )
@@ -174,7 +423,7 @@ async def api_dispatch_telegram(posting_id: str, payload: dict[str, Any] = Body(
         url=lead_dict.get("url", ""),
         region=lead_dict.get("region", "europe_uk"),
         remote_scope=lead_dict.get("remote_scope", "worldwide"),
-        contract_type="contract",
+        contract_type=lead_dict.get("contract_type", "contract"),
         compensation=comp,
         full_description=lead_dict.get("full_description", ""),
         published_date=datetime.now(timezone.utc),
@@ -192,23 +441,31 @@ async def api_dispatch_telegram(posting_id: str, payload: dict[str, Any] = Body(
 
 
 @app.get("/api/lead/{posting_id}/pitch-pack")
-async def api_lead_pitch_pack(posting_id: str):
+async def api_lead_pitch_pack(posting_id: str, user_id: str | None = Query(None)):
     """API endpoint dedicated to getting tailor-made executive proposals and attack questions."""
     db = Database()
     lead = db.get_lead(posting_id)
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
-    pack = StrikeProposalGenerator.generate_pitch_pack(lead)
-    return pack
+    
+    profile = db.get_user_profile(user_id) if user_id else None
+    return StrikeProposalGenerator.generate_pitch_pack(dict(lead), profile=profile)
 
 
 @app.get("/api/simulator")
-async def api_simulator(target_rate: float = Query(850.0, ge=400.0, le=2500.0), billable_days: int = Query(218, ge=50, le=260)):
+async def api_simulator(
+    target_rate: float = Query(850.0, ge=400.0, le=2500.0),
+    billable_days: int = Query(218, ge=50, le=260),
+    user_id: str | None = Query(None),
+):
     """Calculate commercial revenue projection based on target day rate."""
     annual_gross = target_rate * billable_days
     monthly_gross = annual_gross / 12.0
     db = Database()
-    matching_contracts = db.get_leads(min_rate=target_rate, limit=200)
+    if user_id:
+        matching_contracts = db.get_user_leads(user_id=user_id, min_rate=target_rate, limit=200)
+    else:
+        matching_contracts = db.get_leads(min_rate=target_rate, limit=200)
     return {
         "target_rate_eur": target_rate,
         "billable_days": billable_days,
@@ -219,15 +476,17 @@ async def api_simulator(target_rate: float = Query(850.0, ge=400.0, le=2500.0), 
 
 
 @app.get("/api/stats")
-async def api_stats():
+async def api_stats(user_id: str | None = Query(None)):
     """API endpoint for pipeline telemetry stats."""
     db = Database()
+    if user_id:
+        return db.get_user_stats(user_id)
     return db.get_stats()
 
 
 @app.post("/api/scan")
 async def api_trigger_scan(dry_run: bool = True):
-    """Trigger a radar sync scan."""
+    """Trigger a radar sync scan across all connectors."""
     orchestrator = RadarOrchestrator()
     report = orchestrator.run_sync(dry_run=dry_run)
     return {"status": "completed", "report": report.model_dump()}
@@ -235,6 +494,7 @@ async def api_trigger_scan(dry_run: bool = True):
 
 @app.get("/api/export/csv")
 async def api_export_csv(
+    user_id: str | None = Query(None),
     status: str = Query("all", description="all, shortlisted, active, applied"),
     tier: str = Query("all", description="all, Tier-A, Tier-B"),
 ):
@@ -244,17 +504,26 @@ async def api_export_csv(
     from fastapi.responses import Response
 
     db = Database()
-    leads = db.get_leads(
-        status=None if status == "all" else status,
-        tier=None if tier == "all" else tier,
-        limit=500,
-    )
+    if user_id:
+        leads = db.get_user_leads(
+            user_id=user_id,
+            status=None if status == "all" else status,
+            tier=None if tier == "all" else tier,
+            limit=500,
+        )
+    else:
+        leads = db.get_leads(
+            status=None if status == "all" else status,
+            tier=None if tier == "all" else tier,
+            limit=500,
+        )
 
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
-        "posting_id", "title", "company", "region", "daily_rate_eur",
-        "original_rate", "fit_score", "tier", "status", "target_persona", "url", "outreach_hook"
+        "posting_id", "title", "company", "region", "workplace_type", "contract_type",
+        "daily_rate_eur", "original_rate", "fit_score", "tier", "status",
+        "target_persona", "url", "outreach_hook"
     ])
 
     for l in leads:
@@ -263,6 +532,8 @@ async def api_export_csv(
             l.get("title", ""),
             l.get("company", ""),
             l.get("region", ""),
+            l.get("workplace_type", "remote"),
+            l.get("contract_type", "contract"),
             l.get("daily_rate_eur", ""),
             l.get("original_rate_str", ""),
             l.get("fit_score", 0),
@@ -273,53 +544,62 @@ async def api_export_csv(
             l.get("outreach_hook", ""),
         ])
 
+    filename = f"apex_radar_export_{user_id or 'global'}_{status}.csv"
     return Response(
         content=output.getvalue(),
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=apex_radar_export_{status}.csv"},
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
 
 
 @app.get("/api/export/markdown")
 async def api_export_markdown(
+    user_id: str | None = Query(None),
     status: str = Query("all", description="all, shortlisted, active"),
 ):
     """Export pipeline leads as a structured markdown briefing doc."""
     from fastapi.responses import PlainTextResponse
 
     db = Database()
-    leads = db.get_leads(
-        status=None if status == "all" else status,
-        limit=200,
-    )
+    profile = db.get_user_profile(user_id) if user_id else None
+    candidate_name = profile.name if profile else "Alaa Eddine Roucadi"
+    headline = profile.headline if profile else "Technical Delivery Lead & Agile Coach"
+
+    if user_id:
+        leads = db.get_user_leads(user_id=user_id, status=None if status == "all" else status, limit=200)
+    else:
+        leads = db.get_leads(status=None if status == "all" else status, limit=200)
 
     lines = [
-        "# Apex Radar · Remote AI Contract Pipeline Dossier",
-        f"**Target Candidate**: Alaa Eddine Roucadi | Technical Delivery Lead & Agile Coach",
-        f"**Scope**: Europe/UK, GCC/MENA & Global Remote Contracts (≥ €700/day target)",
+        "# Apex Radar · Opportunity Pipeline Dossier",
+        f"**Target Candidate**: {candidate_name} | {headline}",
+        f"**Candidate DNA User ID**: `{user_id or 'default'}`",
         f"**Export Status Filter**: `{status}` | **Lead Count**: {len(leads)}",
         "",
-        "| Fit | Tier | Role Title | Client / Org | Region | Day Rate (EUR) | Action Link |",
-        "| :---: | :---: | :--- | :--- | :---: | :---: | :--- |",
+        "| Fit | Tier | Role Title | Client / Org | Mode | Type | Day Rate | Action Link |",
+        "| :---: | :---: | :--- | :--- | :---: | :---: | :---: | :--- |",
     ]
 
     for l in leads:
         rate = f"€{l['daily_rate_eur']:.0f}/d" if l.get("daily_rate_eur") else "Negotiable"
         score = l.get("fit_score", 0)
+        mode = l.get("workplace_type", "remote").upper()
+        ctype = l.get("contract_type", "contract").title()
         lines.append(
-            f"| {score}% | {l.get('tier', 'N/A')} | {l.get('title', '')} | {l.get('company', '')} | {l.get('region', '').upper()} | {rate} | [Open Mandate]({l.get('url', '#')}) |"
+            f"| {score}% | {l.get('tier', 'N/A')} | {l.get('title', '')} | {l.get('company', '')} | {mode} | {ctype} | {rate} | [Open Mandate]({l.get('url', '#')}) |"
         )
 
     lines.append("")
-    lines.append("## Executive Outreach Angles")
+    lines.append("## Executive Outreach Hooks")
     for l in leads[:10]:
         lines.append(f"### {l.get('title')} ({l.get('company')})")
         lines.append(f"- **Rate**: €{l.get('daily_rate_eur', 0):.0f}/day · **Region**: {l.get('region', '').upper()}")
-        lines.append(f"- **Persona**: {l.get('target_persona', 'AI Delivery Lead')}")
+        lines.append(f"- **Persona**: {l.get('target_persona', 'Candidate')}")
         lines.append(f"> \"{l.get('outreach_hook', 'N/A')}\"")
         lines.append("")
 
+    filename = f"apex_radar_briefing_{user_id or 'global'}_{status}.md"
     return PlainTextResponse(
         content="\n".join(lines),
-        headers={"Content-Disposition": f"attachment; filename=apex_radar_briefing_{status}.md"},
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )

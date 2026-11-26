@@ -24,7 +24,7 @@ def test_contract_remote_valid():
 
 
 def test_rejection_onsite():
-    gater = Gater()
+    gater = Gater(strict_remote=True)
     posting = RawPosting(
         raw_id="raw_2",
         source_platform="generic",
@@ -40,7 +40,7 @@ def test_rejection_onsite():
 
 
 def test_rejection_permanent_no_remote():
-    gater = Gater()
+    gater = Gater(strict_remote=True, strict_contract=True)
     posting = RawPosting(
         raw_id="raw_3",
         source_platform="generic",
@@ -54,6 +54,25 @@ def test_rejection_permanent_no_remote():
     assert result.passed is False
     assert "not_contract_or_freelance" in result.rejection_reasons
     assert "no_remote_indicator" in result.rejection_reasons
+
+
+def test_universal_multitenant_classification():
+    """Verify that multi-tenant gater classifies rather than drops non-remote audit mandates."""
+    gater = Gater(strict_remote=False, strict_contract=False)
+    posting = RawPosting(
+        raw_id="raw_audit_1",
+        source_platform="swiss_jobs",
+        external_id="audit_1",
+        title="Senior Internal Audit Director (Geneva)",
+        company="Pictet & Cie",
+        location_raw="Geneva, Switzerland",
+        full_text="Permanent position based in Geneva. Review internal controls, SOX testing, and IFRS.",
+    )
+    result = gater.evaluate(posting)
+    assert result.passed is True
+    assert result.workplace_type == "onsite"
+    assert result.contract_type == "permanent"
+    assert result.industry_domain == "Finance & Audit"
 
 
 def test_rejection_internship():

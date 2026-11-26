@@ -39,6 +39,6 @@ jobs:
         run: |
           git config user.name "Apex Radar Bot"
           git config user.email "bot@remote-ai-radar.local"
-          git add data/radar.db
+          git add -f data/radar.db 2>/dev/null || true
           git commit -m "chore(radar): automated daily lead synchronization [skip ci]" || echo "No DB changes to commit"
           git push || echo "Push skipped"

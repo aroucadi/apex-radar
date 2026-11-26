@@ -73,3 +73,46 @@ def test_normalize_unstated_rate():
     comp = normalizer.extract_and_normalize(text)
     assert comp.daily_rate_eur is None
     assert comp.is_high_yield is False
+
+
+def test_normalize_swiss_salary_range_and_contract_rate():
+    """Verify Swiss annual salary range properly converts at 220 working days/yr."""
+    normalizer = CompensationNormalizer()
+    text = (
+        "Contract / Rate: CHF 110'000 - CHF 115'000 / year (Swiss Francs)\n"
+        "Technologies: AI, Cloud, JIRA"
+    )
+    comp = normalizer.extract_and_normalize(text)
+    assert comp.currency == "CHF"
+    assert comp.min_amount == 110000.0
+    assert comp.max_amount == 115000.0
+    assert comp.period == "year"
+    # Midpoint: 112,500 CHF / 220 days = 511.36 CHF/day * 1.06 = 542.05 EUR/day
+    assert comp.daily_rate_eur == 542.05
+    assert comp.is_high_yield is False  # 542.05 < 700 EUR/day threshold
+
+
+def test_normalize_legacy_malformed_swiss_rate():
+    """Verify legacy malformed concatenation 110000'000 recovers cleanly without 1100 truncation."""
+    normalizer = CompensationNormalizer()
+    text = "Contract / Rate: CHF 110000'000 - CHF 115000'000 / year (Swiss Francs)"
+    comp = normalizer.extract_and_normalize(text)
+    assert comp.currency == "CHF"
+    assert comp.min_amount == 110000.0
+    assert comp.max_amount == 115000.0
+    assert comp.period == "year"
+    assert comp.daily_rate_eur == 542.05
+
+
+def test_normalize_usd_annual_salary_range():
+    """Verify unformatted USD annual range converts cleanly at 220 working days."""
+    normalizer = CompensationNormalizer()
+    text = "Salary / Rate: $140000 - $180000 / year"
+    comp = normalizer.extract_and_normalize(text)
+    assert comp.currency == "USD"
+    assert comp.min_amount == 140000.0
+    assert comp.max_amount == 180000.0
+    assert comp.period == "year"
+    # Midpoint: 160,000 USD / 220 days = 727.27 USD/day * 0.92 = 669.09 EUR/day
+    assert comp.daily_rate_eur == 669.09
+

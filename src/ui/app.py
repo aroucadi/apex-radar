@@ -54,10 +54,15 @@ async def dashboard(
     active_profile = db.get_user_profile(resolved_user_id)
     if not active_profile:
         demos = CVParser.get_demo_profiles()
-        active_profile = demos.get("alaa-roucadi")
+        active_profile = demos.get(resolved_user_id) or demos.get("alaa-roucadi")
         if active_profile:
             db.save_user_profile(active_profile)
         resolved_user_id = active_profile.user_id if active_profile else "alaa-roucadi"
+
+    if active_profile:
+        from src.pipeline.market_scout import AutonomousMarketScout
+        scout = AutonomousMarketScout(db=db)
+        scout.detect_and_scout_gaps(active_profile)
 
     # 2. Candidate-specific telemetry and dynamically evaluated leads
     stats = db.get_user_stats(resolved_user_id)
@@ -185,12 +190,18 @@ async def api_upload_cv(
     db = Database()
     db.save_user_profile(profile)
 
+    # Autonomously detect and scout regional/domain gaps (e.g. Singapore, Cybersecurity)
+    from src.pipeline.market_scout import AutonomousMarketScout
+    scout = AutonomousMarketScout(db=db)
+    scout_result = scout.detect_and_scout_gaps(profile)
+
     return {
         "status": "ok",
         "user_id": profile.user_id,
         "name": profile.name,
         "headline": profile.headline,
         "profile": profile.model_dump(),
+        "market_scout": scout_result,
     }
 
 

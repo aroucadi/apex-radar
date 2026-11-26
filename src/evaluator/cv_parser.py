@@ -310,5 +310,42 @@ Respond ONLY with a valid JSON object matching this schema:
                     )
                 },
                 is_demo=True,
-            )
+            ),
+            "alex-tan": UserProfile(
+                user_id="alex-tan",
+                name="Alex Tan",
+                headline="Fractional CISO & APAC Cybersecurity Governance Advisor",
+                location="Singapore (Fractional & Advisory Mandates · APAC)",
+                years_experience="16+",
+                target_industry="Cybersecurity & Risk",
+                preferred_workplace=["hybrid", "remote"],
+                preferred_contract_types=["fractional", "contract", "advisory"],
+                target_day_rate_eur=1150.0,
+                target_annual_salary_eur=220000.0,
+                core_competencies=[
+                    "Virtual CISO", "MAS TRM Guidelines", "Zero Trust Architecture",
+                    "FinTech Cloud Security (AWS/GCP)", "SOC2 Type II & ISO 27001",
+                    "Threat Modeling & SecOps", "Board Cyber Risk Reporting", "Third-Party Risk Management (TPRM)"
+                ],
+                flagship_achievements=[
+                    "Served as Fractional CISO for 3 licensed Singapore FinTech scaleups, securing full MAS Technology Risk Management (TRM) compliance with zero audit findings ahead of regulatory licensing",
+                    "Architected Zero-Trust cloud security baseline across AWS multi-account infrastructure for ASEAN digital banking platform, reducing incident response MTTR by 60%",
+                    "Established board-level cybersecurity governance, TPRM framework, and PDPA privacy controls across 12 Asian markets",
+                ],
+                previous_clients_employers=["DBS Bank FinTech Lab", "Grab Financial Group", "Standard Chartered Singapore"],
+                preferred_regions=["singapore", "apac", "global"],
+                target_personas={
+                    "Fractional CISO": TargetPersona(
+                        title="Fractional CISO / Virtual CISO Advisory Lead",
+                        focus="Executive cybersecurity governance, MAS regulatory compliance, and cloud threat de-risking for FinTech scaleups.",
+                        keywords=["ciso", "fractional ciso", "mas trm", "cybersecurity", "security architect", "virtual ciso"]
+                    ),
+                    "Security Architecture Lead": TargetPersona(
+                        title="Principal Cloud Security & Zero-Trust Architect",
+                        focus="Designing and governing resilient cloud infrastructure security and automated DevSecOps pipelines.",
+                        keywords=["cloud security", "zero trust", "devsecops", "aws security", "soc2"]
+                    )
+                },
+                is_demo=True,
+            ),
         }

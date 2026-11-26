@@ -18,6 +18,7 @@ class CompensationNormalizer:
         "GBP": 1.18,
         "USD": 0.92,
         "CHF": 1.06,
+        "SGD": 0.70,
         "AED": 0.25,
         "SAR": 0.245,
         "QAR": 0.25,
@@ -27,6 +28,8 @@ class CompensationNormalizer:
         "€": "EUR",
         "£": "GBP",
         "$": "USD",
+        "s$": "SGD",
+        "sgd": "SGD",
         "chf": "CHF",
         "aed": "AED",
         "sar": "SAR",
@@ -39,27 +42,27 @@ class CompensationNormalizer:
     # Regex patterns for matching compensation in text
     EXPLICIT_RATE_RX = re.compile(
         r"(?:contract\s*(?:/\s*)?rate\s*:?\s*|tjm\s*:?\s*|rate\s*:?\s*|salary\s*:?\s*|budget\s*:?\s*|remuneration\s*:?\s*|tagessatz\s*:?\s*|honoraires\s*:?\s*|vergütung\s*:?\s*)"
-        r"(?P<curr1>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*"
+        r"(?P<curr1>€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)?\s*"
         r"(?P<val1>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k1>k)?\s*"
-        r"(?:(?:-|to|à|–|bis)\s*(?:€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*(?P<val2>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k2>k)?\s*)?"
-        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*"
+        r"(?:(?:-|to|à|–|bis)\s*(?:€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)?\s*(?P<val2>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k2>k)?\s*)?"
+        r"(?P<curr2>€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)?\s*"
         r"(?:/\s*(?:jour|day|j|d|tag|heure|hour|h|stunde|mois|month|m|monat|yr|year|jahr|an|annum)|per\s*(?:day|hour|month|year|annum|tag|stunde|monat|jahr)|p\.?a\.?|pd|p/d|par\s*(?:jour|heure|mois|an)|pro\s*(?:tag|stunde|monat|jahr))?",
         re.I,
     )
 
     CURRENCY_FIRST_RX = re.compile(
-        r"(?P<curr1>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)\s*"
+        r"(?P<curr1>€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)\s*"
         r"(?P<val1>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k1>k)?\s*"
-        r"(?:(?:-|to|à|–|bis)\s*(?:€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*(?P<val2>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k2>k)?\s*)?"
-        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*"
+        r"(?:(?:-|to|à|–|bis)\s*(?:€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)?\s*(?P<val2>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k2>k)?\s*)?"
+        r"(?P<curr2>€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)?\s*"
         r"(?:/\s*(?:jour|day|j|d|tag|heure|hour|h|stunde|mois|month|m|monat|yr|year|jahr|an|annum)|per\s*(?:day|hour|month|year|annum|tag|stunde|monat|jahr)|p\.?a\.?|pd|p/d|par\s*(?:jour|heure|mois|an)|pro\s*(?:tag|stunde|monat|jahr))?",
         re.I,
     )
 
     CURRENCY_SUFFIX_RX = re.compile(
         r"(?P<val1>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k1>k)?\s*"
-        r"(?:(?:-|to|à|–|bis)\s*(?:€|£|\$|eur|gbp|usd|chf|aed|sar|qar)?\s*(?P<val2>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k2>k)?\s*)?"
-        r"(?P<curr2>€|£|\$|eur|gbp|usd|chf|aed|sar|qar)\s*"
+        r"(?:(?:-|to|à|–|bis)\s*(?:€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)?\s*(?P<val2>\d{1,3}(?:['.,\s]\d{3})+|\d+)\s*(?P<k2>k)?\s*)?"
+        r"(?P<curr2>€|£|\$|s\$|eur|gbp|usd|chf|sgd|aed|sar|qar)\s*"
         r"(?:/\s*(?:jour|day|j|d|tag|heure|hour|h|stunde|mois|month|m|monat|yr|year|jahr|an|annum)|per\s*(?:day|hour|month|year|annum|tag|stunde|monat|jahr)|p\.?a\.?|pd|p/d|par\s*(?:jour|heure|mois|an)|pro\s*(?:tag|stunde|monat|jahr))?",
         re.I,
     )

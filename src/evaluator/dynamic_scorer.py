@@ -15,10 +15,36 @@ class DynamicScorer:
     def __init__(self, profile: UserProfile):
         self.profile = profile
 
-    def evaluate_lead(self, lead: ContractLead) -> MatchEvaluation:
+    def evaluate_lead(self, lead: ContractLead | dict[str, Any]) -> MatchEvaluation:
         """Evaluate contract or permanent opportunity dynamically against the active UserProfile."""
-        loc = getattr(lead, "location_raw", "") or getattr(lead, "location_city", "") or ""
-        text = f"{lead.title} {lead.company} {loc} {lead.full_description}".lower()
+        if isinstance(lead, dict):
+            loc = lead.get("location_raw") or lead.get("location_city") or ""
+            title = lead.get("title", "")
+            company = lead.get("company", "")
+            desc = lead.get("full_description", "")
+            lead_workplace = str(lead.get("workplace_type") or "remote").lower()
+            lead_is_remote = bool(lead.get("is_remote", False))
+            lead_contract = str(lead.get("contract_type") or "contract").lower()
+            lead_ind = str(lead.get("industry_domain") or "General").lower()
+            lead_region = str(lead.get("region") or "").lower()
+            rate = float(lead.get("daily_rate_eur") or 0.0)
+            annual = float(lead.get("annual_eur") or (rate * 220.0 if rate else 0.0))
+            p_id = lead.get("posting_id", "unknown")
+        else:
+            loc = getattr(lead, "location_raw", "") or getattr(lead, "location_city", "") or ""
+            title = lead.title
+            company = lead.company
+            desc = lead.full_description
+            lead_workplace = getattr(lead, "workplace_type", "remote").lower()
+            lead_is_remote = bool(getattr(lead, "is_remote", False))
+            lead_contract = getattr(lead, "contract_type", "contract").lower()
+            lead_ind = getattr(lead, "industry_domain", "General").lower()
+            lead_region = getattr(lead, "region", "").lower()
+            rate = lead.compensation.daily_rate_eur if hasattr(lead, "compensation") and lead.compensation else 0.0
+            annual = getattr(lead.compensation, "annual_eur", 0.0) or (rate * 220.0 if rate else 0.0)
+            p_id = lead.posting_id
+
+        text = f"{title} {company} {loc} {desc}".lower()
 
         raw_score = 25  # Baseline
 
@@ -43,19 +69,17 @@ class DynamicScorer:
 
         # 3. Workplace Alignment (Remote vs Hybrid vs Onsite)
         pref_workplaces = [w.lower() for w in (self.profile.preferred_workplace or ["remote", "hybrid", "onsite"])]
-        lead_workplace = getattr(lead, "workplace_type", "remote").lower()
         if "any" in pref_workplaces or not pref_workplaces:
             raw_score += 10
         elif lead_workplace in pref_workplaces:
             raw_score += 15
-        elif "remote" in pref_workplaces and lead.is_remote:
+        elif "remote" in pref_workplaces and lead_is_remote:
             raw_score += 15
         else:
             raw_score -= 8  # Penalty if user strictly wants remote and job is strict onsite
 
         # 4. Engagement Type Match (Contract vs Permanent)
         pref_contracts = [c.lower() for c in (self.profile.preferred_contract_types or ["contract", "freelance", "permanent"])]
-        lead_contract = getattr(lead, "contract_type", "contract").lower()
         if "any" in pref_contracts or not pref_contracts:
             raw_score += 10
         elif any(pc in lead_contract or lead_contract in pc for pc in pref_contracts):
@@ -63,23 +87,24 @@ class DynamicScorer:
 
         # 5. Industry / Domain Alignment
         target_ind = (self.profile.target_industry or "General").lower()
-        lead_ind = getattr(lead, "industry_domain", "General").lower()
         if target_ind != "general" and (target_ind in lead_ind or lead_ind in target_ind):
             raw_score += 15
 
         # 6. Compensation Match
-        rate = lead.compensation.daily_rate_eur or 0.0
-        annual = getattr(lead.compensation, "annual_eur", 0.0) or (rate * 220.0 if rate else 0.0)
+        user_rate = float(self.profile.target_day_rate_eur or 700.0)
+        user_annual = float(self.profile.target_annual_salary_eur or 120000.0)
+        curr_rate = float(rate or 0.0)
+        curr_annual = float(annual or 0.0)
 
-        if rate >= self.profile.target_day_rate_eur or (annual and annual >= self.profile.target_annual_salary_eur):
+        if (curr_rate and curr_rate >= user_rate) or (curr_annual and curr_annual >= user_annual):
             raw_score += 15
-        elif rate > 0 and rate >= self.profile.target_day_rate_eur * 0.8:
+        elif curr_rate > 0 and curr_rate >= user_rate * 0.8:
             raw_score += 8
 
         # 7. Regional Match
-        if lead.region in self.profile.preferred_regions:
+        if lead_region in [r.lower() for r in self.profile.preferred_regions]:
             raw_score += 10
-            if lead.region == "switzerland" and "switzerland" in self.profile.preferred_regions:
+            if lead_region == "switzerland" and "switzerland" in [r.lower() for r in self.profile.preferred_regions]:
                 raw_score += 5  # Swiss affinity
 
         fit_score = min(100, max(0, raw_score))
@@ -95,11 +120,11 @@ class DynamicScorer:
         # 9. Dynamic Outreach Hook
         hook = self._generate_dynamic_hook(lead, matched_skills, best_persona)
 
-        eval_id = f"eval_{self.profile.user_id[:8]}_{hashlib.sha256(lead.posting_id.encode('utf-8')).hexdigest()[:12]}"
+        eval_id = f"eval_{self.profile.user_id[:8]}_{hashlib.sha256(p_id.encode('utf-8')).hexdigest()[:12]}"
 
         return MatchEvaluation(
             evaluation_id=eval_id,
-            posting_id=lead.posting_id,
+            posting_id=p_id,
             user_id=self.profile.user_id,
             fit_score=fit_score,
             tier=tier,
@@ -125,8 +150,10 @@ class DynamicScorer:
             else ""
         )
 
+        comp_name = lead.get("company", "the client") if isinstance(lead, dict) else getattr(lead, "company", "the client")
+
         return (
-            f"Noticed {lead.company} is seeking leadership in {skills_str} for their initiative. "
+            f"Noticed {comp_name} is seeking leadership in {skills_str} for their initiative. "
             f"Having {anchor_ach.lower().rstrip('.')}{anchor_client}, "
             f"I can step in as an autonomous {persona} to immediately derisk execution and achieve predictable results."
         )

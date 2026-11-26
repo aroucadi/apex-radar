@@ -34,6 +34,14 @@ class SwitzerlandDACHConnector(BaseConnector):
         soup = BeautifulSoup(raw_html, "html.parser")
         return soup.get_text(separator=" ", strip=True)
 
+    def _format_chf(self, val: int | float | None) -> str:
+        if not val:
+            return ""
+        val_int = int(val)
+        if val_int < 1000:
+            val_int *= 1000
+        return f"{val_int:,}".replace(",", "'")
+
     def _parse_swissdevjobs(self, data: list[dict]) -> list[RawPosting]:
         postings: list[RawPosting] = []
         for j in data:
@@ -51,9 +59,9 @@ class SwitzerlandDACHConnector(BaseConnector):
             # Build rich Swiss context text
             salary_str = ""
             if salary_from and salary_to:
-                salary_str = f"CHF {salary_from}'000 - CHF {salary_to}'000 / year (Swiss Francs)"
+                salary_str = f"CHF {self._format_chf(salary_from)} - CHF {self._format_chf(salary_to)} / year (Swiss Francs)"
             elif salary_from:
-                salary_str = f"CHF {salary_from}'000 / year (Swiss Francs)"
+                salary_str = f"CHF {self._format_chf(salary_from)} / year (Swiss Francs)"
 
             tech_str = ", ".join(technologies) if isinstance(technologies, list) else str(technologies)
             full_text = (

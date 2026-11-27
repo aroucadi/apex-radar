@@ -8,6 +8,7 @@ from src.alerts.telegram import TelegramDispatcher
 from src.config import settings
 from src.connectors.base import BaseConnector
 from src.connectors.switzerland_dach import SwitzerlandDACHConnector
+from src.connectors.dach_adzuna import AdzunaConnector
 from src.connectors.europe_uk import EuropeUKConnector
 from src.connectors.gcc_mena import GCCMenaConnector
 from src.connectors.global_remote import GlobalRemoteConnector
@@ -17,6 +18,8 @@ from src.models.lead import ContractLead, RawPosting
 from src.pipeline.deduplicator import Deduplicator
 from src.pipeline.gater import Gater
 from src.pipeline.matcher import SpanBlankingMatcher
+from src.pipeline.geo_normalizer import GeoNormalizer
+from src.pipeline.role_classifier import RoleClassifier
 from src.pipeline.normalizer import CompensationNormalizer
 from src.storage.database import Database
 
@@ -33,10 +36,13 @@ class RadarOrchestrator:
         evaluator: GeminiEvaluator | None = None,
         dispatcher: TelegramDispatcher | None = None,
         matcher: SpanBlankingMatcher | None = None,
+        geo_normalizer: GeoNormalizer | None = None,
+        role_classifier: RoleClassifier | None = None,
     ):
         self.db = db or Database()
         self.connectors = connectors or [
             SwitzerlandDACHConnector(),
+            AdzunaConnector(),
             EuropeUKConnector(),
             GCCMenaConnector(),
             GlobalRemoteConnector(),
@@ -44,6 +50,8 @@ class RadarOrchestrator:
         self.gater = Gater()
         self.normalizer = CompensationNormalizer()
         self.matcher = matcher or SpanBlankingMatcher()
+        self.geo_normalizer = geo_normalizer or GeoNormalizer()
+        self.role_classifier = role_classifier or RoleClassifier()
         self.deduplicator = Deduplicator(db=self.db)
         self.evaluator = evaluator or GeminiEvaluator()
         self.dispatcher = dispatcher or TelegramDispatcher()
@@ -106,14 +114,17 @@ class RadarOrchestrator:
             # Compensation normalization
             compensation = self.normalizer.extract_and_normalize(raw.full_text)
 
+            # Geographic location normalization
+            geo_res = self.geo_normalizer.normalize(raw.location_raw)
+
             # Region mapping with dedicated Switzerland and Strategic Geographies
-            region = "global"
+            region = geo_res.region if geo_res.region != "global" else "global"
             source_lower = raw.source_platform.lower()
             loc_lower = raw.location_raw.lower()
             full_blob_lower = f"{raw.title} {raw.location_raw} {raw.full_text}".lower()
 
             if (
-                any(k in source_lower for k in ["swiss", "switzerland"])
+                any(k in source_lower for k in ["swiss", "switzerland", "adzuna_ch"])
                 or any(k in loc_lower for k in [
                     "switzerland", "suisse", "schweiz", "zurich", "zürich", "geneva", "genève",
                     "lausanne", "basel", "bern", "zug", "nyon"
@@ -124,11 +135,11 @@ class RadarOrchestrator:
             elif (
                 raw.source_platform in [
                     "free_work", "free_work_freelance", "freelancermap", "freelancermap_remote",
-                    "jobserve", "wwr_management_remote", "jobicy_uk", "jobicy_europe"
+                    "jobserve", "wwr_management_remote", "jobicy_uk", "jobicy_europe", "adzuna_de", "adzuna_at"
                 ]
                 or any(geo in loc_lower for geo in [
                     "europe", "uk", "united kingdom", "london", "england", "france", "paris",
-                    "germany", "berlin", "emea", "ireland", "netherlands", "spain", "italy"
+                    "germany", "berlin", "emea", "ireland", "netherlands", "spain", "italy", "austria", "vienna"
                 ])
                 or any(uk_k in full_blob_lower for uk_k in ["outside ir35", "inside ir35", "gbp", "£"])
             ):
@@ -156,6 +167,9 @@ class RadarOrchestrator:
                 title=raw.title,
                 company=raw.company,
                 region=region,
+                location_city=geo_res.city,
+                location_country=geo_res.country,
+                location_raw=raw.location_raw,
                 workplace_type=gate_res.workplace_type,
                 is_remote=gate_res.is_remote,
                 remote_scope=gate_res.remote_scope,

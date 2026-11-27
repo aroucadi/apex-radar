@@ -92,12 +92,23 @@ class StrikeProposalGenerator:
         # 6. Industry-Aware Rate Battlecard & ROI Argument
         roi_argument = cls._build_roi_argument(candidate_industry, recommended_rate, company)
 
+        # 7. Recruitment Agency / Intermediary Handling
+        is_agency = bool(lead_dict.get("is_agency", False))
+        agency_name = lead_dict.get("agency_name") or "Staffing Partner"
+        agency_briefing = (
+            f"Intermediary Briefing for {agency_name}: Candidate is immediately available for client submission at agreed rate €{recommended_rate:.0f}/day B2B, "
+            f"leaving healthy placement margin for {agency_name}. Exclusive mandate presentation; zero direct client outreach initiated."
+        ) if is_agency else None
+
         return {
             "inmail_hook": default_lens.get("inmail_hook", ""),
             "b2b_proposal": default_lens.get("b2b_proposal", ""),
             "killer_questions": killer_questions,
             "active_lens": active_lens_key,
             "lenses": lenses,
+            "is_agency": is_agency,
+            "agency_name": agency_name if is_agency else None,
+            "agency_briefing": agency_briefing,
             "rate_battlecard": {
                 "recommended_rate_eur": recommended_rate,
                 "monthly_billing_eur": monthly_billing,

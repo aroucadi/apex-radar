@@ -37,6 +37,14 @@ class Settings(BaseModel):
         default_factory=lambda: os.getenv("GEMINI_API_KEY", "") or os.getenv("GOOGLE_API_KEY", "")
     )
 
+    # Adzuna Aggregator
+    adzuna_app_id: str = Field(
+        default_factory=lambda: os.getenv("ADZUNA_APP_ID", "")
+    )
+    adzuna_app_key: str = Field(
+        default_factory=lambda: os.getenv("ADZUNA_APP_KEY", "")
+    )
+
     # Database & Storage
     storage_backend: str = Field(
         default_factory=lambda: os.getenv("STORAGE_BACKEND", "sqlite")

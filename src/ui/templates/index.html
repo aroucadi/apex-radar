@@ -462,6 +462,9 @@
               <h3 class="font-body text-title-sm text-light-on-surface text-pretty font-semibold line-clamp-2">{{ lead.title }}</h3>
               <p class="font-body text-body-sm text-light-on-surface-variant flex flex-wrap items-center gap-1">
                 <span class="font-semibold text-light-on-surface">{{ lead.company }}</span>
+                {% if lead.is_agency %}
+                <span class="px-1.5 py-0.2 rounded-xs bg-purple-100 text-purple-900 border border-purple-300 font-mono text-[9px] uppercase font-bold" title="Recruitment Agency / Intermediary">Agency: {{ lead.agency_name or 'Intermediary' }}</span>
+                {% endif %}
                 <span>·</span>
                 <span>{% if lead.region == 'switzerland' %}🇨🇭 Swiss{% elif lead.region == 'europe_uk' %}🇪🇺/🇬🇧 EU/UK{% elif lead.region == 'gcc_mena' %}🇦🇪/🇸🇦 GCC{% else %}🌐 Global{% endif %}</span>
                 <span>·</span>
@@ -2087,6 +2090,7 @@
                 <h3 class="font-body text-title-sm text-light-on-surface text-pretty font-semibold line-clamp-2">${lead.title}</h3>
                 <p class="font-body text-body-sm text-light-on-surface-variant flex flex-wrap items-center gap-1">
                   <span class="font-semibold text-light-on-surface">${lead.company}</span>
+                  ${lead.is_agency ? `<span class="px-1.5 py-0.2 rounded-xs bg-purple-100 text-purple-900 border border-purple-300 font-mono text-[9px] uppercase font-bold" title="Recruitment Agency / Intermediary">Agency: ${lead.agency_name || 'Intermediary'}</span>` : ''}
                   <span>·</span>
                   <span>${regLabel}</span>
                   <span>·</span>

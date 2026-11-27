@@ -16,6 +16,7 @@ from src.models.evaluation import SyncRunReport
 from src.models.lead import ContractLead, RawPosting
 from src.pipeline.deduplicator import Deduplicator
 from src.pipeline.gater import Gater
+from src.pipeline.matcher import SpanBlankingMatcher
 from src.pipeline.normalizer import CompensationNormalizer
 from src.storage.database import Database
 
@@ -31,6 +32,7 @@ class RadarOrchestrator:
         connectors: list[BaseConnector] | None = None,
         evaluator: GeminiEvaluator | None = None,
         dispatcher: TelegramDispatcher | None = None,
+        matcher: SpanBlankingMatcher | None = None,
     ):
         self.db = db or Database()
         self.connectors = connectors or [
@@ -41,6 +43,7 @@ class RadarOrchestrator:
         ]
         self.gater = Gater()
         self.normalizer = CompensationNormalizer()
+        self.matcher = matcher or SpanBlankingMatcher()
         self.deduplicator = Deduplicator(db=self.db)
         self.evaluator = evaluator or GeminiEvaluator()
         self.dispatcher = dispatcher or TelegramDispatcher()
@@ -142,6 +145,9 @@ class RadarOrchestrator:
             ):
                 region = "gcc_mena"
 
+            # Extract skills using SpanBlankingMatcher
+            extracted_skills = self.matcher.extract(f"{raw.title} {raw.full_text}")
+
             # Create lead
             lead = ContractLead(
                 posting_id=posting_id,
@@ -161,6 +167,9 @@ class RadarOrchestrator:
                 age_days=age_days,
                 url=raw.raw_url,
                 full_description=raw.full_text,
+                skills_detected=extracted_skills,
+                is_agency=gate_res.is_agency,
+                agency_name=gate_res.agency_name,
                 status=status,
             )
 

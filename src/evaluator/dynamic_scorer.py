@@ -7,13 +7,15 @@ from src.config import settings
 from src.models.evaluation import MatchEvaluation
 from src.models.lead import ContractLead
 from src.models.user_profile import UserProfile
+from src.pipeline.matcher import SpanBlankingMatcher
 
 
 class DynamicScorer:
     """Scores opportunities and generates outreach proposals dynamically for any UserProfile and profession."""
 
-    def __init__(self, profile: UserProfile):
+    def __init__(self, profile: UserProfile, matcher: SpanBlankingMatcher | None = None):
         self.profile = profile
+        self.matcher = matcher or SpanBlankingMatcher()
 
     def evaluate_lead(self, lead: ContractLead | dict[str, Any]) -> MatchEvaluation:
         """Evaluate contract or permanent opportunity dynamically against the active UserProfile."""
@@ -48,18 +50,16 @@ class DynamicScorer:
 
         raw_score = 25  # Baseline
 
-        # 1. Competency / Skill Overlap (Dynamic from candidate CV, not hardcoded)
-        matched_skills = []
-        for skill in self.profile.core_competencies:
-            if re.search(r"\b" + re.escape(skill.lower()) + r"\b", text):
-                matched_skills.append(skill)
-                raw_score += 12
+        # 1. Competency / Skill Overlap (Span-blanking matching from candidate CV to eliminate false collisions)
+        matched_skills = self.matcher.match_competencies(self.profile.core_competencies, text)
+        for _ in matched_skills:
+            raw_score += 12
 
         # 2. Persona / Target Role Match
         best_persona = self.profile.headline
         max_kw_hits = -1
         for p_name, p_data in self.profile.target_personas.items():
-            hits = sum(1 for kw in p_data.keywords if re.search(r"\b" + re.escape(kw.lower()) + r"\b", text))
+            hits = len(self.matcher.match_competencies(p_data.keywords, text))
             if hits > max_kw_hits:
                 max_kw_hits = hits
                 best_persona = p_data.title
@@ -135,7 +135,7 @@ class DynamicScorer:
             evaluator_model="dynamic-scorer",
         )
 
-    def _generate_dynamic_hook(self, lead: ContractLead, matched_skills: list[str], persona: str) -> str:
+    def _generate_dynamic_hook(self, lead: ContractLead | dict[str, Any], matched_skills: list[str], persona: str) -> str:
         """Synthesizes a compelling 2-sentence executive outreach hook using the user's real achievements."""
         skills_str = ", ".join(matched_skills[:2]) if matched_skills else self.profile.headline
         

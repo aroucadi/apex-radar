@@ -58,5 +58,7 @@ class ContractLead(BaseModel):
     url: str
     full_description: str
     skills_detected: list[str] = Field(default_factory=list)
+    is_agency: bool = False
+    agency_name: str | None = None
     status: str = "active"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

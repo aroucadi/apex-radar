@@ -348,4 +348,77 @@ Respond ONLY with a valid JSON object matching this schema:
                 },
                 is_demo=True,
             ),
+            "mamadiu-ba": UserProfile(
+                user_id="mamadiu-ba",
+                name="Mamadiu Ba",
+                headline="Senior IT Auditor & SOX Compliance Director | LGPD & BACEN Governance",
+                location="Rio de Janeiro, Brazil (PJ Mandates · Brazil & LATAM)",
+                years_experience="14+",
+                target_industry="Finance & Audit",
+                preferred_workplace=["hybrid", "remote"],
+                preferred_contract_types=["contract", "b2b", "fractional"],
+                target_day_rate_eur=550.0,
+                target_annual_salary_eur=110000.0,
+                core_competencies=[
+                    "IT Audit", "SOX / ITGC Compliance", "LGPD Data Privacy",
+                    "BACEN Resolução 4893", "COBIT & COSO", "Risk Assessment",
+                    "Internal Controls", "Cybersecurity Governance", "Cloud Audit (AWS/Azure)"
+                ],
+                flagship_achievements=[
+                    "Directed IT General Controls (ITGC) and SOX 404 audit readiness across cloud banking platforms at Itaú Unibanco and Stone, resolving 28 high-risk findings prior to external auditor review",
+                    "Structured comprehensive LGPD compliance architecture and vendor risk management program for major Brazilian energy conglomerate in Rio de Janeiro",
+                    "Led IT governance alignment with Central Bank of Brazil (BACEN Resolução 4893) for digital credit institution with zero regulatory sanctions",
+                ],
+                previous_clients_employers=["Itaú Unibanco", "Stone Pagamentos", "Petrobras", "PwC Brasil"],
+                preferred_regions=["brazil", "latam", "global"],
+                target_personas={
+                    "Head of IT Audit": TargetPersona(
+                        title="Head of IT Audit / Senior ITGC Lead",
+                        focus="Steering independent IT audits, SOX 404 ITGC reviews, and BACEN compliance.",
+                        keywords=["it audit", "sox", "itgc", "bacen", "internal controls", "cobit", "lgpd"]
+                    ),
+                    "Risk & Compliance Director": TargetPersona(
+                        title="IT Risk & Data Governance Director",
+                        focus="Designing IT risk governance and data protection frameworks under LGPD.",
+                        keywords=["risk governance", "lgpd", "compliance", "erm"]
+                    )
+                },
+                is_demo=True,
+            ),
+            "mei-ling-chen": UserProfile(
+                user_id="mei-ling-chen",
+                name="Mei-Ling Chen",
+                headline="Principal Semiconductor Firmware & Embedded Systems Architect",
+                location="Hsinchu / Taipei, Taiwan (B2B Engineering Advisory · APAC)",
+                years_experience="15+",
+                target_industry="Engineering & Hardware",
+                preferred_workplace=["hybrid", "remote"],
+                preferred_contract_types=["contract", "b2b", "advisory"],
+                target_day_rate_eur=650.0,
+                target_annual_salary_eur=130000.0,
+                core_competencies=[
+                    "Semiconductor Firmware", "RISC-V & ARM Architecture", "Embedded Linux",
+                    "PCIe / NVMe Drivers", "ASIC Bringup", "RTOS", "Hardware Security", "ISO 26262"
+                ],
+                flagship_achievements=[
+                    "Architected secure low-latency PCIe Gen5 firmware stack for high-performance AI accelerator chips at Hsinchu Science Park",
+                    "Spearheaded ARM TrustZone and root-of-trust hardware security integration across 4 million deployed smart IoT controllers",
+                    "Led technical bring-up of advanced RISC-V automotive embedded platform achieving ISO 26262 ASIL-D safety compliance",
+                ],
+                previous_clients_employers=["TSMC Design Center", "MediaTek", "Foxconn Advanced Research", "Realtek"],
+                preferred_regions=["taiwan", "apac", "global"],
+                target_personas={
+                    "Principal Firmware Architect": TargetPersona(
+                        title="Principal Firmware & Embedded Architect",
+                        focus="Low-level firmware architecture, silicon bringup, and hardware security.",
+                        keywords=["firmware", "embedded", "risc-v", "arm", "pcie", "asic", "semiconductor"]
+                    ),
+                    "Hardware Security Lead": TargetPersona(
+                        title="Silicon Security & RTOS Systems Lead",
+                        focus="Hardened embedded OS, TrustZone, and secure boot architectures.",
+                        keywords=["trustzone", "rtos", "hardware security", "device drivers"]
+                    )
+                },
+                is_demo=True,
+            ),
         }

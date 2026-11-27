@@ -263,6 +263,20 @@ async def api_user_workspace_leads(
 ):
     """Retrieve opportunities dynamically scored and filtered for this specific candidate."""
     db = Database()
+
+    # Ensure candidate profile is loaded and any regional gaps are autonomously scouted
+    active_profile = db.get_user_profile(user_id)
+    if not active_profile:
+        from src.evaluator.cv_parser import CVParser
+        demos = CVParser.get_demo_profiles()
+        if user_id in demos:
+            active_profile = demos[user_id]
+            db.save_user_profile(active_profile)
+    if active_profile:
+        from src.pipeline.market_scout import AutonomousMarketScout
+        scout = AutonomousMarketScout(db=db)
+        scout.detect_and_scout_gaps(active_profile)
+
     leads = db.get_user_leads(
         user_id=user_id,
         region=None if region == "all" else region,

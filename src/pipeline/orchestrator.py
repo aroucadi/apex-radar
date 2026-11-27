@@ -21,6 +21,8 @@ from src.pipeline.matcher import SpanBlankingMatcher
 from src.pipeline.geo_normalizer import GeoNormalizer
 from src.pipeline.role_classifier import RoleClassifier
 from src.pipeline.normalizer import CompensationNormalizer
+from src.scout.autonomous_calibrator import AutonomousCalibrator
+from src.scout.passive_watcher import PassiveAuditWatcher
 from src.storage.database import Database
 
 logger = logging.getLogger(__name__)
@@ -38,6 +40,8 @@ class RadarOrchestrator:
         matcher: SpanBlankingMatcher | None = None,
         geo_normalizer: GeoNormalizer | None = None,
         role_classifier: RoleClassifier | None = None,
+        calibrator: AutonomousCalibrator | None = None,
+        passive_watcher: PassiveAuditWatcher | None = None,
     ):
         self.db = db or Database()
         self.connectors = connectors or [
@@ -52,6 +56,15 @@ class RadarOrchestrator:
         self.matcher = matcher or SpanBlankingMatcher()
         self.geo_normalizer = geo_normalizer or GeoNormalizer()
         self.role_classifier = role_classifier or RoleClassifier()
+        self.calibrator = calibrator or AutonomousCalibrator(
+            gater=self.gater,
+            geo_normalizer=self.geo_normalizer,
+            normalizer=self.normalizer,
+        )
+        self.passive_watcher = passive_watcher or PassiveAuditWatcher(
+            gater=self.gater,
+            geo_normalizer=self.geo_normalizer,
+        )
         self.deduplicator = Deduplicator(db=self.db)
         self.evaluator = evaluator or GeminiEvaluator()
         self.dispatcher = dispatcher or TelegramDispatcher()
@@ -86,6 +99,15 @@ class RadarOrchestrator:
 
         report.raw_fetched = len(all_raw_postings)
         logger.info(f"Total raw postings ingested: {report.raw_fetched}")
+
+        # In-Flight Passive Entity Discovery (learn newly emerging agencies & unknown geo hubs)
+        if all_raw_postings:
+            try:
+                watcher_res = self.passive_watcher.audit_postings(all_raw_postings)
+                if watcher_res.get("new_agencies_discovered") or watcher_res.get("new_cities_discovered"):
+                    logger.info(f"RadarOrchestrator: Passive audit learned new entities: {watcher_res}")
+            except Exception as e:
+                logger.warning(f"RadarOrchestrator: Passive audit watcher notice: {e}")
 
         seen_posting_ids = set()
 

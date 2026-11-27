@@ -20,6 +20,7 @@ from src.config import DATA_DIR, settings
 from src.models.lead import ContractLead
 from src.models.user_profile import UserProfile
 from src.pipeline.normalizer import CompensationNormalizer
+from src.scout.autonomous_calibrator import AutonomousCalibrator
 from src.storage.database import Database
 
 logger = logging.getLogger(__name__)
@@ -299,10 +300,14 @@ class AutonomousMarketScout:
         "munich": "germany",
     }
 
-    def __init__(self, db: Database | None = None):
+    def __init__(self, db: Database | None = None, calibrator: AutonomousCalibrator | None = None):
         self.db = db or Database()
         self.registry = MarketKnowledgeRegistry()
         self.normalizer = CompensationNormalizer()
+        self.calibrator = calibrator or AutonomousCalibrator(
+            normalizer=self.normalizer,
+            market_registry=self.registry,
+        )
 
     def resolve_target_market(self, profile: UserProfile) -> dict[str, str]:
         """Detect the candidate's target market key and descriptive country name."""
@@ -358,7 +363,9 @@ class AutonomousMarketScout:
 
     def scout_region_for_profile(self, market_key: str, market_query: str, profile: UserProfile) -> list[ContractLead]:
         """Universal scout pipeline: profile market, register currency, harvest leads, and store in DB."""
-        # 1. Retrieve or discover market knowledge
+        # 1. Retrieve or discover market knowledge and calibrate platform subsystems
+        self.calibrator.calibrate_for_user(profile)
+
         knowledge = self.registry.get_market(market_key)
         if not knowledge:
             knowledge = LLMMarketProfiler.profile_market(market_query, domain=profile.headline)

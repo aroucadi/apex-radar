@@ -1,4 +1,4 @@
-name: Daily AI Contract Radar Scan & Telegram Push
+name: Daily Apex Radar Scan & Push
 
 on:
   schedule:

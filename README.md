@@ -13,8 +13,18 @@
 
 ## ⚡ 30-Second Quickstart
 
-You don't need to configure cloud accounts or set up databases. Clone and launch in one command:
+You don't need to configure cloud accounts or set up databases. Launch in one command:
 
+### 1. One-Line Installers
+```bash
+# macOS & Linux
+curl -fsSL https://raw.githubusercontent.com/aroucadi/apex-radar/main/install.sh | bash
+
+# Windows PowerShell
+iwr -useb https://raw.githubusercontent.com/aroucadi/apex-radar/main/install.ps1 | iex
+```
+
+### 2. Manual Clone & Launch
 ```bash
 git clone https://github.com/aroucadi/apex-radar.git && cd apex-radar && python quickstart.py
 ```

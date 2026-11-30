@@ -9,6 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+from datetime import datetime, timezone
 from fastapi import FastAPI, Query, HTTPException, Body, File, UploadFile, Form
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
@@ -787,3 +788,88 @@ async def api_export_markdown(
         content="\n".join(lines),
         headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
+
+
+@app.post("/api/probe-url")
+async def api_probe_url(payload: dict[str, Any] = Body(...)):
+    """Analyze any arbitrary job posting URL or raw text globally, extract structured lead, score it, and generate a tailored strike pack."""
+    target_url = str(payload.get("url") or "").strip()
+    raw_text = str(payload.get("raw_text") or "").strip()
+    user_id = str(payload.get("user_id") or "").strip() or "alaa-roucadi"
+
+    if not target_url and not raw_text:
+        raise HTTPException(status_code=400, detail="Either 'url' or 'raw_text' must be provided.")
+
+    from src.pipeline.universal_extractor import UniversalURLExtractor
+    from src.evaluator.dynamic_scorer import DynamicScorer
+    from src.models.lead import ContractLead
+
+    db = Database()
+    active_profile = db.get_user_profile(user_id)
+    if not active_profile:
+        demo_profiles = CVParser.get_demo_profiles()
+        active_profile = demo_profiles.get("alaa", next(iter(demo_profiles.values())))
+
+    extractor = UniversalURLExtractor()
+    try:
+        if target_url:
+            raw_posting = extractor.extract_from_url(target_url)
+        else:
+            raw_posting = extractor.extract_from_text(raw_text, source_url="https://direct-probe.local/posting")
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=f"Failed to fetch or extract from target: {e}")
+
+    orchestrator = RadarOrchestrator(db=db)
+
+    # 1. Gate check
+    gating = orchestrator.gater.evaluate(raw_posting)
+
+    # 2. Compensation normalization
+    comp = orchestrator.normalizer.extract_and_normalize(raw_posting.full_text)
+
+    # 3. Geo normalization
+    geo = orchestrator.geo_normalizer.normalize(raw_posting.location_raw or raw_posting.full_text)
+
+    # 4. Role classification
+    role = orchestrator.role_classifier.classify(raw_posting.title, raw_posting.full_text)
+
+    # Construct normalized ContractLead
+    lead = ContractLead(
+        posting_id=f"probe_{raw_posting.external_id}",
+        source_platform="on_demand_probe",
+        external_id=raw_posting.external_id,
+        title=raw_posting.title,
+        company=raw_posting.company,
+        region=geo.region or "global",
+        location_city=geo.city or "",
+        location_country=geo.country or "",
+        location_raw=raw_posting.location_raw,
+        workplace_type="remote" if "remote" in raw_posting.location_raw.lower() or "remote" in raw_posting.full_text.lower() else "hybrid",
+        is_remote="remote" in raw_posting.location_raw.lower() or "remote" in raw_posting.full_text.lower(),
+        remote_scope=geo.region or "worldwide",
+        is_contract=gating.is_contract,
+        contract_type="contract" if gating.is_contract else "permanent",
+        compensation=comp,
+        published_date=datetime.now(timezone.utc),
+        age_days=0,
+        url=raw_posting.raw_url or target_url or "https://direct-probe.local",
+        full_description=raw_posting.full_text,
+        skills_detected=role.role_specialization.split("_") if role else [],
+        status="active",
+    )
+
+    db.save_lead(lead)
+
+    scorer = DynamicScorer(profile=active_profile)
+    evaluation = scorer.evaluate_lead(lead)
+    db.save_evaluation(evaluation)
+
+    pitch_pack = StrikeProposalGenerator.generate_pitch_pack(lead.model_dump(), profile=active_profile)
+
+    return {
+        "status": "ok",
+        "lead": lead.model_dump(),
+        "evaluation": evaluation.model_dump(),
+        "pitch_pack": pitch_pack,
+    }
+

@@ -10,6 +10,7 @@ from src.connectors.dach_adzuna import AdzunaConnector
 from src.connectors.europe_uk import EuropeUKConnector
 from src.connectors.gcc_mena import GCCMenaConnector
 from src.connectors.global_remote import GlobalRemoteConnector
+from src.connectors.universal_ats import UniversalATSConnector
 from src.evaluator.gemini_evaluator import GeminiEvaluator
 from src.models.evaluation import SyncRunReport
 from src.models.lead import ContractLead, RawPosting
@@ -48,6 +49,7 @@ class RadarOrchestrator:
             EuropeUKConnector(),
             GCCMenaConnector(),
             GlobalRemoteConnector(),
+            UniversalATSConnector(),
         ]
         self.gater = Gater()
         self.normalizer = CompensationNormalizer()

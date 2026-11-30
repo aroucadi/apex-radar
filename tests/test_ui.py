@@ -309,3 +309,34 @@ def test_pipeline_mobile_snap_classes():
     template_path = Path("src/ui/templates/pipeline.html")
     content = template_path.read_text(encoding="utf-8")
     assert "overflow-x-auto snap-x" in content
+
+
+def test_api_probe_url_validation():
+    """Verify 400 error when neither url nor raw_text is provided."""
+    res = client.post("/api/probe-url", json={})
+    assert res.status_code == 400
+    assert "Either 'url' or 'raw_text' must be provided" in res.json()["detail"]
+
+
+def test_api_probe_url_with_raw_text():
+    """Verify on-demand probe extraction, scoring, and strike pack generation."""
+    sample_text = """
+    Lead AI & Agentic Solutions Architect at FinCorp
+    Frankfurt / Remote EMEA
+    Contract Rate: €950 / day (B2B Contract)
+    Scope: Leading LeSS agile squads delivering GenAI agentic workflows across banking microservices.
+    """
+    res = client.post("/api/probe-url", json={
+        "raw_text": sample_text,
+        "user_id": "alaa-roucadi",
+    })
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "ok"
+    assert "Lead AI" in data["lead"]["title"]
+    assert data["lead"]["company"] == "FinCorp"
+    assert data["lead"]["compensation"]["daily_rate_eur"] == 950.0
+    assert "fit_score" in data["evaluation"]
+    assert "pitch_pack" in data
+    assert "lenses" in data["pitch_pack"]
+    assert "killer_questions" in data["pitch_pack"]

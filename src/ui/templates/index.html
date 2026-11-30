@@ -480,6 +480,13 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-gutter-sm">
+            <!-- Instant URL Strike Probe Trigger -->
+            <button id="btn-open-probe" onclick="openProbeModal()" type="button" title="Probe Any Job URL Globally (P)" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-md py-1.5 sm:py-gutter-sm bg-light-primary text-light-surface rounded-sm border border-light-primary hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">radar</span>
+              <span class="hidden md:inline font-body text-label-lg font-semibold">Instant URL Probe</span>
+              <span class="md:hidden font-mono text-label-sm font-semibold">Probe</span>
+            </button>
+
             <!-- Candidate Portal & CV Upload Trigger -->
             <button id="btn-open-profile" onclick="openDayZeroGate()" type="button" title="Switch Candidate Workspace or Upload CV (U)" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-md py-1.5 sm:py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
               <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">person_add</span>
@@ -1719,6 +1726,10 @@
           <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">O / Enter</kbd>
         </div>
         <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
+          <span class="text-light-on-surface-variant">Instant URL Probe</span>
+          <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-primary">P</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-light-surface-container-low rounded-xs border border-light-outline-variant">
           <span class="text-light-on-surface-variant">Close Drawer / Modal</span>
           <kbd class="px-1.5 py-0.5 bg-light-surface-container-lowest rounded-xs border border-light-outline-variant font-bold text-light-on-surface">Esc</kbd>
         </div>
@@ -1727,6 +1738,53 @@
       <footer class="pt-gutter-sm border-t border-light-outline-variant text-center">
         <span class="font-body text-body-sm text-light-on-surface-variant">Operable 100% via mechanical keyboard or touch gestures.</span>
       </footer>
+    </div>
+  </div>
+
+  <!-- INSTANT URL STRIKE PROBE MODAL (P) -->
+  <div id="modal-probe-url" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 backdrop-blur-xs p-gutter-sm sm:p-gutter-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="probe-modal-title">
+    <div class="bg-light-surface-container-lowest border border-light-on-surface rounded-sm w-full max-w-xl p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md shadow-2xl max-h-[90vh] overflow-y-auto my-auto">
+      <header class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-light-primary text-[22px]">radar</span>
+          <h2 id="probe-modal-title" class="font-headline text-headline-md text-light-on-surface font-bold">Instant URL Strike Probe</h2>
+        </div>
+        <button onclick="closeProbeModal()" type="button" class="text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <p class="font-body text-body-sm text-light-on-surface-variant">
+        Paste any contract or job posting URL globally (or raw text). Our layout-agnostic extractor parses deliverables, compensation, and B2B terms, then drafts a personalized Strike Pack in real-time.
+      </p>
+
+      <form id="form-probe-url" onsubmit="submitProbeURL(event)" class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-1">
+          <label for="probe-target-url" class="font-mono text-label-sm font-semibold text-light-on-surface">Target Opportunity URL</label>
+          <input id="probe-target-url" type="url" placeholder="https://boards.greenhouse.io/... or https://jobs.lever.co/..." class="px-3 py-2 bg-light-surface-container-low border border-light-outline-variant rounded-xs font-mono text-body-sm text-light-on-surface focus:border-light-primary focus:outline-none" />
+        </div>
+
+        <div class="flex items-center gap-2 my-1">
+          <div class="h-px bg-light-outline-variant flex-1"></div>
+          <span class="font-mono text-[11px] text-light-on-surface-variant uppercase">Or Paste Raw Text</span>
+          <div class="h-px bg-light-outline-variant flex-1"></div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="probe-raw-text" class="font-mono text-label-sm font-semibold text-light-on-surface">Posting Text (Optional if URL provided)</label>
+          <textarea id="probe-raw-text" rows="4" placeholder="Paste full mandate or job description here..." class="px-3 py-2 bg-light-surface-container-low border border-light-outline-variant rounded-xs font-body text-body-sm text-light-on-surface focus:border-light-primary focus:outline-none resize-none"></textarea>
+        </div>
+
+        <div id="probe-status" class="hidden font-mono text-xs p-2 rounded-xs border"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant">
+          <button onclick="closeProbeModal()" type="button" class="px-3 py-1.5 font-mono text-xs rounded-xs border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">Cancel</button>
+          <button id="btn-submit-probe" type="submit" class="px-4 py-1.5 font-mono text-xs rounded-xs bg-light-primary text-light-surface hover:bg-light-primary-container hover:text-light-on-primary-container font-semibold transition-colors flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">bolt</span>
+            <span>Probe &amp; Synthesize Pitch</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3405,6 +3463,75 @@
         playTactileBeep(800);
       };
 
+      // PROBE MODAL
+      window.openProbeModal = function () {
+        const m = document.getElementById('modal-probe-url');
+        if (m) {
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          const inp = document.getElementById('probe-target-url');
+          if (inp) inp.focus();
+          playTactileBeep(700);
+        }
+      };
+
+      window.closeProbeModal = function () {
+        const m = document.getElementById('modal-probe-url');
+        if (m) {
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+          playTactileBeep(600);
+        }
+      };
+
+      window.submitProbeURL = async function (e) {
+        if (e) e.preventDefault();
+        const urlInp = document.getElementById('probe-target-url');
+        const textInp = document.getElementById('probe-raw-text');
+        const statusBox = document.getElementById('probe-status');
+        const btn = document.getElementById('btn-submit-probe');
+
+        const url = (urlInp ? urlInp.value : '').trim();
+        const raw_text = (textInp ? textInp.value : '').trim();
+
+        if (!url && !raw_text) {
+          alert('Please enter a target URL or paste the posting text.');
+          return;
+        }
+
+        statusBox.className = 'font-mono text-xs p-2 rounded-xs border bg-light-surface-container-low text-light-on-surface';
+        statusBox.textContent = 'Probing target with layout-agnostic extractor...';
+        statusBox.classList.remove('hidden');
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+
+        try {
+          const resp = await fetch('/api/probe-url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: url, raw_text: raw_text, user_id: currentCandidateId })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data.detail || 'Failed to probe target URL');
+          }
+
+          statusBox.className = 'font-mono text-xs p-2 rounded-xs border bg-light-secondary-container text-light-on-secondary-container font-semibold';
+          statusBox.textContent = `✓ Ingested: ${data.lead.title} (${data.evaluation.tier}, ${data.evaluation.fit_score}% match). Reloading workspace...`;
+          playSuccessChime();
+
+          setTimeout(() => {
+            window.location.reload();
+          }, 1200);
+        } catch (err) {
+          statusBox.className = 'font-mono text-xs p-2 rounded-xs border bg-light-error-container text-light-on-error-container';
+          statusBox.textContent = `Error: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove('opacity-50');
+        }
+      };
+
       window.closeMobileDossier = function () {
         const rail = document.getElementById('signal-feed-rail');
         rail.scrollIntoView({ behavior: 'smooth' });
@@ -3473,6 +3600,9 @@
           if (btn && btn.href) {
             window.open(btn.href, '_blank');
           }
+        } else if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          openProbeModal();
         } else if (e.key === '?') {
           e.preventDefault();
           toggleShortcutsModal();
@@ -3481,6 +3611,7 @@
           closeCalibrationDrawer();
           closeProfileDrawer();
           closeDayZeroGate();
+          closeProbeModal();
           const m = document.getElementById('shortcuts-modal');
           if (!m.classList.contains('hidden')) {
             m.classList.add('hidden');

@@ -6,6 +6,7 @@ from src.connectors.dach_adzuna import AdzunaConnector
 from src.connectors.europe_uk import EuropeUKConnector
 from src.connectors.gcc_mena import GCCMenaConnector
 from src.connectors.global_remote import GlobalRemoteConnector
+from src.connectors.universal_ats import UniversalATSConnector
 
 __all__ = [
     "BaseConnector",
@@ -14,4 +15,5 @@ __all__ = [
     "EuropeUKConnector",
     "GCCMenaConnector",
     "GlobalRemoteConnector",
+    "UniversalATSConnector",
 ]

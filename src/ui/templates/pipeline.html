@@ -129,38 +129,35 @@
         </header>
         <div id="list-discovered" class="p-2.5 flex flex-col gap-3 flex-1 overflow-y-auto max-h-[750px]">
           {% for deal in pipeline.stages.discovered %}
-            {% include "deal_card.html" ignore missing %}
-            {% if not deal_card_rendered %}
-              <!-- Inline Card Template -->
-              <article id="card-{{ deal.posting_id }}" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-sm p-3 shadow-xs transition-all flex flex-col gap-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <span class="font-mono text-[11px] font-bold text-light-secondary">{{ deal.fit_score or 50 }}% FIT</span>
-                  {% if deal.is_agency %}
-                  <span class="font-mono text-[10px] px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-xs">Agency</span>
-                  {% else %}
-                  <span class="font-mono text-[10px] px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xs">Direct</span>
-                  {% endif %}
-                </div>
-                <div>
-                  <h3 class="font-headline font-semibold text-xs leading-snug line-clamp-2 text-light-on-surface">{{ deal.title }}</h3>
-                  <p class="font-body text-[11px] text-light-on-surface-variant mt-0.5">{{ deal.company }} · <span class="font-mono font-medium text-light-primary">€{{ "{:,.0f}".format(deal.daily_rate_eur or 750) }}/d</span></p>
-                </div>
-                <!-- Leverage Badge -->
-                {% if deal.leverage and deal.leverage.urgency_badge %}
-                <div class="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-semibold truncate">
-                  {{ deal.leverage.urgency_badge }}
-                </div>
+            <!-- Inline Card Template -->
+            <article id="card-{{ deal.posting_id }}" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-sm p-3 shadow-xs transition-all flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold text-light-secondary">{{ deal.fit_score or 50 }}% FIT</span>
+                {% if deal.is_agency %}
+                <span class="font-mono text-[10px] px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-xs">Agency</span>
+                {% else %}
+                <span class="font-mono text-[10px] px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xs">Direct</span>
                 {% endif %}
-                <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
-                  <button onclick="inspectCadence('{{ deal.posting_id }}')" class="font-mono text-[10px] text-light-primary hover:underline flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[13px]">send</span> Cadence
-                  </button>
-                  <button onclick="advanceStage('{{ deal.posting_id }}', 'shortlisted')" class="font-mono text-[10px] px-2 py-1 bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high rounded-xs">
-                    Shortlist &rarr;
-                  </button>
-                </div>
-              </article>
-            {% endif %}
+              </div>
+              <div>
+                <h3 class="font-headline font-semibold text-xs leading-snug line-clamp-2 text-light-on-surface">{{ deal.title }}</h3>
+                <p class="font-body text-[11px] text-light-on-surface-variant mt-0.5">{{ deal.company }} · <span class="font-mono font-medium text-light-primary">€{{ "{:,.0f}".format(deal.daily_rate_eur or 750) }}/d</span></p>
+              </div>
+              <!-- Leverage Badge -->
+              {% if deal.leverage and deal.leverage.urgency_badge %}
+              <div class="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-semibold truncate">
+                {{ deal.leverage.urgency_badge }}
+              </div>
+              {% endif %}
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                <button onclick="inspectCadence('{{ deal.posting_id }}')" class="font-mono text-[10px] text-light-primary hover:underline flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[13px]">send</span> Cadence
+                </button>
+                <button onclick="advanceStage('{{ deal.posting_id }}', 'shortlisted')" class="font-mono text-[10px] px-2 py-1 bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high rounded-xs">
+                  Shortlist &rarr;
+                </button>
+              </div>
+            </article>
           {% else %}
             <p class="font-mono text-xs text-light-on-surface-variant text-center py-8">No leads in queue</p>
           {% endfor %}

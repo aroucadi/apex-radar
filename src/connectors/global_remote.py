@@ -53,12 +53,6 @@ class GlobalRemoteConnector(BaseConnector):
         }
     ]
 
-    def _clean_html(self, raw_html: str) -> str:
-        if not raw_html:
-            return ""
-        soup = BeautifulSoup(raw_html, "html.parser")
-        return soup.get_text(separator=" ", strip=True)
-
     def _parse_jobicy(self, data: dict) -> list[RawPosting]:
         postings = []
         jobs = data.get("jobs", [])

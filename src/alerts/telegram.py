@@ -2,7 +2,7 @@
 
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 import httpx
 
 from src.config import settings
@@ -90,7 +90,10 @@ class TelegramDispatcher:
                     message_payload=message_text,
                 )
         except Exception as e:
-            logger.error(f"Failed to send Telegram alert: {e}")
+            err_msg = str(e)
+            if self.bot_token and self.bot_token in err_msg:
+                err_msg = err_msg.replace(self.bot_token, "[REDACTED_BOT_TOKEN]")
+            logger.error(f"Failed to send Telegram alert: {err_msg}")
             return TelegramAlert(
                 alert_id=alert_id,
                 posting_id=lead.posting_id,

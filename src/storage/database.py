@@ -72,6 +72,10 @@ class Database:
                 url TEXT NOT NULL,
                 full_description TEXT,
                 skills_detected TEXT, -- JSON array
+                is_agency BOOLEAN NOT NULL DEFAULT 0,
+                agency_name TEXT,
+                leverage_data TEXT, -- JSON object
+                decision_maker_data TEXT, -- JSON object
                 status TEXT NOT NULL DEFAULT 'active',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
@@ -149,6 +153,9 @@ class Database:
                 user_id TEXT NOT NULL,
                 posting_id TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'active',
+                notes TEXT DEFAULT '',
+                actual_rate_eur REAL,
+                feedback_reason TEXT,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (user_id, posting_id)
             );

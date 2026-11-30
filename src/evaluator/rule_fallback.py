@@ -9,7 +9,7 @@ Calibrated with strategic priority weighting:
 import hashlib
 import re
 from src.config import settings
-from src.evaluator.candidate_profile import CANDIDATE_PROFILE, TARGET_PERSONAS
+from src.evaluator.candidate_profile import TARGET_PERSONAS
 from src.models.lead import ContractLead
 from src.models.evaluation import MatchEvaluation
 

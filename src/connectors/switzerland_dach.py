@@ -28,12 +28,6 @@ class SwitzerlandDACHConnector(BaseConnector):
     JOBICY_CH_URL = "https://jobicy.com/api/v2/remote-jobs"
     FREEWORK_CH_FEED = "https://www.free-work.com/fr/tech-it/jobs/feed/rss?query=suisse"
 
-    def _clean_html(self, raw_html: str) -> str:
-        if not raw_html:
-            return ""
-        soup = BeautifulSoup(raw_html, "html.parser")
-        return soup.get_text(separator=" ", strip=True)
-
     def _format_chf(self, val: int | float | None) -> str:
         if not val:
             return ""

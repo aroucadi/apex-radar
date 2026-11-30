@@ -707,7 +707,7 @@
             <p class="font-body text-xs text-light-on-surface-variant max-w-xs">Try resetting your rate or region filters, or trigger an autonomous scout scan.</p>
             <div class="flex gap-2">
               <button onclick="resetFilters()" class="font-mono text-xs px-3 py-1.5 border border-light-outline-variant rounded-xs hover:bg-light-surface-container">Reset Filters</button>
-              <button onclick="triggerScanModal()" class="font-mono text-xs px-3 py-1.5 bg-light-primary text-white rounded-xs hover:bg-light-primary/90">Run Live Scout</button>
+              <button onclick="triggerRadarSync()" class="font-mono text-xs px-3 py-1.5 bg-light-primary text-white rounded-xs hover:bg-light-primary/90">Run Live Scout</button>
             </div>
           </div>
           {% endfor %}
@@ -1979,8 +1979,28 @@
         }
       };
       window.telemetry = telemetry;
-      window.trackEvent = function (eventName, properties) {
-        telemetry.track(eventName, properties);
+
+      // Reset filters helper for empty states
+      window.resetFilters = function () {
+        const minRateSlider = document.getElementById('filter-min-rate');
+        const searchInput = document.getElementById('search-input');
+        if (minRateSlider) {
+          minRateSlider.value = 500;
+          const display = document.getElementById('filter-min-rate-display');
+          if (display) display.textContent = '€500/d';
+        }
+        if (searchInput) {
+          searchInput.value = '';
+        }
+        activeFilterRegion = 'all';
+        activeFilterTier = 'all';
+        if (typeof applyFilters === 'function') {
+          applyFilters();
+        } else if (typeof fetchLeads === 'function') {
+          fetchLeads();
+        } else {
+          window.location.href = window.location.pathname + (activeUserId ? `?user_id=${encodeURIComponent(activeUserId)}` : '');
+        }
       };
 
       // Archetype curated sandbox matches for instant < 15s TTV

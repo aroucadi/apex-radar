@@ -187,14 +187,3 @@ class SkillsTaxonomyRegistry:
         }
         self.save_registry()
         logger.info(f"SkillsTaxonomyRegistry: Dynamically learned new skill '{key}' in category '{category}'.")
-
-    def register_skills_batch(self, skills: dict[str, dict[str, Any]]) -> None:
-        """Register a batch of dynamically learned skills."""
-        for k, v in skills.items():
-            key = k.lower().strip()
-            self.taxonomy[key] = {
-                "cat": v.get("cat", "other").lower().strip(),
-                "aliases": v.get("aliases", [k]),
-            }
-        self.save_registry()
-        logger.info(f"SkillsTaxonomyRegistry: Dynamically registered {len(skills)} skills.")

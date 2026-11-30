@@ -292,14 +292,6 @@ class Gater:
             self.save_rules()
             logger.info(f"Gater: Learned contract indicator pattern '{pattern}'")
 
-    def register_remote_pattern(self, pattern: str) -> None:
-        """Autonomously learn a remote indicator pattern."""
-        if pattern not in self.remote_positive_patterns:
-            self.remote_positive_patterns.append(pattern)
-            self._recompile_regexes()
-            self.save_rules()
-            logger.info(f"Gater: Learned remote indicator pattern '{pattern}'")
-
     def evaluate(self, posting: RawPosting) -> GatingResult:
         """Evaluate and classify raw posting across all dimensions."""
         full_blob = f"{posting.title} {posting.location_raw} {posting.full_text}".lower()

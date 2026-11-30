@@ -43,9 +43,3 @@ class Deduplicator:
         age_days = max(0, (now - published_date).days)
         is_stale_flag = age_days > settings.staleness_max_days
         return is_stale_flag, age_days
-
-    def is_duplicate(self, posting_id: str) -> bool:
-        """Check if posting already exists in persistent database."""
-        if self.db is None:
-            return False
-        return self.db.lead_exists(posting_id)

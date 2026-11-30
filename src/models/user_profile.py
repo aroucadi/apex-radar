@@ -44,28 +44,3 @@ class UserProfile(BaseModel):
     is_demo: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-    def to_candidate_profile_dict(self) -> dict[str, Any]:
-        """Convert into the dictionary structure expected by evaluators and pitch generators."""
-        personas_dict = {}
-        for k, p in self.target_personas.items():
-            personas_dict[k] = {
-                "title": p.title,
-                "focus": p.focus,
-                "keywords": p.keywords,
-            }
-        return {
-            "name": self.name,
-            "headline": self.headline,
-            "location": self.location,
-            "years_experience": self.years_experience,
-            "target_industry": self.target_industry,
-            "preferred_workplace": self.preferred_workplace,
-            "preferred_contract_types": self.preferred_contract_types,
-            "target_day_rate_eur": self.target_day_rate_eur,
-            "target_contract_types": self.target_contract_types,
-            "core_competencies": self.core_competencies,
-            "flagship_achievements": self.flagship_achievements,
-            "previous_clients_employers": self.previous_clients_employers,
-            "target_personas": personas_dict,
-        }

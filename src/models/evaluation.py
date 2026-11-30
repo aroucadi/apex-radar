@@ -1,7 +1,7 @@
 """Evaluation, alert, and run report models."""
 
 from datetime import datetime, timezone
-from typing import Any, Literal
+from typing import Literal
 from pydantic import BaseModel, Field
 
 
@@ -34,18 +34,6 @@ class StrikeCadence(BaseModel):
     touch_2_diagnostic: dict[str, str] = Field(default_factory=dict)
     touch_3_proof: dict[str, str] = Field(default_factory=dict)
     agency_margin_shield: str | None = None
-
-
-class DealInteraction(BaseModel):
-    """Executive deal pipeline interaction tracking."""
-
-    user_id: str
-    posting_id: str
-    stage: str = "discovered"  # discovered, shortlisted, strike_dispatched, discovery_call, under_negotiation, won, ghosted, rejected_bad_fit, rejected_rate_low
-    notes: str = ""
-    actual_rate_eur: float | None = None
-    feedback_reason: str | None = None
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class MatchEvaluation(BaseModel):

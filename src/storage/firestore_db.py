@@ -650,3 +650,15 @@ class FirestoreDatabase:
             query = query.where("user_id", "==", user_id)
         docs = query.limit(limit).stream()
         return [{"id": d.id, **d.to_dict()} for d in docs]
+
+    def get_cohort_telemetry(self, event_name: str, since_days: int = 7) -> list[dict[str, Any]]:
+        """Retrieve cohort telemetry events occurring within the specified window."""
+        from datetime import timedelta
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=since_days)).isoformat()
+        docs = (
+            self.col_telemetry
+            .where("event_name", "==", event_name)
+            .where("timestamp", ">=", cutoff)
+            .stream()
+        )
+        return [{"id": d.id, **d.to_dict()} for d in docs]

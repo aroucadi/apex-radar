@@ -47,19 +47,6 @@ class GCCMenaConnector(BaseConnector):
         },
     ]
 
-    def _clean_html(self, raw_html: str) -> str:
-        if not raw_html:
-            return ""
-        soup = BeautifulSoup(raw_html, "html.parser")
-        return soup.get_text(separator=" ", strip=True)
-
-    def _find_elem(self, item, *tags):
-        for t in tags:
-            el = item.find(t)
-            if el is not None:
-                return el
-        return None
-
     def _parse_rss(self, xml_content: str, source_tag: str) -> list[RawPosting]:
         postings: list[RawPosting] = []
         if not xml_content or ("<rss" not in xml_content.lower() and "<feed" not in xml_content.lower()):

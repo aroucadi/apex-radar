@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 from src.config import DATA_DIR
-from src.models.user_profile import UserProfile
 from src.pipeline.gater import Gater
 from src.storage.database import Database
 
@@ -151,11 +150,6 @@ class ClosedLoopFeedbackController:
             "stage": stage,
             "actions_taken": actions_taken,
         }
-
-    def get_user_exclusion_keywords(self, user_id: str) -> list[str]:
-        """Retrieve negative keywords learned for this candidate."""
-        reg = self._load_registry()
-        return reg.get("excluded_keywords", {}).get(user_id, [])
 
     def get_ghost_entities(self) -> dict[str, int]:
         """Retrieve catalog of companies or agencies flagged for ghosting."""

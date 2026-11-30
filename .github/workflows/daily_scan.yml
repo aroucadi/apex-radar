@@ -29,7 +29,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MIN_TARGET_DAY_RATE_EUR: 700
+          MIN_HIGH_YIELD_RATE_EUR: 700
           TIER_A_SCORE_THRESHOLD: 85
         run: |
           python src/cli.py scan --no-dry-run

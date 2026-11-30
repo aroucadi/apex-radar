@@ -10,7 +10,6 @@ Supports autonomous runtime skill registration and dynamic regex recompilation.
 """
 
 import re
-from typing import Any
 from src.pipeline.skills_taxonomy import SkillsTaxonomyRegistry
 
 
@@ -83,17 +82,6 @@ class SpanBlankingMatcher:
 
         return sorted(set(found))
 
-    def extract_with_categories(self, text: str) -> list[dict[str, str]]:
-        """Extract skills with their respective functional domain categories."""
-        skills = self.extract(text)
-        return [
-            {
-                "skill": s,
-                "category": self.registry.get_category(s),
-            }
-            for s in skills
-        ]
-
     def match_competencies(self, competencies: list[str], text: str) -> list[str]:
         """Match arbitrary user competencies against text using span-blanking to eliminate false collisions."""
         if not competencies or not text:
@@ -148,12 +136,3 @@ class SpanBlankingMatcher:
     def categorise(self, skill: str) -> str:
         """Return the category for a given skill key."""
         return self.registry.get_category(skill)
-
-
-# Global singleton instance for high-throughput pipeline execution
-_default_matcher = SpanBlankingMatcher()
-
-
-def extract_skills(text: str) -> list[str]:
-    """Module-level utility to extract skills from text using default span-blanking matcher."""
-    return _default_matcher.extract(text)

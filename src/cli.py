@@ -15,7 +15,6 @@ from rich.panel import Panel
 from rich.table import Table
 
 from src.alerts.telegram import TelegramDispatcher
-from src.config import settings
 from src.models.evaluation import MatchEvaluation
 from src.models.lead import Compensation, ContractLead
 from src.pipeline.orchestrator import RadarOrchestrator

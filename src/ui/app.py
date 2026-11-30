@@ -188,7 +188,7 @@ async def api_record_telemetry(payload: dict[str, Any] = Body(...)):
     props = payload.get("properties") or {}
     import logging
     logger = logging.getLogger(__name__)
-    logger.info(f"[TELEMETRY] {event_name} (user={user_id}): {props}")
+    logger.debug(f"[TELEMETRY] {event_name} (user={user_id}): {props}")
     event_id = track_event(event_name=event_name, user_id=user_id, properties=props)
     return {"status": "recorded", "event_id": event_id, "event_name": event_name}
 

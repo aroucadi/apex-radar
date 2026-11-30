@@ -5,7 +5,6 @@ import json
 import logging
 import re
 import uuid
-from typing import BinaryIO
 
 from src.config import settings
 from src.models.user_profile import TargetPersona, UserProfile

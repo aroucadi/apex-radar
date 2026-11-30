@@ -9,7 +9,6 @@ Pre-filters for high-yield contractor, freelance, interim, and advisory keywords
 with built-in response caching, backoff, and mock fallback when credentials are absent.
 """
 
-import hashlib
 import json
 import logging
 import re

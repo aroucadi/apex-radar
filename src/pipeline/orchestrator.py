@@ -1,11 +1,9 @@
 """End-to-End Radar Sync Pipeline Orchestrator."""
 
-import hashlib
 import logging
 from datetime import datetime, timezone
 
 from src.alerts.telegram import TelegramDispatcher
-from src.config import settings
 from src.connectors.base import BaseConnector
 from src.connectors.switzerland_dach import SwitzerlandDACHConnector
 from src.connectors.dach_adzuna import AdzunaConnector

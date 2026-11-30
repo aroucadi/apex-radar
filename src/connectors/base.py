@@ -55,6 +55,22 @@ class BaseConnector(ABC):
         except Exception as e:
             logger.debug(f"Cache write error for {key}: {e}")
 
+    def _clean_html(self, raw_html: str) -> str:
+        """Strip HTML tags and normalize whitespace."""
+        if not raw_html:
+            return ""
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(raw_html, "html.parser")
+        return soup.get_text(separator=" ", strip=True)
+
+    def _find_elem(self, item: Any, *tags: str) -> Any | None:
+        """Find the first matching child element among specified tag candidates."""
+        for t in tags:
+            el = item.find(t)
+            if el is not None:
+                return el
+        return None
+
     def fetch_url(self, url: str, params: dict[str, Any] | None = None, use_cache: bool = True) -> str:
         """Fetch URL with retries, exponential backoff, and local caching."""
         cache_key = f"{url}_{json.dumps(params or {}, sort_keys=True)}"
@@ -69,6 +85,7 @@ class BaseConnector(ABC):
                 with httpx.Client(timeout=settings.http_timeout_seconds, headers=self.headers, follow_redirects=True) as client:
                     response = client.get(url, params=params)
                     if response.status_code == 429:
+                        last_error = f"HTTP 429 Too Many Requests on {url}"
                         wait = min(30, 2 ** attempt)
                         logger.warning(f"Rate limited (429) on {url}. Sleeping {wait}s...")
                         time.sleep(wait)

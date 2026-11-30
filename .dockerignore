@@ -11,3 +11,6 @@ specs/
 .agents/
 .specify/
 *.log
+data/*.db*
+data/cache/
+data/test_*.json

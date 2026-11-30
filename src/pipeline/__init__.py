@@ -6,6 +6,8 @@ from src.pipeline.matcher import SpanBlankingMatcher
 from src.pipeline.skills_taxonomy import SkillsTaxonomyRegistry
 from src.pipeline.geo_normalizer import GeoNormalizer, normalize_geo, GeoResult
 from src.pipeline.role_classifier import RoleClassifier, classify_role, RoleClassification
+from src.pipeline.content_reducer import ContentReducer
+from src.pipeline.universal_extractor import UniversalURLExtractor, ExtractedPosting
 
 __all__ = [
     "Gater",
@@ -20,4 +22,7 @@ __all__ = [
     "RoleClassifier",
     "classify_role",
     "RoleClassification",
+    "ContentReducer",
+    "UniversalURLExtractor",
+    "ExtractedPosting",
 ]

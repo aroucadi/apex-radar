@@ -58,6 +58,7 @@ class Settings(BaseModel):
     db_path: Path = Field(
         default_factory=lambda: Path(os.getenv("RADAR_DB_PATH", str(DATA_DIR / "radar.db")))
     )
+    data_dir: Path = Field(default=DATA_DIR)
     cache_dir: Path = Field(default=CACHE_DIR)
 
     # Commercial & Fit Thresholds

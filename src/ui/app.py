@@ -821,6 +821,12 @@ async def api_probe_url(payload: dict[str, Any] = Body(...)):
 
     orchestrator = RadarOrchestrator(db=db)
 
+    # 0. Autonomous ATS Fingerprinting (self-evolves recurring ingestion if ATS detected)
+    ats_conn = next((c for c in orchestrator.connectors if hasattr(c, "add_company_board")), None)
+    from src.scout.portal_fingerprinter import PortalFingerprinter
+    fingerprinter = PortalFingerprinter(ats_connector=ats_conn)
+    fp_res = fingerprinter.fingerprint_url(target_url, html_content=raw_posting.full_text) if target_url else None
+
     # 1. Gate check
     gating = orchestrator.gater.evaluate(raw_posting)
 
@@ -871,5 +877,6 @@ async def api_probe_url(payload: dict[str, Any] = Body(...)):
         "lead": lead.model_dump(),
         "evaluation": evaluation.model_dump(),
         "pitch_pack": pitch_pack,
+        "fingerprint": fp_res.to_dict() if (fp_res and fp_res.is_detected) else None,
     }
 

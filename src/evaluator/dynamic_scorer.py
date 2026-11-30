@@ -13,9 +13,15 @@ from src.pipeline.matcher import SpanBlankingMatcher
 class DynamicScorer:
     """Scores opportunities and generates outreach proposals dynamically for any UserProfile and profession."""
 
-    def __init__(self, profile: UserProfile, matcher: SpanBlankingMatcher | None = None):
+    def __init__(
+        self,
+        profile: UserProfile,
+        matcher: SpanBlankingMatcher | None = None,
+        negative_keywords: list[str] | None = None,
+    ):
         self.profile = profile
         self.matcher = matcher or SpanBlankingMatcher()
+        self.negative_keywords = [w.lower().strip() for w in (negative_keywords or []) if w.strip()]
 
     def evaluate_lead(self, lead: ContractLead | dict[str, Any]) -> MatchEvaluation:
         """Evaluate contract or permanent opportunity dynamically against the active UserProfile."""
@@ -107,9 +113,14 @@ class DynamicScorer:
             if lead_region == "switzerland" and "switzerland" in [r.lower() for r in self.profile.preferred_regions]:
                 raw_score += 5  # Swiss affinity
 
+        # 8. User Learned Negative Keywords Penalty (Closed-Loop Feedback)
+        for neg_term in self.negative_keywords:
+            if neg_term in text:
+                raw_score -= 25
+
         fit_score = min(100, max(0, raw_score))
 
-        # 8. Tier Determination
+        # 9. Tier Determination
         if fit_score >= settings.tier_a_threshold:
             tier = "Tier-A"
         elif fit_score >= settings.tier_b_threshold:
@@ -117,8 +128,15 @@ class DynamicScorer:
         else:
             tier = "Tier-C"
 
-        # 9. Dynamic Outreach Hook
+        # 10. Dynamic Outreach Hook
         hook = self._generate_dynamic_hook(lead, matched_skills, best_persona)
+
+        # 11. Negotiation Leverage & Decision-Maker Intelligence
+        from src.evaluator.leverage_scorer import NegotiationLeverageScorer
+        from src.evaluator.decision_maker import DecisionMakerIntelligence
+
+        leverage = NegotiationLeverageScorer.evaluate(lead, profile=self.profile)
+        decision_maker = DecisionMakerIntelligence.identify_buyer(lead)
 
         eval_id = f"eval_{self.profile.user_id[:8]}_{hashlib.sha256(p_id.encode('utf-8')).hexdigest()[:12]}"
 
@@ -133,6 +151,8 @@ class DynamicScorer:
             concerns_or_gaps=[],
             outreach_hook=hook,
             evaluator_model="dynamic-scorer",
+            leverage=leverage,
+            decision_maker=decision_maker,
         )
 
     def _generate_dynamic_hook(self, lead: ContractLead | dict[str, Any], matched_skills: list[str], persona: str) -> str:

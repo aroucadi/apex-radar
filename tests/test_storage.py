@@ -146,3 +146,37 @@ def test_alert_tracking(temp_db):
     temp_db.record_alert(alert)
 
     assert temp_db.is_alerted("post_999") is True
+
+
+def test_telemetry_events_storage(temp_db):
+    event_id1 = temp_db.record_telemetry_event(
+        event_name="onboarding_started",
+        user_id="contractor_42",
+        properties={"step": "gateway", "browser": "headless"},
+    )
+    assert event_id1 is not None
+    assert event_id1 > 0
+
+    event_id2 = temp_db.record_telemetry_event(
+        event_name="aha_moment_reached",
+        user_id="contractor_42",
+        properties={"action": "pitch_copied", "elapsed_ms": 18400},
+    )
+    assert event_id2 > event_id1
+
+    # Query all events
+    events = temp_db.get_telemetry_events(user_id="contractor_42")
+    assert len(events) == 2
+    assert events[0]["event_name"] == "aha_moment_reached"
+    assert events[0]["properties"]["action"] == "pitch_copied"
+    assert events[1]["event_name"] == "onboarding_started"
+
+    # Query filtered by event_name
+    aha_events = temp_db.get_telemetry_events(event_name="aha_moment_reached")
+    assert len(aha_events) >= 1
+    assert aha_events[0]["user_id"] == "contractor_42"
+
+    # Query cohort window
+    cohort = temp_db.get_cohort_telemetry(event_name="aha_moment_reached", since_days=1)
+    assert len(cohort) >= 1
+    assert cohort[0]["event_name"] == "aha_moment_reached"

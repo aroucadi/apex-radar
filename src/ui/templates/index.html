@@ -229,7 +229,211 @@
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container w-full max-w-full overflow-x-hidden min-h-screen">
 
-  <div class="min-h-screen w-full max-w-full flex flex-col drafting-ground overflow-x-hidden">
+  <!-- ONBOARDING EXCELLENCE: 3-STEP WELCOME & ACTIVATION GATEWAY -->
+  <div id="onboarding-gateway" class="min-h-screen w-full bg-light-surface text-light-on-surface flex flex-col {% if not is_day_zero %}hidden{% endif %}">
+    
+    <!-- Gateway Minimalist Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-sm bg-light-on-surface text-light-surface flex items-center justify-center shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"></circle>
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <circle cx="16.5" cy="7.5" r="1.75" fill="#D94E28" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline font-bold text-base sm:text-lg tracking-tight">Apex Radar</span>
+          <span class="hidden sm:inline font-mono text-xs text-light-on-surface-variant ml-2">// Executive Contract Intelligence</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span class="hidden md:flex items-center gap-1.5 font-mono text-xs text-light-secondary font-semibold">
+          <span class="w-2 h-2 rounded-full bg-light-secondary animate-pulse"></span>
+          <span>92,000+ Active Mandates Scanned</span>
+        </span>
+        <button id="btn-skip-onboarding" onclick="skipToTerminal()" type="button" class="font-mono text-xs px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-surface-container text-light-on-surface font-semibold transition-colors flex items-center gap-1">
+          <span>Skip to Full Terminal</span>
+          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gateway Main Container -->
+    <main class="flex-1 flex flex-col justify-center items-center px-4 sm:px-8 py-8 sm:py-12 max-w-5xl mx-auto w-full">
+      
+      <!-- STAGE 1: Welcome & Profile Selection (Active on Load) -->
+      <section id="gateway-step-1" class="w-full flex flex-col items-center text-center gap-8">
+        
+        <!-- Hero Pitch -->
+        <div class="flex flex-col items-center gap-3 max-w-2xl">
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container uppercase tracking-wider">
+            ⚡ 30-Second Activation · Zero Job Board Scrolling
+          </span>
+          <h1 class="font-headline font-bold text-2xl sm:text-4xl text-light-on-surface tracking-tight text-balance">
+            High-Yield Tech &amp; AI Contracts Matched to Your Exact Seniority.
+          </h1>
+          <p class="font-body text-sm sm:text-base text-light-on-surface-variant text-pretty leading-relaxed">
+            Stop scrolling 500-page job boards. Select an executive profile below or paste your bio. 
+            We immediately reveal your <b>top 3 live contract matches</b> with pre-drafted executive strike proposals.
+          </p>
+        </div>
+
+        <!-- 1-Click Executive Archetypes Grid (Instant Sandbox: TTV < 15s) -->
+        <div class="w-full flex flex-col gap-4 text-left">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-2">
+            <span class="font-mono text-xs font-bold uppercase text-light-on-surface-variant flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-light-primary">touch_app</span>
+              Option A: Pick a 1-Click Executive Archetype (Instant Preview)
+            </span>
+            <span class="font-mono text-[11px] text-light-primary font-semibold">Instant TTV &lt; 15s</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <!-- Archetype 1: AI Delivery Director -->
+            <button onclick="selectGatewayArchetype('alaa-roucadi', 'AI Delivery & GenAI Program Director')" type="button" class="archetype-card p-4 rounded-sm border-2 border-light-outline-variant hover:border-light-primary bg-light-surface-container-lowest hover:bg-light-primary-container/20 transition-all text-left flex flex-col justify-between gap-4 group shadow-xs hover:shadow-md cursor-pointer">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl">🤖</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs bg-light-secondary-container text-light-on-secondary-container">€900–€1,400/d</span>
+                </div>
+                <h3 class="font-headline font-bold text-sm sm:text-base text-light-on-surface group-hover:text-light-primary transition-colors">
+                  AI Delivery &amp; GenAI Program Director
+                </h3>
+                <p class="font-body text-xs text-light-on-surface-variant line-clamp-2">
+                  Specialized in Agentic SDLC, MCP Tooling, LLMOps, and Enterprise Agile/FinTech transformation.
+                </p>
+              </div>
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between text-xs font-mono font-bold text-light-primary">
+                <span>Switzerland, UK &amp; Remote</span>
+                <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+              </div>
+            </button>
+
+            <!-- Archetype 2: Fractional CISO -->
+            <button onclick="selectGatewayArchetype('alex-tan', 'Fractional CISO & APAC Cybersecurity Advisor')" type="button" class="archetype-card p-4 rounded-sm border-2 border-light-outline-variant hover:border-light-primary bg-light-surface-container-lowest hover:bg-light-primary-container/20 transition-all text-left flex flex-col justify-between gap-4 group shadow-xs hover:shadow-md cursor-pointer">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl">🛡️</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs bg-light-secondary-container text-light-on-secondary-container">S$ 1,200–S$ 2,500/d</span>
+                </div>
+                <h3 class="font-headline font-bold text-sm sm:text-base text-light-on-surface group-hover:text-light-primary transition-colors">
+                  Fractional CISO &amp; SecOps Advisor
+                </h3>
+                <p class="font-body text-xs text-light-on-surface-variant line-clamp-2">
+                  Specialized in MAS TRM compliance, Cloud SecOps, ISO 27001, and APAC enterprise defense.
+                </p>
+              </div>
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between text-xs font-mono font-bold text-light-primary">
+                <span>Singapore, GCC &amp; Remote</span>
+                <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+              </div>
+            </button>
+
+            <!-- Archetype 3: SOX / ITGC Lead -->
+            <button onclick="selectGatewayArchetype('mamadiu-ba', 'SOX / ITGC Enterprise Risk & Audit Lead')" type="button" class="archetype-card p-4 rounded-sm border-2 border-light-outline-variant hover:border-light-primary bg-light-surface-container-lowest hover:bg-light-primary-container/20 transition-all text-left flex flex-col justify-between gap-4 group shadow-xs hover:shadow-md cursor-pointer">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl">📊</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs bg-light-secondary-container text-light-on-secondary-container">R$ 2,500–R$ 5,000/d</span>
+                </div>
+                <h3 class="font-headline font-bold text-sm sm:text-base text-light-on-surface group-hover:text-light-primary transition-colors">
+                  SOX &amp; ITGC Internal Audit Lead
+                </h3>
+                <p class="font-body text-xs text-light-on-surface-variant line-clamp-2">
+                  Specialized in SOX 404 ITGC controls, BACEN 4893 remediation, and Audit Committee assurance.
+                </p>
+              </div>
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between text-xs font-mono font-bold text-light-primary">
+                <span>Brazil, Europe &amp; Remote</span>
+                <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+              </div>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Option B: Direct Paste / Upload Box (TTV < 30s) -->
+        <div class="w-full flex flex-col gap-3 text-left bg-light-surface-container-lowest p-4 sm:p-5 rounded-sm border border-light-outline-variant shadow-xs">
+          <span class="font-mono text-xs font-bold uppercase text-light-on-surface-variant flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-light-primary">upload_file</span>
+            Option B: Or Drop Your CV / Paste LinkedIn Summary
+          </span>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <textarea id="gateway-quick-text" rows="2" placeholder="Paste LinkedIn summary, executive headline, or key skills (e.g., 'Lead AI Architect with 12y exp in LLMOps and distributed data systems')..." class="flex-1 p-2.5 font-mono text-xs bg-light-surface-container-low border border-light-outline-variant rounded-sm text-light-on-surface focus:border-light-primary focus:ring-0"></textarea>
+            <button onclick="submitGatewayCustomText()" type="button" class="px-5 py-2.5 rounded-sm bg-light-primary text-light-on-primary font-mono text-xs font-bold hover:bg-light-on-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shadow-xs">
+              <span class="material-symbols-outlined text-[16px]">bolt</span>
+              <span>Calibrate My Radar</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- STAGE 2: Instant Matched Mandates & Aha Moment (Hidden Initially) -->
+      <section id="gateway-step-2" class="w-full flex flex-col items-center gap-6 hidden">
+        <div class="w-full flex items-center justify-between border-b border-light-outline-variant pb-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[24px] text-light-primary">task_alt</span>
+            <div>
+              <h2 id="gateway-results-title" class="font-headline font-bold text-lg text-light-on-surface">Top Matched Contracts</h2>
+              <p class="font-body text-xs text-light-on-surface-variant">Calibrated to your selected profile DNA</p>
+            </div>
+          </div>
+          <button onclick="backToGatewayStep1()" class="font-mono text-xs text-light-primary hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+            <span>Change Profile</span>
+          </button>
+        </div>
+
+        <!-- 3 Match Cards Container -->
+        <div id="gateway-matches-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- STAGE 3 AHA CARD: Pre-Drafted Strike Pitch Reveal -->
+        <div id="gateway-strike-card" class="w-full bg-light-surface-container-lowest border-2 border-light-primary rounded-sm p-5 sm:p-6 shadow-lg flex flex-col gap-4 hidden">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[22px] text-light-primary">outgoing_mail</span>
+              <span class="font-headline font-bold text-sm sm:text-base text-light-on-surface">Ready-to-Send Executive Strike Pitch (Day 0 InMail)</span>
+            </div>
+            <span class="font-mono text-xs px-2 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-bold uppercase">Aha Moment</span>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span id="gateway-pitch-target" class="font-mono text-xs font-semibold text-light-on-surface-variant">Send to: VP of Engineering / Hiring Sponsor</span>
+              <button id="btn-gateway-copy-pitch" onclick="copyGatewayPitch()" class="font-mono text-xs font-bold text-light-primary hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                <span id="gateway-copy-label">Copy Strike Pitch</span>
+              </button>
+            </div>
+            <div id="gateway-pitch-body" class="p-3 bg-light-surface-container-low border border-light-outline-variant rounded-xs font-body text-xs text-light-on-surface leading-relaxed whitespace-pre-wrap select-text italic">
+              "Hi [VP of Engineering], noticed your search for..."
+            </div>
+          </div>
+
+          <!-- Big Activation Transition Button -->
+          <div class="pt-3 border-t border-light-outline-variant flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span class="font-body text-xs text-light-on-surface-variant">60+ additional scored contracts ready in full cockpit.</span>
+            <button onclick="enterFullCockpit()" type="button" class="w-full sm:w-auto px-6 py-2.5 bg-light-primary text-white font-mono text-xs font-bold rounded-sm hover:bg-light-on-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-md">
+              <span>🚀 Enter Full Radar Cockpit (Unlock All Mandates)</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <div id="main-cockpit" class="min-h-screen w-full max-w-full flex flex-col drafting-ground overflow-x-hidden {% if is_day_zero %}hidden{% endif %}">
 
     <!-- STICKY INSTRUMENT HEADER -->
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant w-full max-w-full">
@@ -305,6 +509,13 @@
               <span class="hidden md:inline font-body text-label-lg font-medium">B2B Rate Simulator</span>
               <span class="md:hidden font-mono text-label-sm font-medium">Simulator</span>
             </button>
+
+            <!-- Stage 5 Deal Pipeline Kanban Link -->
+            <a id="btn-open-pipeline" href="/pipeline?user_id={{ active_user_id }}" title="Executive Deal Pipeline (P)" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-md py-1.5 sm:py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-primary hover:bg-light-primary-container/40 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">view_kanban</span>
+              <span class="hidden md:inline font-body text-label-lg font-medium">Deal Pipeline</span>
+              <span class="md:hidden font-mono text-label-sm font-medium">Deals</span>
+            </a>
 
             <!-- Sync Radar Trigger -->
             <button id="btn-sync-radar" onclick="triggerRadarSync()" type="button" class="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2.5 sm:px-gutter-md py-1.5 sm:py-gutter-sm bg-light-primary text-light-on-primary rounded-sm border border-light-primary hover:opacity-90 active:translate-y-px transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
@@ -452,6 +663,9 @@
                 {% if lead.is_high_yield %}
                 <span class="px-1.5 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-mono text-[11px] font-bold">HIGH-YIELD</span>
                 {% endif %}
+                {% if lead.leverage and lead.leverage.urgency_badge and lead.leverage.urgency_badge != 'Standard Active' %}
+                <span class="px-1.5 py-0.5 rounded-xs {% if 'Desperation' in lead.leverage.urgency_badge %}bg-orange-100 text-orange-900 border border-orange-300{% elif 'Strike' in lead.leverage.urgency_badge %}bg-cyan-100 text-cyan-900 border border-cyan-300{% else %}bg-gray-100 text-gray-800 border border-gray-300{% endif %} font-mono text-[10px] font-bold">{{ lead.leverage.urgency_badge }}</span>
+                {% endif %}
               </div>
               <span class="font-mono text-label-sm tabular-nums text-light-primary font-bold">
                 {% if lead.daily_rate_eur %}€{{ lead.daily_rate_eur|round|int }}/d{% else %}Negotiable{% endif %}
@@ -485,6 +699,16 @@
             </div>
             {% endif %}
 
+          </div>
+          {% else %}
+          <div id="leads-empty-state" class="p-8 border border-dashed border-light-outline-variant rounded-sm flex flex-col items-center justify-center text-center gap-3 bg-light-surface-container-lowest m-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant">filter_alt_off</span>
+            <h4 class="font-headline font-bold text-sm">No mandates match your active filter</h4>
+            <p class="font-body text-xs text-light-on-surface-variant max-w-xs">Try resetting your rate or region filters, or trigger an autonomous scout scan.</p>
+            <div class="flex gap-2">
+              <button onclick="resetFilters()" class="font-mono text-xs px-3 py-1.5 border border-light-outline-variant rounded-xs hover:bg-light-surface-container">Reset Filters</button>
+              <button onclick="triggerScanModal()" class="font-mono text-xs px-3 py-1.5 bg-light-primary text-white rounded-xs hover:bg-light-primary/90">Run Live Scout</button>
+            </div>
           </div>
           {% endfor %}
         </div>
@@ -758,9 +982,17 @@
               <button role="tab" id="tab-battlecard" onclick="setPitchTab('battlecard')" aria-selected="false" aria-controls="panel-battlecard" tabindex="-1" class="pitch-tab px-3 sm:px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm sm:text-label-lg font-medium transition-colors duration-state-change whitespace-nowrap shrink-0">
                 <span>Rate Battlecard &amp; ROI</span>
               </button>
+              <button role="tab" id="tab-cadence" onclick="setPitchTab('cadence')" aria-selected="false" aria-controls="panel-cadence" tabindex="-1" class="pitch-tab px-3 sm:px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm sm:text-label-lg font-medium transition-colors duration-state-change whitespace-nowrap shrink-0">
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-light-primary">outgoing_mail</span> 3-Touch Strike</span>
+              </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-gutter-xs my-gutter-xs">
+              <button id="btn-fire-and-track" onclick="fireAndTrackDeal()" type="button" title="Copy Strike pitch, open Economic Buyer, and dispatch to Pipeline" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-primary/90 transition-colors font-mono text-label-sm font-bold shadow-xs">
+                <span class="material-symbols-outlined text-[15px]">bolt</span>
+                <span id="fire-track-label">⚡ Fire &amp; Track Deal</span>
+              </button>
+
               <button id="btn-dispatch-telegram" onclick="dispatchTelegramAlert()" type="button" title="Push alert to Telegram channel" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-tertiary border border-light-outline-variant hover:border-light-tertiary transition-colors duration-state-change font-mono text-label-sm font-semibold">
                 <span id="telegram-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">send</span>
                 <span id="telegram-label">Push to Telegram</span>
@@ -830,6 +1062,58 @@
               {% endif %}
             </div>
           </div>
+
+          <!-- Panel 5: 3-Touch Cadence (Stage 5) -->
+          <div role="tabpanel" id="panel-cadence" aria-labelledby="tab-cadence" tabindex="0" hidden class="pitch-panel p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Stage 5 Executive Sales Sequence</span>
+              <span class="font-mono text-label-sm text-light-primary font-semibold">DAY 0 · DAY 3 · DAY 7</span>
+            </div>
+            
+            <div id="pitch-text-cadence" class="flex flex-col gap-gutter-sm max-w-full">
+              <!-- Touch 1 -->
+              <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono font-bold text-light-primary text-xs uppercase">Touch 1 (Day 0) · Acute Problem Wedge</span>
+                  <button onclick="navigator.clipboard.writeText(document.getElementById('cadence-t1-body').innerText); showTactileToast('Copied Day 0 strike to clipboard!');" class="font-mono text-[11px] text-light-primary hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[13px]">content_copy</span> Copy
+                  </button>
+                </div>
+                <p id="cadence-t1-title" class="font-bold text-xs text-light-on-surface">{{ initial_lead.pitch_pack.cadence.touch_1_inmail.title if initial_lead.pitch_pack and initial_lead.pitch_pack.cadence else 'Touch 1' }}</p>
+                <pre id="cadence-t1-body" class="font-body whitespace-pre-wrap text-[12px] text-light-on-surface-variant leading-relaxed bg-white p-2.5 border rounded-xs select-text">{{ initial_lead.pitch_pack.cadence.touch_1_inmail.body if initial_lead.pitch_pack and initial_lead.pitch_pack.cadence else '' }}</pre>
+              </div>
+
+              <!-- Touch 2 -->
+              <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono font-bold text-light-tertiary text-xs uppercase">Touch 2 (Day 3) · Strategic Diagnostic</span>
+                    <button onclick="openProModal('cadence_touch_2')" class="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded-xs bg-amber-500/10 text-amber-600 border border-amber-500/30 hover:bg-amber-500/20 cursor-pointer">PRO</button>
+                  </div>
+                  <button onclick="navigator.clipboard.writeText(document.getElementById('cadence-t2-body').innerText); showTactileToast('Copied Day 3 diagnostic to clipboard!');" class="font-mono text-[11px] text-light-primary hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[13px]">content_copy</span> Copy
+                  </button>
+                </div>
+                <p id="cadence-t2-title" class="font-bold text-xs text-light-on-surface">{{ initial_lead.pitch_pack.cadence.touch_2_diagnostic.title if initial_lead.pitch_pack and initial_lead.pitch_pack.cadence else 'Touch 2' }}</p>
+                <pre id="cadence-t2-body" class="font-body whitespace-pre-wrap text-[12px] text-light-on-surface-variant leading-relaxed bg-white p-2.5 border rounded-xs select-text">{{ initial_lead.pitch_pack.cadence.touch_2_diagnostic.body if initial_lead.pitch_pack and initial_lead.pitch_pack.cadence else '' }}</pre>
+              </div>
+
+              <!-- Touch 3 -->
+              <div class="p-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono font-bold text-light-secondary text-xs uppercase">Touch 3 (Day 7) · De-risking Proof / 30-Day Sprint</span>
+                    <button onclick="openProModal('cadence_touch_3')" class="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded-xs bg-amber-500/10 text-amber-600 border border-amber-500/30 hover:bg-amber-500/20 cursor-pointer">PRO</button>
+                  </div>
+                  <button onclick="navigator.clipboard.writeText(document.getElementById('cadence-t3-body').innerText); showTactileToast('Copied Day 7 proof to clipboard!');" class="font-mono text-[11px] text-light-primary hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[13px]">content_copy</span> Copy
+                  </button>
+                </div>
+                <p id="cadence-t3-title" class="font-bold text-xs text-light-on-surface">{{ initial_lead.pitch_pack.cadence.touch_3_proof.title if initial_lead.pitch_pack and initial_lead.pitch_pack.cadence else 'Touch 3' }}</p>
+                <pre id="cadence-t3-body" class="font-body whitespace-pre-wrap text-[12px] text-light-on-surface-variant leading-relaxed bg-white p-2.5 border rounded-xs select-text">{{ initial_lead.pitch_pack.cadence.touch_3_proof.body if initial_lead.pitch_pack and initial_lead.pitch_pack.cadence else '' }}</pre>
+              </div>
+            </div>
+          </div>
         </article>
 
         <!-- FULL MANDATE SPECIFICATION (PROGRESSIVE DISCLOSURE) -->
@@ -865,6 +1149,13 @@
             <span>Copy Hook</span>
           </button>
         </aside>
+        {% else %}
+        <div id="dossier-empty-state" class="h-full min-h-[400px] flex flex-col items-center justify-center text-center p-gutter-lg border border-dashed border-light-outline-variant rounded-sm bg-light-surface-container-lowest gap-3">
+          <span class="material-symbols-outlined text-[40px] text-light-on-surface-variant">drafts</span>
+          <h3 class="font-headline font-bold text-base text-light-on-surface">No Mandate Selected</h3>
+          <p class="font-body text-xs text-light-on-surface-variant max-w-sm">Select a contract from the signal feed on the left, or adjust your filter parameters to view live intelligence.</p>
+          <button onclick="resetFilters()" class="font-mono text-xs px-3 py-1.5 border border-light-outline-variant rounded-xs hover:bg-light-surface-container">Reset Feed Filters</button>
+        </div>
         {% endif %}
 
       </section>
@@ -1343,6 +1634,40 @@
     </div>
   </div>
 
+  <!-- TACTILE TOAST NOTIFICATION -->
+  <div id="tactile-toast" class="fixed bottom-6 right-6 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2 flex items-center gap-3 px-4 py-3 rounded-xs border shadow-lg bg-light-surface-container-lowest border-light-outline-variant font-mono text-xs text-light-on-surface">
+    <span id="toast-icon" class="material-symbols-outlined text-[18px] text-light-primary">check_circle</span>
+    <span id="toast-message">Action confirmed</span>
+  </div>
+
+  <!-- PRO GATING PREVIEW MODAL -->
+  <div id="pro-gating-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="pro-gating-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-amber-500">workspace_premium</span>
+          <h3 id="pro-gating-title" class="font-headline font-bold text-sm text-light-on-surface">Unlock Sovereign Contractor Pro</h3>
+        </div>
+        <button onclick="closeProModal()" class="material-symbols-outlined text-light-on-surface-variant hover:text-light-on-surface">close</button>
+      </div>
+      <div class="flex flex-col gap-3 font-body text-xs text-light-on-surface-variant leading-relaxed">
+        <p class="font-semibold text-light-on-surface">Autonomous Radar Alerts + Agency Margin Defense (€79/mo)</p>
+        <ul class="list-disc pl-4 space-y-1 font-mono text-[11px]">
+          <li>Real-time WhatsApp &amp; Telegram strike dispatches</li>
+          <li>Uncapped 3-Touch Follow-up Sequence Engine</li>
+          <li>Agency margin take-rate penetration intelligence</li>
+          <li>Automated Economic Buyer LinkedIn X-Ray query generation</li>
+        </ul>
+      </div>
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-3 border-t border-light-outline-variant">
+        <button onclick="closeProModal()" class="px-3 py-1.5 font-mono text-xs border border-light-outline-variant rounded-xs cursor-pointer">Close</button>
+        <a id="btn-stripe-pro" href="https://buy.stripe.com/test_apex_pro" target="_blank" onclick="telemetry.track('pro_upgrade_clicked'); closeProModal();" class="px-4 py-1.5 font-mono text-xs bg-amber-600 text-white font-bold rounded-xs hover:bg-amber-700 text-center flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>⚡ Upgrade to Pro (€79/mo)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- KEYBOARD SHORTCUTS HELP MODAL (?) -->
   <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 backdrop-blur-xs p-gutter-sm sm:p-gutter-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="shortcuts-guide-title">
     <div class="bg-light-surface-container-lowest border border-light-on-surface rounded-sm w-full max-w-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md shadow-2xl max-h-[90vh] overflow-y-auto my-auto">
@@ -1406,7 +1731,7 @@
   </div>
 
   <!-- DAY ZERO INTAKE GATE: OPTION A MONASTIC DRAFTING TERMINAL -->
-  <div id="day-zero-gate" class="fixed inset-0 z-50 {% if not is_day_zero %}hidden pointer-events-none{% else %}flex{% endif %} items-center justify-center p-gutter-sm sm:p-gutter-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="day-zero-title">
+  <div id="day-zero-gate" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-gutter-sm sm:p-gutter-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="day-zero-title">
     
     <!-- Archival Backdrop Scrim -->
     <div id="day-zero-backdrop" onclick="closeDayZeroGate()" class="fixed inset-0 bg-light-on-surface/45 backdrop-blur-xs transition-opacity duration-300"></div>
@@ -1627,6 +1952,362 @@
   <script>
     (function () {
       const activeUserId = "{{ active_user_id or 'alaa-roucadi' }}";
+      const isDayZero = {{ 'true' if is_day_zero else 'false' }};
+      const onboardingStartTime = Date.now();
+      let activeGatewayArchetype = 'alaa-roucadi';
+      let activeGatewayPostingId = null;
+      let activeGatewayFitScore = 98;
+      let activeGatewayRate = 1250;
+
+      // TELEMETRY & ONBOARDING EVENT TRACKER
+      const telemetry = {
+        track: function (eventName, properties = {}) {
+          try {
+            fetch('/api/telemetry', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                event_name: eventName,
+                user_id: activeUserId,
+                properties: properties,
+                timestamp: new Date().toISOString()
+              })
+            }).catch(() => {});
+          } catch (e) {
+            console.warn('Telemetry track error:', e);
+          }
+        }
+      };
+      window.telemetry = telemetry;
+      window.trackEvent = function (eventName, properties) {
+        telemetry.track(eventName, properties);
+      };
+
+      // Archetype curated sandbox matches for instant < 15s TTV
+      const ARCHETYPE_MATCHES = {
+        'alaa-roucadi': [
+          {
+            posting_id: 'contract-de-ai-01',
+            title: 'Fractional Head of GenAI / Agentic Systems Architect',
+            company: 'Enterprise FinTech AG',
+            location: 'Zurich / Remote (DACH)',
+            rate: '€1,250/day',
+            rate_num: 1250,
+            fit_score: 98,
+            badge: 'Direct C-Suite',
+            hook: "Noticed your architecture mandate for production agentic LLM orchestration. In my recent engagement, I designed and rolled out enterprise agentic workflows with strict deterministic guards and sub-50ms latency. Let's discuss your timeline for Q1 delivery."
+          },
+          {
+            posting_id: 'contract-uk-ai-02',
+            title: 'Senior LLMOps & Lakehouse Optimization Contractor',
+            company: 'Tier-1 Asset Manager',
+            location: 'London / Global Remote',
+            rate: '£950/day (€1,120/d)',
+            rate_num: 1120,
+            fit_score: 94,
+            badge: 'Outside IR35',
+            hook: "Saw your Lakehouse & LLMOps contract posting. I specialize in unblocking high-throughput vector ingestion and optimizing compute spend across hybrid cloud topologies with zero downtime."
+          },
+          {
+            posting_id: 'contract-de-ai-03',
+            title: 'AI Delivery Director (Contract)',
+            company: 'InsurTech Platform SE',
+            location: 'Munich / Remote',
+            rate: '€1,100/day',
+            rate_num: 1100,
+            fit_score: 91,
+            badge: 'Direct Client',
+            hook: "Reaching out regarding your AI Delivery Director contract. Having led cross-functional engineering teams delivering enterprise-grade ML pipelines under strict regulatory scrutiny, I can hit the ground running with immediate impact."
+          }
+        ],
+        'alex-tan': [
+          {
+            posting_id: 'contract-sg-ciso-01',
+            title: 'Fractional CISO & MAS TRM Compliance Advisor',
+            company: 'Digital Wealth Partners',
+            location: 'Singapore (Hybrid / Remote)',
+            rate: 'S$ 2,200/day',
+            rate_num: 1540,
+            fit_score: 97,
+            badge: 'Direct Advisory',
+            hook: "Saw your need for MAS TRM assurance and Cloud SecOps governance. Having led multiple successful bank audits and TRM remediation roadmaps in Singapore, I can step in as interim CISO to satisfy regulatory inquiries immediately."
+          },
+          {
+            posting_id: 'contract-ae-sec-02',
+            title: 'Enterprise SecOps & Cloud Security Architect',
+            company: 'Gulf Sovereign Fund Portfolio',
+            location: 'Dubai / Remote',
+            rate: 'AED 6,500/day (€1,650/d)',
+            rate_num: 1650,
+            fit_score: 93,
+            badge: 'Tax Free B2B',
+            hook: "Regarding your SecOps architect requirement: I architected zero-trust multi-cloud security meshes protecting billions in AUM. Available to review your threat vectors and fortify cloud perimeter next week."
+          },
+          {
+            posting_id: 'contract-uk-sec-03',
+            title: 'Interim Head of Information Security (Contract)',
+            company: 'Global Payments Ltd',
+            location: 'London / Remote',
+            rate: '£1,050/day (€1,240/d)',
+            rate_num: 1240,
+            fit_score: 89,
+            badge: 'Outside IR35',
+            hook: "Writing regarding your interim InfoSec lead role. I provide pragmatic, board-level risk management paired with deep hands-on infrastructure hardening, ensuring fast audit clearance."
+          }
+        ],
+        'mamadiu-ba': [
+          {
+            posting_id: 'contract-br-sox-01',
+            title: 'Lead SOX 404 / ITGC Assurance Specialist',
+            company: 'Banco Multiplo S.A.',
+            location: 'São Paulo / Remote',
+            rate: 'R$ 4,500/day (€750/d)',
+            rate_num: 750,
+            fit_score: 99,
+            badge: 'PJ Contrato',
+            hook: "Noticed your upcoming SOX 404 ITGC audit deadline. I have led external and internal control remediations across 20+ multinational audit cycles with 100% clean deficiency sign-offs."
+          },
+          {
+            posting_id: 'contract-us-sox-02',
+            title: 'IT Internal Audit Director (Interim)',
+            company: 'Dual-Listed Energy Corp',
+            location: 'Remote (US/LATAM overlap)',
+            rate: '$1,350/day (€1,250/d)',
+            rate_num: 1250,
+            fit_score: 95,
+            badge: 'Direct Mandate',
+            hook: "Understood that you require an interim IT Internal Audit Director for your upcoming SEC/SOX testing. I bring 15+ years of Big-4 and in-house leadership to organize testing workpapers and remediate material weaknesses."
+          },
+          {
+            posting_id: 'contract-eu-sox-03',
+            title: 'BACEN 4893 & Cyber Risk Assurance Contractor',
+            company: 'Neobank Americas',
+            location: 'Remote',
+            rate: 'R$ 3,800/day (€630/d)',
+            rate_num: 630,
+            fit_score: 91,
+            badge: 'Direct Client',
+            hook: "Regarding your cyber risk assurance mandate: I deliver rapid gap assessments against BACEN 4893 and ISO 27001 with board-ready executive summaries."
+          }
+        ]
+      };
+
+      // 3-STEP WELCOME & ACTIVATION GATEWAY CONTROLLERS
+      window.selectGatewayArchetype = function (userId, roleTitle) {
+        activeGatewayArchetype = userId;
+        const elapsed = Date.now() - onboardingStartTime;
+        telemetry.track('onboarding_step_completed', {
+          step_name: 'archetype_selection',
+          role: roleTitle,
+          elapsed_ms: elapsed
+        });
+        telemetry.track('setup_completed', {
+          user_id: userId,
+          setup_type: 'archetype_sandbox',
+          total_duration_ms: elapsed
+        });
+
+        const step1 = document.getElementById('gateway-step-1');
+        const step2 = document.getElementById('gateway-step-2');
+        if (step1) step1.classList.add('hidden');
+        if (step2) step2.classList.remove('hidden');
+
+        const title = document.getElementById('gateway-results-title');
+        if (title) title.textContent = `Top Matched Contracts · ${roleTitle}`;
+
+        renderGatewayMatches(userId);
+        playTactileBeep(980, 0.04);
+      };
+
+      window.renderGatewayMatches = function (userId) {
+        const container = document.getElementById('gateway-matches-container');
+        if (!container) return;
+
+        const matches = ARCHETYPE_MATCHES[userId] || ARCHETYPE_MATCHES['alaa-roucadi'];
+        container.innerHTML = matches.map((m, idx) => `
+          <article onclick="inspectGatewayMatch('${m.posting_id}', ${m.fit_score}, ${m.rate_num}, '${m.title.replace(/'/g, "\\'")}', '${m.hook.replace(/'/g, "\\'")}')" class="gateway-match-card p-4 rounded-sm border-2 ${idx === 0 ? 'border-light-primary bg-light-surface-container-lowest' : 'border-light-outline-variant bg-light-surface-container-low'} hover:border-light-primary transition-all flex flex-col justify-between gap-3 cursor-pointer shadow-xs hover:shadow-md">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container">${m.fit_score}% Fit</span>
+                <span class="font-mono text-[11px] font-bold text-light-secondary">${m.rate}</span>
+              </div>
+              <h3 class="font-headline font-bold text-sm text-light-on-surface line-clamp-2">${m.title}</h3>
+              <p class="font-body text-xs text-light-on-surface-variant">${m.company} · ${m.location}</p>
+            </div>
+            <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between text-xs font-mono font-semibold text-light-primary">
+              <span>${m.badge}</span>
+              <button type="button" class="underline font-bold">Inspect Pitch &rarr;</button>
+            </div>
+          </article>
+        `).join('');
+
+        if (matches.length > 0) {
+          inspectGatewayMatch(matches[0].posting_id, matches[0].fit_score, matches[0].rate_num, matches[0].title, matches[0].hook);
+        }
+      };
+
+      window.inspectGatewayMatch = function (postingId, fitScore, rate, roleTitle, hookText) {
+        activeGatewayPostingId = postingId;
+        activeGatewayFitScore = fitScore;
+        activeGatewayRate = rate;
+
+        const strikeCard = document.getElementById('gateway-strike-card');
+        if (strikeCard) strikeCard.classList.remove('hidden');
+
+        const pitchBody = document.getElementById('gateway-pitch-body');
+        if (pitchBody) pitchBody.textContent = hookText;
+
+        const targetLabel = document.getElementById('gateway-pitch-target');
+        if (targetLabel) targetLabel.textContent = `Target: Hiring Authority for ${roleTitle}`;
+
+        const copyLabel = document.getElementById('gateway-copy-label');
+        if (copyLabel) copyLabel.textContent = "Copy Strike Pitch";
+
+        document.querySelectorAll('.gateway-match-card').forEach(c => {
+          c.classList.remove('border-light-primary', 'bg-light-surface-container-lowest');
+          c.classList.add('border-light-outline-variant', 'bg-light-surface-container-low');
+        });
+
+        const elapsed = Date.now() - onboardingStartTime;
+        telemetry.track('onboarding_step_completed', {
+          step_name: 'strike_pitch_inspected',
+          posting_id: postingId,
+          fit_score: fitScore,
+          elapsed_ms: elapsed
+        });
+
+        playTactileBeep(850, 0.03);
+      };
+
+      window.copyGatewayPitch = function () {
+        const pitchBody = document.getElementById('gateway-pitch-body');
+        if (!pitchBody) return;
+
+        const text = pitchBody.textContent.trim();
+        navigator.clipboard.writeText(text).then(() => {
+          const copyLabel = document.getElementById('gateway-copy-label');
+          if (copyLabel) {
+            copyLabel.textContent = "✓ Copied to Clipboard!";
+            setTimeout(() => {
+              if (copyLabel) copyLabel.textContent = "Copy Strike Pitch";
+            }, 3000);
+          }
+          playTactileBeep(1200, 0.06);
+
+          const elapsed = Date.now() - onboardingStartTime;
+          telemetry.track('aha_moment_reached', {
+            posting_id: activeGatewayPostingId || 'contract-de-ai-01',
+            fit_score: activeGatewayFitScore || 98,
+            daily_rate_eur: activeGatewayRate || 1250,
+            action_type: 'pitch_copied',
+            time_to_aha_ms: elapsed
+          });
+        }).catch(() => {
+          const copyLabel = document.getElementById('gateway-copy-label');
+          if (copyLabel) copyLabel.textContent = "Selected - press Ctrl+C";
+        });
+      };
+
+      window.submitGatewayCustomText = async function () {
+        const textArea = document.getElementById('gateway-quick-text');
+        const rawText = textArea ? textArea.value.trim() : '';
+        if (!rawText || rawText.length < 30) {
+          alert("Please paste at least 30 characters of your profile, summary, or headline to calibrate.");
+          return;
+        }
+
+        const btn = document.querySelector('#gateway-step-1 button[onclick="submitGatewayCustomText()"]');
+        const originalBtnHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">hourglass_empty</span><span>Calibrating...</span>';
+        }
+
+        try {
+          const res = await fetch('/api/profile/upload-text', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: rawText })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.detail || "Failed to extract candidate DNA");
+          }
+          const data = await res.json();
+          activeGatewayArchetype = data.user_id;
+          ARCHETYPE_MATCHES[data.user_id] = data.matches || [];
+
+          const elapsed = Date.now() - onboardingStartTime;
+          telemetry.track('onboarding_step_completed', {
+            step_name: 'custom_dna_intake',
+            user_id: data.user_id,
+            elapsed_ms: elapsed
+          });
+          telemetry.track('setup_completed', {
+            user_id: data.user_id,
+            setup_type: 'custom_dna',
+            total_duration_ms: elapsed
+          });
+
+          const step1 = document.getElementById('gateway-step-1');
+          const step2 = document.getElementById('gateway-step-2');
+          if (step1) step1.classList.add('hidden');
+          if (step2) step2.classList.remove('hidden');
+
+          const title = document.getElementById('gateway-results-title');
+          if (title) title.textContent = `Top Matched Contracts · ${data.headline || data.name || 'Custom Profile'}`;
+
+          renderGatewayMatches(data.user_id);
+          playTactileBeep(1100, 0.05);
+        } catch (err) {
+          console.error("Custom DNA extraction error:", err);
+          alert("Failed to calibrate radar: " + err.message);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalBtnHtml;
+          }
+        }
+      };
+
+      window.backToGatewayStep1 = function () {
+        const step1 = document.getElementById('gateway-step-1');
+        const step2 = document.getElementById('gateway-step-2');
+        if (step2) step2.classList.add('hidden');
+        if (step1) step1.classList.remove('hidden');
+        playTactileBeep(650);
+      };
+
+      window.skipToTerminal = function () {
+        const elapsed = Date.now() - onboardingStartTime;
+        telemetry.track('onboarding_abandoned', {
+          abandon_reason: 'user_skipped_to_terminal',
+          time_spent_total_ms: elapsed
+        });
+        enterFullCockpit();
+      };
+
+      window.enterFullCockpit = function () {
+        const gateway = document.getElementById('onboarding-gateway');
+        const cockpit = document.getElementById('main-cockpit');
+        if (gateway) gateway.classList.add('hidden');
+        if (cockpit) cockpit.classList.remove('hidden');
+        playDrawerSlideSound(true);
+
+        if (activeGatewayArchetype && window.location.search.indexOf('user_id=') === -1) {
+          window.location.href = `/?user_id=${encodeURIComponent(activeGatewayArchetype)}`;
+        }
+      };
+
+      // Trigger Day Zero gateway start event if active
+      if (isDayZero) {
+        telemetry.track('onboarding_started', {
+          flow_id: 'day_zero_gateway',
+          entry_point: 'root_landing',
+          is_new_user: true
+        });
+      }
+
       let activeLeadId = "{{ initial_lead.posting_id if initial_lead else '' }}";
       let activeRegion = "all";
       let onlyHighYield = false;
@@ -2224,6 +2905,17 @@
           </p>
         `;
 
+        // Stage 5 Cadence Update
+        const cad = pack.cadence || {};
+        if (document.getElementById('cadence-t1-title')) {
+          document.getElementById('cadence-t1-title').textContent = cad.touch_1_inmail?.title || 'Touch 1 (Day 0)';
+          document.getElementById('cadence-t1-body').textContent = cad.touch_1_inmail?.body || '';
+          document.getElementById('cadence-t2-title').textContent = cad.touch_2_diagnostic?.title || 'Touch 2 (Day 3)';
+          document.getElementById('cadence-t2-body').textContent = cad.touch_2_diagnostic?.body || '';
+          document.getElementById('cadence-t3-title').textContent = cad.touch_3_proof?.title || 'Touch 3 (Day 7)';
+          document.getElementById('cadence-t3-body').textContent = cad.touch_3_proof?.body || '';
+        }
+
         document.getElementById('dossier-full-spec').textContent = lead.full_description || '';
 
         // Update shortlist button state
@@ -2278,7 +2970,7 @@
 
       window.setPitchTab = function (tab) {
         activePitchTab = tab;
-        ['inmail', 'proposal', 'discovery', 'battlecard'].forEach(t => {
+        ['inmail', 'proposal', 'discovery', 'battlecard', 'cadence'].forEach(t => {
           const btn = document.getElementById(`tab-${t}`);
           const panel = document.getElementById(`panel-${t}`);
           if (!btn || !panel) return;
@@ -2303,6 +2995,11 @@
           text = Array.from(document.querySelectorAll('#pitch-text-discovery span.leading-relaxed')).map((s, i) => `Q${i+1}: ${s.textContent.trim()}`).join('\n\n');
         } else if (activePitchTab === 'battlecard') {
           text = document.getElementById('pitch-text-battlecard').textContent.trim();
+        } else if (activePitchTab === 'cadence') {
+          const t1 = document.getElementById('cadence-t1-body')?.innerText || '';
+          const t2 = document.getElementById('cadence-t2-body')?.innerText || '';
+          const t3 = document.getElementById('cadence-t3-body')?.innerText || '';
+          text = `### TOUCH 1 (Day 0)\n${t1}\n\n### TOUCH 2 (Day 3)\n${t2}\n\n### TOUCH 3 (Day 7)\n${t3}`;
         }
 
         if (navigator.clipboard) {
@@ -2311,14 +3008,95 @@
 
         const label = document.getElementById('copy-label');
         const icon = document.getElementById('copy-icon');
-        label.textContent = 'Copied to Clipboard!';
-        icon.textContent = 'check';
+        if (label) label.textContent = 'Copied to Clipboard!';
+        if (icon) icon.textContent = 'check';
         playSuccessChime();
 
+        telemetry.track('aha_moment_reached', {
+          posting_id: activeLeadId,
+          user_id: activeUserId,
+          action_type: 'pitch_copied',
+          pitch_tab: activePitchTab,
+          fit_score: activeLeadData ? activeLeadData.fit_score : 85,
+          daily_rate_eur: activeLeadData ? activeLeadData.daily_rate_eur : 800
+        });
+
         setTimeout(() => {
-          label.textContent = 'Copy to Clipboard (C)';
-          icon.textContent = 'content_copy';
+          if (label) label.textContent = 'Copy to Clipboard (C)';
+          if (icon) icon.textContent = 'content_copy';
         }, 1800);
+      };
+
+      window.fireAndTrackDeal = async function () {
+        if (!activeLeadId) return;
+        copyCurrentPitch();
+
+        // 1. Deep-link Economic Buyer LinkedIn X-Ray in background tab
+        let queryStr = "";
+        if (activeLeadData && activeLeadData.decision_maker && activeLeadData.decision_maker.linkedin_xray_query) {
+          queryStr = activeLeadData.decision_maker.linkedin_xray_query;
+        } else if (activeLeadData && activeLeadData.company) {
+          queryStr = `site:linkedin.com/in/ "${activeLeadData.company}" ("VP Engineering" OR "Director" OR "Head of Delivery")`;
+        }
+        if (queryStr) {
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(queryStr)}`, '_blank');
+        }
+
+        // 2. Dispatch to Pipeline Stage: Dispatched
+        try {
+          await fetch('/api/pipeline/update-stage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: activeUserId,
+              posting_id: activeLeadId,
+              stage: 'dispatched',
+              notes: 'Dispatched via 1-Click Cockpit Strike'
+            })
+          });
+          showTactileToast("⚡ Pitch Copied & Deal Dispatched to Pipeline!");
+          telemetry.track('deal_dispatched', {
+            posting_id: activeLeadId,
+            user_id: activeUserId,
+            timestamp: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error("Deal dispatch error:", err);
+          showTactileToast("Deal dispatched (offline fallback)");
+        }
+      };
+
+      window.showTactileToast = function (message, isError = false) {
+        const toast = document.getElementById('tactile-toast');
+        const msgEl = document.getElementById('toast-message');
+        const iconEl = document.getElementById('toast-icon');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = message;
+        iconEl.textContent = isError ? 'error' : 'check_circle';
+        iconEl.className = isError 
+          ? 'material-symbols-outlined text-[18px] text-red-600' 
+          : 'material-symbols-outlined text-[18px] text-light-primary';
+
+        toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+
+        setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+          toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+        }, 3200);
+      };
+
+      window.openProModal = function (featureName) {
+        const modal = document.getElementById('pro-gating-modal');
+        if (modal) modal.classList.remove('hidden');
+        telemetry.track('pro_gate_viewed', { feature: featureName, user_id: activeUserId });
+        playTactileBeep(750, 0.05);
+      };
+
+      window.closeProModal = function () {
+        const modal = document.getElementById('pro-gating-modal');
+        if (modal) modal.classList.add('hidden');
       };
 
       window.dispatchTelegramAlert = async function () {

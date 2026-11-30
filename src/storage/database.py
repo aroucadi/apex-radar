@@ -152,6 +152,18 @@ class Database:
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (user_id, posting_id)
             );
+
+            CREATE TABLE IF NOT EXISTS telemetry_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_name TEXT NOT NULL,
+                user_id TEXT,
+                properties TEXT, -- JSON object
+                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_telemetry_event ON telemetry_events(event_name);
+            CREATE INDEX IF NOT EXISTS idx_telemetry_user ON telemetry_events(user_id);
+            CREATE INDEX IF NOT EXISTS idx_telemetry_time ON telemetry_events(timestamp);
             """)
 
             # Migration safety check for existing SQLite databases
@@ -165,6 +177,26 @@ class Database:
                 conn.execute("ALTER TABLE user_profiles ADD COLUMN preferred_contract_types TEXT;")
             if "target_annual_salary_eur" not in existing_cols:
                 conn.execute("ALTER TABLE user_profiles ADD COLUMN target_annual_salary_eur REAL DEFAULT 120000.0;")
+
+            cur = conn.execute("PRAGMA table_info(contract_leads);")
+            lead_cols = {row[1] for row in cur.fetchall()}
+            if "is_agency" not in lead_cols:
+                conn.execute("ALTER TABLE contract_leads ADD COLUMN is_agency BOOLEAN DEFAULT 0;")
+            if "agency_name" not in lead_cols:
+                conn.execute("ALTER TABLE contract_leads ADD COLUMN agency_name TEXT;")
+            if "leverage_data" not in lead_cols:
+                conn.execute("ALTER TABLE contract_leads ADD COLUMN leverage_data TEXT;")
+            if "decision_maker_data" not in lead_cols:
+                conn.execute("ALTER TABLE contract_leads ADD COLUMN decision_maker_data TEXT;")
+
+            cur = conn.execute("PRAGMA table_info(user_lead_interactions);")
+            interaction_cols = {row[1] for row in cur.fetchall()}
+            if "notes" not in interaction_cols:
+                conn.execute("ALTER TABLE user_lead_interactions ADD COLUMN notes TEXT DEFAULT '';")
+            if "actual_rate_eur" not in interaction_cols:
+                conn.execute("ALTER TABLE user_lead_interactions ADD COLUMN actual_rate_eur REAL;")
+            if "feedback_reason" not in interaction_cols:
+                conn.execute("ALTER TABLE user_lead_interactions ADD COLUMN feedback_reason TEXT;")
 
     # ---------------- Raw Postings ----------------
     def save_raw_posting(self, raw: RawPosting) -> None:
@@ -204,13 +236,18 @@ class Database:
                 (posting_id, source_platform, external_id, title, company, company_domain,
                  region, is_remote, remote_scope, is_contract, contract_type,
                  daily_rate_eur, original_rate_str, currency, is_high_yield,
-                 published_date, age_days, url, full_description, skills_detected, status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 published_date, age_days, url, full_description, skills_detected, 
+                 is_agency, agency_name, leverage_data, decision_maker_data, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(posting_id) DO UPDATE SET
                     status = excluded.status,
                     age_days = excluded.age_days,
                     daily_rate_eur = COALESCE(excluded.daily_rate_eur, contract_leads.daily_rate_eur),
-                    is_high_yield = COALESCE(excluded.is_high_yield, contract_leads.is_high_yield)
+                    is_high_yield = COALESCE(excluded.is_high_yield, contract_leads.is_high_yield),
+                    is_agency = COALESCE(excluded.is_agency, contract_leads.is_agency),
+                    agency_name = COALESCE(excluded.agency_name, contract_leads.agency_name),
+                    leverage_data = COALESCE(excluded.leverage_data, contract_leads.leverage_data),
+                    decision_maker_data = COALESCE(excluded.decision_maker_data, contract_leads.decision_maker_data)
                 """,
                 (
                     lead.posting_id,
@@ -233,6 +270,10 @@ class Database:
                     lead.url,
                     lead.full_description,
                     json.dumps(lead.skills_detected),
+                    int(getattr(lead, "is_agency", False)),
+                    getattr(lead, "agency_name", None),
+                    json.dumps(lead.leverage) if getattr(lead, "leverage", None) else None,
+                    json.dumps(lead.decision_maker) if getattr(lead, "decision_maker", None) else None,
                     lead.status,
                     lead.created_at.isoformat(),
                 ),
@@ -453,6 +494,16 @@ class Database:
                 d["skills_detected"] = json.loads(d["skills_detected"] or "[]")
                 d["matched_strengths"] = json.loads(d["matched_strengths"] or "[]")
                 d["concerns_or_gaps"] = json.loads(d["concerns_or_gaps"] or "[]")
+                if d.get("leverage_data"):
+                    try:
+                        d["leverage"] = json.loads(d["leverage_data"])
+                    except Exception:
+                        d["leverage"] = None
+                if d.get("decision_maker_data"):
+                    try:
+                        d["decision_maker"] = json.loads(d["decision_maker_data"])
+                    except Exception:
+                        d["decision_maker"] = None
                 rows.append(d)
             return rows
 
@@ -495,11 +546,26 @@ class Database:
                 "SELECT COUNT(*) FROM contract_leads WHERE status = 'applied'"
             ).fetchone()[0]
 
-            # Estimated Gross Pipeline Value: sum of 6-month contracts (110 billable days) for all high-yield contracts
-            pipeline_sum = conn.execute(
-                "SELECT SUM(COALESCE(daily_rate_eur, 750) * 110) FROM contract_leads WHERE status != 'archived' AND is_high_yield = 1"
+            # Audited Active Deal Flow: sum of contracts in active progression stages (shortlisted, dispatched, call, won)
+            audited_sum = conn.execute(
+                """
+                SELECT SUM(COALESCE(i.actual_rate_eur, l.daily_rate_eur, 750) * 110)
+                FROM user_lead_interactions i
+                JOIN contract_leads l ON i.posting_id = l.posting_id
+                WHERE i.status IN ('shortlisted', 'dispatched', 'strike_dispatched', 'discovery_call', 'interviewing', 'won')
+                """
             ).fetchone()[0]
-            pipeline_value = round(pipeline_sum, 0) if pipeline_sum else 0
+            audited_deal_flow = round(audited_sum, 0) if audited_sum else 0
+
+            dispatch_count_row = conn.execute(
+                """
+                SELECT COUNT(*)
+                FROM user_lead_interactions
+                WHERE status IN ('dispatched', 'strike_dispatched')
+                  AND updated_at >= datetime('now', '-7 days')
+                """
+            ).fetchone()[0]
+            weekly_dispatch_count = dispatch_count_row or 0
 
             return {
                 "total_active_contracts": total_active,
@@ -512,7 +578,9 @@ class Database:
                 "global_count": global_count,
                 "shortlisted_count": shortlisted_count,
                 "applied_count": applied_count,
-                "pipeline_potential_eur": pipeline_value,
+                "pipeline_potential_eur": audited_deal_flow,
+                "audited_deal_flow": audited_deal_flow,
+                "weekly_dispatch_count": weekly_dispatch_count,
                 "alerts_dispatched": alerts_count,
                 "avg_daily_rate_eur": avg_rate,
             }
@@ -637,20 +705,93 @@ class Database:
 
         return profiles
 
-    def update_user_lead_status(self, user_id: str, posting_id: str, status: str) -> bool:
-        """Update workflow status of a lead specifically for this user."""
+    def update_user_lead_status(
+        self,
+        user_id: str,
+        posting_id: str,
+        status: str,
+        notes: str = "",
+        actual_rate_eur: float | None = None,
+        feedback_reason: str | None = None,
+    ) -> bool:
+        """Update workflow stage and feedback of a lead specifically for this user."""
         with self._get_connection() as conn:
             conn.execute(
                 """
-                INSERT INTO user_lead_interactions (user_id, posting_id, status, updated_at)
-                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                INSERT INTO user_lead_interactions (user_id, posting_id, status, notes, actual_rate_eur, feedback_reason, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(user_id, posting_id) DO UPDATE SET
                     status = excluded.status,
+                    notes = CASE WHEN excluded.notes != '' THEN excluded.notes ELSE user_lead_interactions.notes END,
+                    actual_rate_eur = COALESCE(excluded.actual_rate_eur, user_lead_interactions.actual_rate_eur),
+                    feedback_reason = COALESCE(excluded.feedback_reason, user_lead_interactions.feedback_reason),
                     updated_at = CURRENT_TIMESTAMP
                 """,
-                (user_id, posting_id, status),
+                (user_id, posting_id, status, notes, actual_rate_eur, feedback_reason),
             )
             return True
+
+    def get_user_pipeline(self, user_id: str) -> dict[str, Any]:
+        """Aggregate active leads into a Kanban deal pipeline for the candidate with deal telemetry."""
+        leads = self.get_user_leads(user_id=user_id, limit=250)
+        profile = self.get_user_profile(user_id)
+        target_rate = float(profile.target_day_rate_eur if profile else 750.0)
+
+        stages = {
+            "discovered": [],
+            "shortlisted": [],
+            "strike_dispatched": [],
+            "discovery_call": [],
+            "under_negotiation": [],
+            "won": [],
+            "archived": [],
+        }
+
+        stage_mapping = {
+            "active": "discovered",
+            "discovered": "discovered",
+            "shortlisted": "shortlisted",
+            "applied": "strike_dispatched",
+            "strike_dispatched": "strike_dispatched",
+            "interviewing": "discovery_call",
+            "discovery_call": "discovery_call",
+            "under_negotiation": "under_negotiation",
+            "won": "won",
+            "archived": "archived",
+            "ghosted": "archived",
+            "rejected_bad_fit": "archived",
+            "rejected_rate_low": "archived",
+        }
+
+        total_pipeline_val = 0.0
+        won_arr_val = 0.0
+
+        for lead in leads:
+            st = lead.get("status") or "discovered"
+            mapped_stage = stage_mapping.get(st, "discovered")
+
+            day_rate = float(lead.get("daily_rate_eur") or target_rate)
+            contract_value_6mo = day_rate * 110.0
+
+            lead_card = dict(lead)
+            lead_card["contract_value_eur"] = round(contract_value_6mo, 0)
+            lead_card["stage"] = mapped_stage
+
+            if mapped_stage in ["shortlisted", "strike_dispatched", "discovery_call", "under_negotiation"]:
+                total_pipeline_val += contract_value_6mo
+            elif mapped_stage == "won":
+                won_arr_val += contract_value_6mo * 2.0
+
+            stages[mapped_stage].append(lead_card)
+
+        return {
+            "user_id": user_id,
+            "stages": stages,
+            "counts": {k: len(v) for k, v in stages.items()},
+            "pipeline_potential_eur": round(total_pipeline_val, 0),
+            "won_annualized_eur": round(won_arr_val, 0),
+            "active_deals_count": sum(len(stages[s]) for s in ["shortlisted", "strike_dispatched", "discovery_call", "under_negotiation"]),
+        }
 
     def get_user_leads(
         self,
@@ -709,6 +850,10 @@ class Database:
                 url=l["url"],
                 full_description=l.get("full_description", ""),
                 skills_detected=l.get("skills_detected", []),
+                is_agency=bool(l.get("is_agency", False)),
+                agency_name=l.get("agency_name"),
+                leverage=l.get("leverage"),
+                decision_maker=l.get("decision_maker"),
                 status=effective_status,
             )
 
@@ -756,7 +901,31 @@ class Database:
 
         profile = self.get_user_profile(user_id)
         target_rate = profile.target_day_rate_eur if profile else 750.0
-        pipeline_val = sum((l.get("daily_rate_eur") or target_rate) * 110.0 for l in leads if l.get("tier") in ["Tier-A", "Tier-B"])
+
+        with self._get_connection() as conn:
+            audited_sum = conn.execute(
+                """
+                SELECT SUM(COALESCE(i.actual_rate_eur, l.daily_rate_eur, 750) * 110)
+                FROM user_lead_interactions i
+                JOIN contract_leads l ON i.posting_id = l.posting_id
+                WHERE i.user_id = ?
+                  AND i.status IN ('shortlisted', 'dispatched', 'strike_dispatched', 'discovery_call', 'interviewing', 'won')
+                """,
+                (user_id,),
+            ).fetchone()[0]
+            audited_deal_flow = round(audited_sum, 0) if audited_sum else 0
+
+            dispatch_count_row = conn.execute(
+                """
+                SELECT COUNT(*)
+                FROM user_lead_interactions
+                WHERE user_id = ?
+                  AND status IN ('dispatched', 'strike_dispatched')
+                  AND updated_at >= datetime('now', '-7 days')
+                """,
+                (user_id,),
+            ).fetchone()[0]
+            weekly_dispatch_count = dispatch_count_row or 0
 
         return {
             "user_id": user_id,
@@ -770,6 +939,83 @@ class Database:
             "europe_uk_count": regions.get("europe_uk", 0),
             "gcc_mena_count": regions.get("gcc_mena", 0),
             "global_count": regions.get("global", 0),
-            "pipeline_potential_eur": round(pipeline_val, 0),
+            "pipeline_potential_eur": audited_deal_flow,
+            "audited_deal_flow": audited_deal_flow,
+            "weekly_dispatch_count": weekly_dispatch_count,
             "target_day_rate_eur": target_rate,
         }
+
+    # ---------------- Telemetry Events ----------------
+    def record_telemetry_event(
+        self,
+        event_name: str,
+        user_id: str | None = None,
+        properties: dict[str, Any] | None = None,
+    ) -> int:
+        """Persist an auditable client or server telemetry event."""
+        props_json = json.dumps(properties or {}, default=str)
+        with self._get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute(
+                """
+                INSERT INTO telemetry_events (event_name, user_id, properties, timestamp)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                """,
+                (event_name, user_id, props_json),
+            )
+            return cur.lastrowid
+
+    def get_telemetry_events(
+        self,
+        event_name: str | None = None,
+        user_id: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Retrieve logged telemetry events for cohort inspection."""
+        with self._get_connection() as conn:
+            query = "SELECT id, event_name, user_id, properties, timestamp FROM telemetry_events WHERE 1=1"
+            params: list[Any] = []
+            if event_name:
+                query += " AND event_name = ?"
+                params.append(event_name)
+            if user_id:
+                query += " AND user_id = ?"
+                params.append(user_id)
+            query += " ORDER BY id DESC LIMIT ?"
+            params.append(limit)
+            cur = conn.execute(query, params)
+            rows = cur.fetchall()
+            return [
+                {
+                    "id": r["id"],
+                    "event_name": r["event_name"],
+                    "user_id": r["user_id"],
+                    "properties": json.loads(r["properties"]) if r["properties"] else {},
+                    "timestamp": str(r["timestamp"]),
+                }
+                for r in rows
+            ]
+
+    def get_cohort_telemetry(self, event_name: str, since_days: int = 7) -> list[dict[str, Any]]:
+        """Retrieve cohort telemetry events occurring within the specified window."""
+        with self._get_connection() as conn:
+            cur = conn.execute(
+                """
+                SELECT id, event_name, user_id, properties, timestamp
+                FROM telemetry_events
+                WHERE event_name = ?
+                  AND timestamp >= datetime('now', '-' || ? || ' days')
+                ORDER BY id ASC
+                """,
+                (event_name, since_days),
+            )
+            return [
+                {
+                    "id": r["id"],
+                    "event_name": r["event_name"],
+                    "user_id": r["user_id"],
+                    "properties": json.loads(r["properties"]) if r["properties"] else {},
+                    "timestamp": str(r["timestamp"]),
+                }
+                for r in cur.fetchall()
+            ]

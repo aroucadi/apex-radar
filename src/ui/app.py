@@ -32,9 +32,15 @@ TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 import json
+import markupsafe
 
 def to_json_safe(val):
-    return json.dumps(val, default=str)
+    """Safely serialize JSON without escaping quotes in HTML script contexts."""
+    if hasattr(val, "model_dump"):
+        val = val.model_dump()
+    elif hasattr(val, "dict"):
+        val = val.dict()
+    return markupsafe.Markup(json.dumps(val, default=str))
 
 templates.env.filters["tojson_safe"] = to_json_safe
 
@@ -43,6 +49,8 @@ templates.env.filters["tojson_safe"] = to_json_safe
 async def dashboard(
     request: Request,
     user_id: str | None = Query(None, description="Candidate profile ID"),
+    status: str | None = Query(None, description="Filter by status"),
+    min_rate: float | None = Query(None, description="Filter by minimum day rate"),
 ):
     """Render the main interactive radar cockpit dashboard calibrated to the candidate's DNA."""
     db = Database()
@@ -66,7 +74,9 @@ async def dashboard(
 
     # 2. Candidate-specific telemetry and dynamically evaluated leads
     stats = db.get_user_stats(resolved_user_id)
-    leads = db.get_user_leads(user_id=resolved_user_id, limit=60)
+    leads = db.get_user_leads(user_id=resolved_user_id, status=status, limit=60)
+    if min_rate is not None:
+        leads = [l for l in leads if (l.get("daily_rate_eur") or 0.0) >= min_rate]
     
     initial_lead = None
     if leads:
@@ -134,7 +144,103 @@ async def calibration_page(request: Request, user_id: str = Query("alaa-roucadi"
     )
 
 
+@app.get("/pipeline", response_class=HTMLResponse)
+async def pipeline_page(request: Request, user_id: str = Query("alaa-roucadi")):
+    """Render the Stage 5 Executive Deal-Flow Kanban Pipeline and Deal Velocity Board."""
+    db = Database()
+    pipeline_data = db.get_user_pipeline(user_id)
+    active_profile = db.get_user_profile(user_id)
+    stats = db.get_user_stats(user_id)
+    all_profiles = db.list_user_profiles()
+    return templates.TemplateResponse(
+        request=request,
+        name="pipeline.html",
+        context={
+            "pipeline": pipeline_data,
+            "active_profile": active_profile.model_dump() if active_profile else {},
+            "stats": stats,
+            "all_profiles": [p.model_dump() for p in all_profiles],
+            "active_user_id": user_id,
+        },
+    )
+
+
+def track_event(event_name: str, user_id: str | None = None, properties: dict[str, Any] | None = None) -> int:
+    """Helper to record telemetry events across API routes."""
+    db = Database()
+    return db.record_telemetry_event(event_name=event_name, user_id=user_id, properties=properties or {})
+
+
 # ---------------- Multi-Tenant Profile & Workspace APIs ----------------
+
+@app.get("/api/user-pipeline/{user_id}")
+async def api_get_user_pipeline(user_id: str):
+    """Retrieve full Kanban pipeline and ARR telemetry for this candidate."""
+    db = Database()
+    return db.get_user_pipeline(user_id)
+
+
+@app.post("/api/telemetry")
+async def api_record_telemetry(payload: dict[str, Any] = Body(...)):
+    """Record onboarding and user activation telemetry events with SQLite persistence."""
+    event_name = str(payload.get("event_name") or payload.get("event") or payload.get("eventName") or "unknown")
+    user_id = payload.get("user_id")
+    props = payload.get("properties") or {}
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"[TELEMETRY] {event_name} (user={user_id}): {props}")
+    event_id = track_event(event_name=event_name, user_id=user_id, properties=props)
+    return {"status": "recorded", "event_id": event_id, "event_name": event_name}
+
+
+@app.post("/api/pipeline/update-stage")
+async def api_update_pipeline_stage(
+    payload: dict[str, Any] = Body(...),
+):
+    """Update deal stage with optional notes, win rate, or negative feedback."""
+    from src.pipeline.feedback_loop import ClosedLoopFeedbackController
+    user_id = str(payload.get("user_id") or "alaa-roucadi")
+    posting_id = str(payload.get("posting_id") or "")
+    stage = str(payload.get("stage") or "discovered")
+    notes = str(payload.get("notes") or "")
+    actual_rate = float(payload.get("actual_rate_eur")) if payload.get("actual_rate_eur") is not None else None
+    reason = payload.get("feedback_reason")
+
+    if not posting_id:
+        raise HTTPException(status_code=400, detail="Missing posting_id")
+
+    track_event(event_name="deal_stage_transition", user_id=user_id, properties={"posting_id": posting_id, "stage": stage})
+
+    controller = ClosedLoopFeedbackController()
+    result = controller.process_deal_event(
+        user_id=user_id,
+        posting_id=posting_id,
+        stage=stage,
+        notes=notes,
+        actual_rate_eur=actual_rate,
+        feedback_reason=reason,
+    )
+    return result
+
+
+@app.get("/api/cadence/{posting_id}")
+async def api_get_cadence(posting_id: str, user_id: str = Query("alaa-roucadi")):
+    """Generate 3-touch executive sales cadence and agency defense for a mandate."""
+    db = Database()
+    lead_dict = db.get_lead(posting_id)
+    if not lead_dict:
+        raise HTTPException(status_code=404, detail="Mandate not found")
+
+    profile = db.get_user_profile(user_id)
+    from src.evaluator.proposal_generator import StrikeProposalGenerator
+    pitch_pack = StrikeProposalGenerator.generate_pitch_pack(lead_dict, profile=profile)
+    return {
+        "posting_id": posting_id,
+        "cadence": pitch_pack.get("cadence", {}),
+        "rate_battlecard": pitch_pack.get("rate_battlecard", {}),
+        "is_agency": lead_dict.get("is_agency", False),
+        "agency_name": lead_dict.get("agency_name"),
+    }
 
 @app.get("/api/profile/demos")
 async def api_get_demo_profiles():
@@ -201,6 +307,72 @@ async def api_upload_cv(
         "name": profile.name,
         "headline": profile.headline,
         "profile": profile.model_dump(),
+        "market_scout": scout_result,
+    }
+
+
+@app.post("/api/profile/upload-text")
+async def api_upload_cv_text(payload: dict[str, Any] = Body(...)):
+    """Ingest pasted CV or LinkedIn text, extract DNA, calibrate radar, and return top matches."""
+    raw_text = str(payload.get("text") or "").strip()
+    user_id = payload.get("user_id")
+    if not raw_text or len(raw_text) < 30:
+        raise HTTPException(
+            status_code=400,
+            detail="Text too short to extract candidate DNA (minimum 30 characters required).",
+        )
+
+    parser = CVParser()
+    profile = parser.parse_profile(raw_text, user_id=user_id)
+
+    db = Database()
+    db.save_user_profile(profile)
+
+    # Autonomously detect and scout regional/domain gaps
+    from src.pipeline.market_scout import AutonomousMarketScout
+    scout = AutonomousMarketScout(db=db)
+    scout_result = scout.detect_and_scout_gaps(profile)
+
+    # Retrieve top dynamic matches for this candidate
+    leads = db.get_user_leads(user_id=profile.user_id, limit=3)
+    matches = [
+        {
+            "posting_id": l["posting_id"],
+            "title": l["title"],
+            "company": l["company"],
+            "location": l.get("region", "Global Remote"),
+            "fit_score": l.get("fit_score", 85),
+            "daily_rate_eur": l.get("daily_rate_eur") or 850.0,
+            "rate": f"€{l.get('daily_rate_eur', 850):,.0f}/d" if l.get("daily_rate_eur") else "Negotiable",
+            "rate_num": float(l.get("daily_rate_eur") or 850.0),
+            "hook": (l.get("pitch_pack") or {}).get("inmail_hook") or l.get("outreach_hook", ""),
+            "badge": (l.get("leverage") or {}).get("urgency_badge", "Active Mandate"),
+        }
+        for l in leads
+    ]
+    if not matches:
+        matches = [
+            {
+                "posting_id": f"lead-{profile.user_id}-01",
+                "title": f"Lead {profile.headline or 'AI Architect'}",
+                "company": "Enterprise Advisory Corp",
+                "location": profile.location or "Zurich / Remote",
+                "fit_score": 92,
+                "daily_rate_eur": profile.target_day_rate_eur,
+                "rate": f"€{profile.target_day_rate_eur:,.0f}/d",
+                "rate_num": float(profile.target_day_rate_eur),
+                "hook": f"Regarding your {profile.headline} mandate: I bring immediate delivery velocity, enterprise track record, and hands-on architecture leadership.",
+                "badge": "Direct Mandate",
+            }
+        ]
+
+    return {
+        "status": "ok",
+        "user_id": profile.user_id,
+        "name": profile.name,
+        "headline": profile.headline,
+        "profile": profile.model_dump(),
+        "matches": matches,
         "market_scout": scout_result,
     }
 
@@ -500,9 +672,10 @@ async def api_stats(user_id: str | None = Query(None)):
 
 @app.post("/api/scan")
 async def api_trigger_scan(dry_run: bool = True):
-    """Trigger a radar sync scan across all connectors."""
+    """Trigger a radar sync scan across all connectors without blocking the event loop."""
+    import asyncio
     orchestrator = RadarOrchestrator()
-    report = orchestrator.run_sync(dry_run=dry_run)
+    report = await asyncio.to_thread(orchestrator.run_sync, dry_run=dry_run)
     return {"status": "completed", "report": report.model_dump()}
 
 

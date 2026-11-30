@@ -1,7 +1,7 @@
 """Lead and compensation models."""
 
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
@@ -60,5 +60,7 @@ class ContractLead(BaseModel):
     skills_detected: list[str] = Field(default_factory=list)
     is_agency: bool = False
     agency_name: str | None = None
+    leverage: dict[str, Any] | None = None
+    decision_maker: dict[str, Any] | None = None
     status: str = "active"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

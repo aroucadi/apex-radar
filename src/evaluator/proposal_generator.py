@@ -53,7 +53,7 @@ class StrikeProposalGenerator:
         is_alaa = candidate_user_id == "alaa-roucadi" or "alaa" in candidate_name.lower()
 
         if is_alaa:
-            return cls._build_alaa_pitch_pack(
+            pack = cls._build_alaa_pitch_pack(
                 company=company,
                 title=title,
                 recommended_rate=recommended_rate,
@@ -63,6 +63,16 @@ class StrikeProposalGenerator:
                 candidate_name=candidate_name,
                 candidate_headline=candidate_headline,
             )
+            from src.evaluator.cadence_generator import StrikeCadenceGenerator
+            cadence = StrikeCadenceGenerator.generate_cadence(
+                lead=lead_dict,
+                profile_data=prof_data,
+                recommended_rate=recommended_rate,
+                killer_questions=pack.get("killer_questions", []),
+                primary_strength=primary_strength,
+            )
+            pack["cadence"] = cadence.model_dump()
+            return pack
 
         # 4. Universal Dynamic Lens Generation for ANY Candidate
         lenses = cls._build_universal_lenses(
@@ -100,6 +110,15 @@ class StrikeProposalGenerator:
             f"leaving healthy placement margin for {agency_name}. Exclusive mandate presentation; zero direct client outreach initiated."
         ) if is_agency else None
 
+        from src.evaluator.cadence_generator import StrikeCadenceGenerator
+        cadence = StrikeCadenceGenerator.generate_cadence(
+            lead=lead_dict,
+            profile_data=prof_data,
+            recommended_rate=recommended_rate,
+            killer_questions=killer_questions,
+            primary_strength=primary_strength,
+        )
+
         return {
             "inmail_hook": default_lens.get("inmail_hook", ""),
             "b2b_proposal": default_lens.get("b2b_proposal", ""),
@@ -109,6 +128,7 @@ class StrikeProposalGenerator:
             "is_agency": is_agency,
             "agency_name": agency_name if is_agency else None,
             "agency_briefing": agency_briefing,
+            "cadence": cadence.model_dump(),
             "rate_battlecard": {
                 "recommended_rate_eur": recommended_rate,
                 "monthly_billing_eur": monthly_billing,

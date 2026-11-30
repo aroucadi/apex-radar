@@ -278,6 +278,19 @@
   </div>
 
   <script>
+    window.telemetry = window.telemetry || {
+      track: function (eventName, properties) {
+        try {
+          fetch('/api/telemetry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: eventName, properties: properties || {} })
+          }).catch(() => {});
+        } catch (_) {}
+      }
+    };
+    telemetry.track('onboarding_step_completed', { step_name: 'simulator_viewed' });
+
     (function () {
       const r = document.getElementById('rate-slider');
       const d = document.getElementById('days-slider');
@@ -306,11 +319,15 @@
         document.getElementById('out-net').textContent = fmt(net);
       }
 
-      [r, d, m, n].forEach((el) => el.addEventListener('input', recalc));
+      [r, d, m, n].forEach((el) => el.addEventListener('input', () => {
+        recalc();
+        telemetry.track('onboarding_step_completed', { step_name: 'simulator_recalculated' });
+      }));
       document.querySelectorAll('.preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           r.value = btn.dataset.preset;
           recalc();
+          telemetry.track('onboarding_step_completed', { step_name: 'simulator_preset_applied' });
         });
       });
 

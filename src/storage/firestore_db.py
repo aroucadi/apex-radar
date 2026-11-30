@@ -26,6 +26,7 @@ class FirestoreDatabase:
         self.col_raw = self.client.collection("apex_radar_raw_postings")
         self.col_users = self.client.collection("apex_radar_users")
         self.col_user_interactions = self.client.collection("apex_radar_user_interactions")
+        self.col_telemetry = self.client.collection("apex_radar_telemetry")
 
     # ---------------- Raw Postings ----------------
     def save_raw_posting(self, raw: RawPosting) -> None:
@@ -72,6 +73,10 @@ class FirestoreDatabase:
             "url": lead.url,
             "full_description": lead.full_description,
             "skills_detected": lead.skills_detected or [],
+            "is_agency": bool(getattr(lead, "is_agency", False)),
+            "agency_name": getattr(lead, "agency_name", None),
+            "leverage_data": lead.leverage if getattr(lead, "leverage", None) else None,
+            "decision_maker_data": lead.decision_maker if getattr(lead, "decision_maker", None) else None,
             "status": lead.status,
             "created_at": lead.created_at.isoformat() if hasattr(lead.created_at, "isoformat") else str(lead.created_at),
         }
@@ -405,16 +410,94 @@ class FirestoreDatabase:
 
         return profiles
 
-    def update_user_lead_status(self, user_id: str, posting_id: str, status: str) -> bool:
-        """Update workflow status of a lead specifically for this user in Firestore."""
+    def update_user_lead_status(
+        self,
+        user_id: str,
+        posting_id: str,
+        status: str,
+        notes: str = "",
+        actual_rate_eur: float | None = None,
+        feedback_reason: str | None = None,
+    ) -> bool:
+        """Update workflow status and feedback of a lead specifically for this user in Firestore."""
         doc_id = f"{user_id}_{posting_id}"
-        self.col_user_interactions.document(doc_id).set({
+        payload = {
             "user_id": user_id,
             "posting_id": posting_id,
             "status": status,
             "updated_at": firestore.SERVER_TIMESTAMP,
-        })
+        }
+        if notes:
+            payload["notes"] = notes
+        if actual_rate_eur is not None:
+            payload["actual_rate_eur"] = actual_rate_eur
+        if feedback_reason:
+            payload["feedback_reason"] = feedback_reason
+
+        self.col_user_interactions.document(doc_id).set(payload, merge=True)
         return True
+
+    def get_user_pipeline(self, user_id: str) -> dict[str, Any]:
+        """Aggregate active leads into a Kanban deal pipeline for the candidate with deal telemetry."""
+        leads = self.get_user_leads(user_id=user_id, limit=250)
+        profile = self.get_user_profile(user_id)
+        target_rate = float(profile.target_day_rate_eur if profile else 750.0)
+
+        stages = {
+            "discovered": [],
+            "shortlisted": [],
+            "strike_dispatched": [],
+            "discovery_call": [],
+            "under_negotiation": [],
+            "won": [],
+            "archived": [],
+        }
+
+        stage_mapping = {
+            "active": "discovered",
+            "discovered": "discovered",
+            "shortlisted": "shortlisted",
+            "applied": "strike_dispatched",
+            "strike_dispatched": "strike_dispatched",
+            "interviewing": "discovery_call",
+            "discovery_call": "discovery_call",
+            "under_negotiation": "under_negotiation",
+            "won": "won",
+            "archived": "archived",
+            "ghosted": "archived",
+            "rejected_bad_fit": "archived",
+            "rejected_rate_low": "archived",
+        }
+
+        total_pipeline_val = 0.0
+        won_arr_val = 0.0
+
+        for lead in leads:
+            st = lead.get("status") or "discovered"
+            mapped_stage = stage_mapping.get(st, "discovered")
+
+            day_rate = float(lead.get("daily_rate_eur") or target_rate)
+            contract_value_6mo = day_rate * 110.0
+
+            lead_card = dict(lead)
+            lead_card["contract_value_eur"] = round(contract_value_6mo, 0)
+            lead_card["stage"] = mapped_stage
+
+            if mapped_stage in ["shortlisted", "strike_dispatched", "discovery_call", "under_negotiation"]:
+                total_pipeline_val += contract_value_6mo
+            elif mapped_stage == "won":
+                won_arr_val += contract_value_6mo * 2.0
+
+            stages[mapped_stage].append(lead_card)
+
+        return {
+            "user_id": user_id,
+            "stages": stages,
+            "counts": {k: len(v) for k, v in stages.items()},
+            "pipeline_potential_eur": round(total_pipeline_val, 0),
+            "won_annualized_eur": round(won_arr_val, 0),
+            "active_deals_count": sum(len(stages[s]) for s in ["shortlisted", "strike_dispatched", "discovery_call", "under_negotiation"]),
+        }
 
     def get_user_leads(
         self,
@@ -537,3 +620,33 @@ class FirestoreDatabase:
             "pipeline_potential_eur": round(pipeline_val, 0),
             "target_day_rate_eur": target_rate,
         }
+
+    # ---------------- Telemetry Events ----------------
+    def record_telemetry_event(
+        self,
+        event_name: str,
+        user_id: str | None = None,
+        properties: dict[str, Any] | None = None,
+    ) -> int:
+        doc_ref = self.col_telemetry.document()
+        doc_ref.set({
+            "event_name": event_name,
+            "user_id": user_id,
+            "properties": properties or {},
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        })
+        return 1
+
+    def get_telemetry_events(
+        self,
+        event_name: str | None = None,
+        user_id: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        query = self.col_telemetry
+        if event_name:
+            query = query.where("event_name", "==", event_name)
+        if user_id:
+            query = query.where("user_id", "==", user_id)
+        docs = query.limit(limit).stream()
+        return [{"id": d.id, **d.to_dict()} for d in docs]

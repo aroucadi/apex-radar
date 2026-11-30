@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-light-surface text-light-on-surface antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Radar · Executive Deal-Flow Pipeline (Stage 5)</title>
+  
+  <!-- Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            light: {
+              surface: '#F8F9FA',
+              'surface-container-lowest': '#FFFFFF',
+              'surface-container-low': '#F1F3F5',
+              'surface-container': '#E9ECEF',
+              'surface-container-high': '#DEE2E6',
+              'on-surface': '#212529',
+              'on-surface-variant': '#495057',
+              'outline-variant': '#CED4DA',
+              primary: '#0B7285',
+              'primary-container': '#E3FAFC',
+              'on-primary-container': '#0C8599',
+              secondary: '#2B8A3E',
+              'secondary-container': '#EBFBEE',
+              tertiary: '#E8590C',
+              'tertiary-container': '#FFF4E6',
+            }
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-full flex flex-col font-body bg-light-surface text-light-on-surface">
+  
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-md border-b border-light-outline-variant px-4 lg:px-8 py-3 flex items-center justify-between shadow-xs">
+    <div class="flex items-center gap-4">
+      <a href="/?user_id={{ active_user_id }}" class="flex items-center gap-2 group">
+        <span class="material-symbols-outlined text-light-primary text-[26px]">radar</span>
+        <span class="font-headline font-bold text-lg tracking-tight group-hover:text-light-primary transition-colors">APEX RADAR</span>
+      </a>
+      <span class="hidden md:inline font-mono text-xs px-2 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-semibold uppercase">
+        Deal Pipeline · Stage 5
+      </span>
+    </div>
+
+    <!-- Telemetry Badges -->
+    <div class="hidden md:flex items-center gap-6">
+      <div class="flex flex-col items-end">
+        <span class="font-mono text-xs text-light-on-surface-variant uppercase">Pipeline Potential</span>
+        <span class="font-mono font-bold text-base text-light-primary tabular-nums">€{{ "{:,.0f}".format(pipeline.pipeline_potential_eur) }}</span>
+      </div>
+      <div class="h-6 w-px bg-light-outline-variant"></div>
+      <div class="flex flex-col items-end">
+        <span class="font-mono text-xs text-light-on-surface-variant uppercase">Annualized Won</span>
+        <span class="font-mono font-bold text-base text-light-secondary tabular-nums">€{{ "{:,.0f}".format(pipeline.won_annualized_eur) }}</span>
+      </div>
+      <div class="h-6 w-px bg-light-outline-variant"></div>
+      <div class="flex flex-col items-end">
+        <span class="font-mono text-xs text-light-on-surface-variant uppercase">Active Mandates</span>
+        <span class="font-mono font-bold text-base text-light-tertiary tabular-nums">{{ pipeline.active_deals_count }} Active</span>
+      </div>
+    </div>
+
+    <!-- Navigation Shortcuts -->
+    <div class="flex items-center gap-3">
+      <a href="/?user_id={{ active_user_id }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-mono text-xs font-semibold">
+        <span class="material-symbols-outlined text-[16px]">view_list</span>
+        <span>Radar Signal Feed</span>
+      </a>
+      <a href="/simulator?user_id={{ active_user_id }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-mono text-xs font-semibold">
+        <span class="material-symbols-outlined text-[16px]">calculate</span>
+        <span>Rate Simulator</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Kanban Board Area -->
+  <main class="flex-1 p-4 lg:p-8 flex flex-col gap-6 max-w-[1920px] mx-auto w-full">
+    
+    <!-- Candidate Context Ribbon -->
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-light-surface-container-lowest p-4 rounded-sm border border-light-outline-variant shadow-xs">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-[28px] text-light-primary">account_circle</span>
+        <div>
+          <h1 class="font-headline font-bold text-base md:text-lg leading-tight">{{ active_profile.name }}</h1>
+          <p class="font-body text-xs text-light-on-surface-variant">{{ active_profile.headline }} · Target: <b class="font-mono text-light-primary">€{{ "{:,.0f}".format(active_profile.target_day_rate_eur or 750) }}/day</b></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-mono text-xs text-light-on-surface-variant">Switch DNA:</span>
+        <select onchange="window.location.href='/pipeline?user_id=' + this.value" class="font-mono text-xs bg-light-surface-container-low border border-light-outline-variant rounded-xs px-2.5 py-1 text-light-on-surface">
+          {% for p in all_profiles %}
+          <option value="{{ p.user_id }}" {% if p.user_id == active_user_id %}selected{% endif %}>{{ p.name }} ({{ p.user_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Kanban Column Grid: mobile horizontal snap-scroll, desktop 5-col grid -->
+    <div class="flex lg:grid lg:grid-cols-5 gap-4 items-start overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-thin">
+      
+      <!-- Stage 1: Radar Hits / Discovered -->
+      <section class="flex flex-col bg-light-surface-container-low/70 border border-light-outline-variant rounded-sm overflow-hidden min-h-[550px] min-w-[280px] w-[85vw] sm:w-[320px] lg:w-auto snap-center shrink-0 lg:shrink">
+        <header class="p-3 bg-light-surface-container border-b border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant">radar</span>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider">Radar Hits</h2>
+          </div>
+          <span id="count-discovered" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface">
+            {{ pipeline.stages.discovered|length }}
+          </span>
+        </header>
+        <div id="list-discovered" class="p-2.5 flex flex-col gap-3 flex-1 overflow-y-auto max-h-[750px]">
+          {% for deal in pipeline.stages.discovered %}
+            {% include "deal_card.html" ignore missing %}
+            {% if not deal_card_rendered %}
+              <!-- Inline Card Template -->
+              <article id="card-{{ deal.posting_id }}" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-sm p-3 shadow-xs transition-all flex flex-col gap-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="font-mono text-[11px] font-bold text-light-secondary">{{ deal.fit_score or 50 }}% FIT</span>
+                  {% if deal.is_agency %}
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-xs">Agency</span>
+                  {% else %}
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xs">Direct</span>
+                  {% endif %}
+                </div>
+                <div>
+                  <h3 class="font-headline font-semibold text-xs leading-snug line-clamp-2 text-light-on-surface">{{ deal.title }}</h3>
+                  <p class="font-body text-[11px] text-light-on-surface-variant mt-0.5">{{ deal.company }} · <span class="font-mono font-medium text-light-primary">€{{ "{:,.0f}".format(deal.daily_rate_eur or 750) }}/d</span></p>
+                </div>
+                <!-- Leverage Badge -->
+                {% if deal.leverage and deal.leverage.urgency_badge %}
+                <div class="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-light-primary-container text-light-on-primary-container font-semibold truncate">
+                  {{ deal.leverage.urgency_badge }}
+                </div>
+                {% endif %}
+                <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                  <button onclick="inspectCadence('{{ deal.posting_id }}')" class="font-mono text-[10px] text-light-primary hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[13px]">send</span> Cadence
+                  </button>
+                  <button onclick="advanceStage('{{ deal.posting_id }}', 'shortlisted')" class="font-mono text-[10px] px-2 py-1 bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high rounded-xs">
+                    Shortlist &rarr;
+                  </button>
+                </div>
+              </article>
+            {% endif %}
+          {% else %}
+            <p class="font-mono text-xs text-light-on-surface-variant text-center py-8">No leads in queue</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Stage 2: Shortlisted -->
+      <section class="flex flex-col bg-light-surface-container-low/70 border border-light-outline-variant rounded-sm overflow-hidden min-h-[550px] min-w-[280px] w-[85vw] sm:w-[320px] lg:w-auto snap-center shrink-0 lg:shrink">
+        <header class="p-3 bg-light-surface-container border-b border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-primary">bookmark</span>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-light-primary">Shortlisted</h2>
+          </div>
+          <span id="count-shortlisted" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container">
+            {{ pipeline.stages.shortlisted|length }}
+          </span>
+        </header>
+        <div id="list-shortlisted" class="p-2.5 flex flex-col gap-3 flex-1 overflow-y-auto max-h-[750px]">
+          {% for deal in pipeline.stages.shortlisted %}
+            <article id="card-{{ deal.posting_id }}" class="bg-light-surface-container-lowest border border-light-primary/50 hover:border-light-primary rounded-sm p-3 shadow-xs transition-all flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold text-light-secondary">{{ deal.fit_score or 50 }}% FIT</span>
+                <span class="font-mono text-[10px] font-semibold text-light-primary">€{{ "{:,.0f}".format(deal.contract_value_eur) }} est.</span>
+              </div>
+              <div>
+                <h3 class="font-headline font-semibold text-xs leading-snug line-clamp-2 text-light-on-surface">{{ deal.title }}</h3>
+                <p class="font-body text-[11px] text-light-on-surface-variant mt-0.5">{{ deal.company }} · <span class="font-mono text-light-primary">€{{ "{:,.0f}".format(deal.daily_rate_eur or 750) }}/d</span></p>
+              </div>
+              {% if deal.leverage and deal.leverage.urgency_badge %}
+              <div class="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-light-tertiary-container text-light-tertiary font-semibold truncate">
+                {{ deal.leverage.urgency_badge }}
+              </div>
+              {% endif %}
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                <button onclick="inspectCadence('{{ deal.posting_id }}')" class="font-mono text-[10px] text-light-primary hover:underline flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[13px]">outgoing_mail</span> Strike Pack
+                </button>
+                <button onclick="advanceStage('{{ deal.posting_id }}', 'strike_dispatched')" class="font-mono text-[10px] px-2 py-1 bg-light-primary text-white hover:bg-light-on-primary-container rounded-xs">
+                  Dispatch &rarr;
+                </button>
+              </div>
+            </article>
+          {% else %}
+            <p class="font-mono text-xs text-light-on-surface-variant text-center py-8">No shortlisted leads</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Stage 3: Strike Dispatched -->
+      <section class="flex flex-col bg-light-surface-container-low/70 border border-light-outline-variant rounded-sm overflow-hidden min-h-[550px] min-w-[280px] w-[85vw] sm:w-[320px] lg:w-auto snap-center shrink-0 lg:shrink">
+        <header class="p-3 bg-light-surface-container border-b border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-tertiary">send</span>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-light-tertiary">Strike Sent</h2>
+          </div>
+          <span id="count-dispatched" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-light-tertiary-container text-light-tertiary">
+            {{ pipeline.stages.strike_dispatched|length }}
+          </span>
+        </header>
+        <div id="list-dispatched" class="p-2.5 flex flex-col gap-3 flex-1 overflow-y-auto max-h-[750px]">
+          {% for deal in pipeline.stages.strike_dispatched %}
+            <article id="card-{{ deal.posting_id }}" class="bg-light-surface-container-lowest border border-light-tertiary/40 rounded-sm p-3 shadow-xs transition-all flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold text-light-tertiary">In Cadence</span>
+                <span class="font-mono text-[10px] text-light-on-surface-variant">€{{ "{:,.0f}".format(deal.contract_value_eur) }}</span>
+              </div>
+              <div>
+                <h3 class="font-headline font-semibold text-xs leading-snug line-clamp-2 text-light-on-surface">{{ deal.title }}</h3>
+                <p class="font-body text-[11px] text-light-on-surface-variant mt-0.5">{{ deal.company }}</p>
+              </div>
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                <button onclick="inspectCadence('{{ deal.posting_id }}')" class="font-mono text-[10px] text-light-on-surface-variant hover:underline">
+                  Touch 2 & 3
+                </button>
+                <button onclick="advanceStage('{{ deal.posting_id }}', 'discovery_call')" class="font-mono text-[10px] px-2 py-1 bg-light-secondary text-white hover:bg-emerald-700 rounded-xs">
+                  Call Booked &rarr;
+                </button>
+              </div>
+            </article>
+          {% else %}
+            <p class="font-mono text-xs text-light-on-surface-variant text-center py-8">No strikes in flight</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Stage 4: Discovery Call / Interviewing -->
+      <section class="flex flex-col bg-light-surface-container-low/70 border border-light-outline-variant rounded-sm overflow-hidden min-h-[550px] min-w-[280px] w-[85vw] sm:w-[320px] lg:w-auto snap-center shrink-0 lg:shrink">
+        <header class="p-3 bg-light-surface-container border-b border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-secondary">forum</span>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-light-secondary">In Discussion</h2>
+          </div>
+          <span id="count-interviewing" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-light-secondary-container text-light-secondary">
+            {{ pipeline.stages.discovery_call|length }}
+          </span>
+        </header>
+        <div id="list-interviewing" class="p-2.5 flex flex-col gap-3 flex-1 overflow-y-auto max-h-[750px]">
+          {% for deal in pipeline.stages.discovery_call %}
+            <article id="card-{{ deal.posting_id }}" class="bg-light-surface-container-lowest border border-light-secondary/50 rounded-sm p-3 shadow-xs transition-all flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold text-light-secondary">Active Call</span>
+                <span class="font-mono text-[10px] font-bold text-light-primary">€{{ "{:,.0f}".format(deal.contract_value_eur) }}</span>
+              </div>
+              <div>
+                <h3 class="font-headline font-semibold text-xs leading-snug line-clamp-2 text-light-on-surface">{{ deal.title }}</h3>
+                <p class="font-body text-[11px] text-light-on-surface-variant mt-0.5">{{ deal.company }}</p>
+              </div>
+              <div class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+                <button onclick="openLogWonModal('{{ deal.posting_id }}', '{{ deal.daily_rate_eur or 750 }}')" class="font-mono text-[10px] px-2 py-1 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xs font-bold cursor-pointer">
+                  🎉 Mark Won
+                </button>
+                <button onclick="advanceStage('{{ deal.posting_id }}', 'ghosted')" class="font-mono text-[10px] text-rose-600 hover:underline cursor-pointer">
+                  Ghosted
+                </button>
+              </div>
+            </article>
+          {% else %}
+            <p class="font-mono text-xs text-light-on-surface-variant text-center py-8">No calls booked</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Stage 5: Won (Retainer Signed) -->
+      <section class="flex flex-col bg-emerald-50/40 border border-emerald-300 rounded-sm overflow-hidden min-h-[550px] min-w-[280px] w-[85vw] sm:w-[320px] lg:w-auto snap-center shrink-0 lg:shrink">
+        <header class="p-3 bg-emerald-100/80 border-b border-emerald-300 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-emerald-800">verified</span>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-900">Won Retainers</h2>
+          </div>
+          <span id="count-won" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+            {{ pipeline.stages.won|length }}
+          </span>
+        </header>
+        <div id="list-won" class="p-2.5 flex flex-col gap-3 flex-1 overflow-y-auto max-h-[750px]">
+          {% for deal in pipeline.stages.won %}
+            <article id="card-{{ deal.posting_id }}" class="bg-white border border-emerald-400 rounded-sm p-3 shadow-sm flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-xs uppercase">Contract Won</span>
+                <span class="font-mono text-xs font-bold text-emerald-700">€{{ "{:,.0f}".format(deal.contract_value_eur) }} / 6mo</span>
+              </div>
+              <h3 class="font-headline font-semibold text-xs leading-snug text-light-on-surface">{{ deal.title }}</h3>
+              <p class="font-body text-[11px] text-light-on-surface-variant">{{ deal.company }} · <span class="font-mono font-bold text-emerald-800">€{{ "{:,.0f}".format(deal.daily_rate_eur or 750) }}/d</span></p>
+            </article>
+          {% else %}
+            <div class="flex flex-col items-center justify-center py-8 gap-2">
+              <p class="font-mono text-xs text-emerald-700 text-center">No signed contracts yet</p>
+              <a href="/?user_id={{ active_user_id }}" class="font-mono text-[11px] px-2.5 py-1 bg-emerald-700 text-white rounded-xs font-semibold hover:bg-emerald-800 transition-colors">
+                Advance Active Mandates &rarr;
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- TACTILE TOAST NOTIFICATION -->
+  <div id="tactile-toast" class="fixed bottom-6 right-6 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2 flex items-center gap-3 px-4 py-3 rounded-xs border shadow-lg bg-light-surface-container-lowest border-light-outline-variant font-mono text-xs text-light-on-surface">
+    <span id="toast-icon" class="material-symbols-outlined text-[18px] text-light-primary">check_circle</span>
+    <span id="toast-message">Action confirmed</span>
+  </div>
+
+  <!-- LOG WON RETAINER MODAL -->
+  <div id="log-won-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="log-won-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-700">verified</span>
+          <h3 id="log-won-title" class="font-headline font-bold text-sm text-light-on-surface">Log Signed Retainer</h3>
+        </div>
+        <button onclick="closeLogWonModal()" class="material-symbols-outlined text-light-on-surface-variant hover:text-light-on-surface">close</button>
+      </div>
+      <div class="flex flex-col gap-3 font-mono text-xs">
+        <label for="won-rate-input" class="text-light-on-surface-variant">Confirmed B2B Daily Rate (€/day):</label>
+        <input type="number" id="won-rate-input" class="border border-light-outline-variant rounded-xs p-2.5 bg-light-surface font-bold text-sm text-light-on-surface" step="50" min="300" max="5000">
+        <p class="text-[11px] text-light-on-surface-variant">Logging this rate will automatically elevate your baseline radar threshold.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-light-outline-variant">
+        <button onclick="closeLogWonModal()" class="px-3 py-1.5 font-mono text-xs border border-light-outline-variant rounded-xs cursor-pointer">Cancel</button>
+        <button id="btn-confirm-won" onclick="confirmLogWon()" class="px-4 py-1.5 font-mono text-xs bg-emerald-700 text-white font-bold rounded-xs hover:bg-emerald-800 cursor-pointer">Confirm &amp; Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cadence & Strike Pack Modal Drawer -->
+  <div id="cadence-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 hidden">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <header class="p-4 border-b border-light-outline-variant flex items-center justify-between bg-light-surface-container-low">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-light-primary text-[22px]">outgoing_mail</span>
+          <h2 class="font-headline font-bold text-sm md:text-base">3-Touch Executive Strike Sequence</h2>
+        </div>
+        <button onclick="closeCadenceModal()" class="material-symbols-outlined text-light-on-surface-variant hover:text-light-on-surface">close</button>
+      </header>
+      
+      <div id="cadence-body" class="p-6 flex flex-col gap-6 overflow-y-auto text-xs font-body">
+        <div class="animate-pulse font-mono text-light-on-surface-variant">Loading 3-touch strike cadence...</div>
+      </div>
+
+      <footer class="p-4 border-t border-light-outline-variant bg-light-surface-container-low flex justify-end">
+        <button onclick="closeCadenceModal()" class="px-4 py-1.5 font-mono text-xs bg-light-surface-container text-light-on-surface rounded-xs border border-light-outline-variant">Close</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const activeUserId = "{{ active_user_id }}";
+    let pendingWonPostingId = null;
+
+    // Tactical Telemetry Tracker
+    window.telemetry = window.telemetry || {
+      track: function(eventName, properties) {
+        try {
+          fetch('/api/telemetry', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              event_name: eventName,
+              user_id: activeUserId,
+              properties: properties || {}
+            })
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    };
+
+    // Track pipeline view
+    telemetry.track('onboarding_step_completed', { step_name: 'pipeline_viewed' });
+
+    function showTactileToast(message, isError = false) {
+      const toast = document.getElementById('tactile-toast');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+      if (!toast || !msgEl) return;
+
+      msgEl.textContent = message;
+      iconEl.textContent = isError ? 'error' : 'check_circle';
+      iconEl.className = isError 
+        ? 'material-symbols-outlined text-[18px] text-rose-600' 
+        : 'material-symbols-outlined text-[18px] text-light-primary';
+
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 3200);
+    }
+
+    function openLogWonModal(postingId, currentRate) {
+      pendingWonPostingId = postingId;
+      const rateInput = document.getElementById('won-rate-input');
+      if (rateInput) rateInput.value = currentRate || 750;
+      const modal = document.getElementById('log-won-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeLogWonModal() {
+      const modal = document.getElementById('log-won-modal');
+      if (modal) modal.classList.add('hidden');
+      pendingWonPostingId = null;
+    }
+
+    async function confirmLogWon() {
+      if (!pendingWonPostingId) return;
+      const rateInput = document.getElementById('won-rate-input');
+      const finalRate = parseFloat(rateInput ? rateInput.value : 0) || 750;
+      const postingId = pendingWonPostingId;
+      closeLogWonModal();
+
+      await advanceStage(postingId, 'won', finalRate);
+    }
+
+    async function advanceStage(postingId, nextStage, actualRate = null) {
+      const cardEl = document.getElementById('card-' + postingId);
+      const stageMap = {
+        'discovered': 'list-discovered',
+        'shortlisted': 'list-shortlisted',
+        'strike_dispatched': 'list-dispatched',
+        'discovery_call': 'list-interviewing',
+        'won': 'list-won',
+        'ghosted': null
+      };
+
+      const targetListId = stageMap[nextStage];
+      const targetList = targetListId ? document.getElementById(targetListId) : null;
+      
+      // Optimistic DOM transfer
+      if (cardEl && targetList) {
+        targetList.prepend(cardEl);
+      } else if (cardEl && nextStage === 'ghosted') {
+        cardEl.remove();
+      }
+
+      showTactileToast(`Deal advanced to ${nextStage.replace('_', ' ')}`);
+
+      try {
+        const payload = {
+          user_id: activeUserId,
+          posting_id: postingId,
+          stage: nextStage
+        };
+        if (actualRate) {
+          payload.actual_rate_eur = actualRate;
+        }
+        const resp = await fetch('/api/pipeline/update-stage', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          showTactileToast('Failed to update stage on server', true);
+        }
+      } catch (err) {
+        console.error(err);
+        showTactileToast('Network error updating stage', true);
+      }
+    }
+
+    async function inspectCadence(postingId) {
+      const modal = document.getElementById('cadence-modal');
+      const body = document.getElementById('cadence-body');
+      modal.classList.remove('hidden');
+      body.innerHTML = '<div class="font-mono text-light-on-surface-variant">Generating personalized 3-touch strike pack...</div>';
+
+      try {
+        const resp = await fetch(`/api/cadence/${postingId}?user_id=${activeUserId}`);
+        const data = await resp.json();
+        const cad = data.cadence || {};
+
+        let html = '';
+        if (cad.touch_1_inmail) {
+          html += `
+            <div class="border border-light-outline-variant p-4 rounded-xs bg-light-surface-container-low">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono font-bold text-light-primary uppercase">Touch 1 · ${cad.touch_1_inmail.timing || 'Day 0'}</span>
+                <button onclick="navigator.clipboard.writeText(\`${cad.touch_1_inmail.body.replace(/`/g, '\\`')}\`); showTactileToast('Copied Day 0 strike to clipboard!');" class="font-mono text-[11px] text-light-primary hover:underline cursor-pointer">Copy Message</button>
+              </div>
+              <p class="font-bold mb-1">${cad.touch_1_inmail.title || ''}</p>
+              <pre class="font-body whitespace-pre-wrap text-[12px] text-light-on-surface-variant leading-relaxed bg-white p-3 border rounded-xs">${cad.touch_1_inmail.body || ''}</pre>
+            </div>
+          `;
+        }
+
+        if (cad.touch_2_diagnostic) {
+          html += `
+            <div class="border border-light-outline-variant p-4 rounded-xs bg-light-surface-container-low">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono font-bold text-light-tertiary uppercase">Touch 2 · ${cad.touch_2_diagnostic.timing || 'Day 3'}</span>
+                <button onclick="navigator.clipboard.writeText(\`${cad.touch_2_diagnostic.body.replace(/`/g, '\\`')}\`); showTactileToast('Copied Day 3 diagnostic to clipboard!');" class="font-mono text-[11px] text-light-primary hover:underline cursor-pointer">Copy Message</button>
+              </div>
+              <p class="font-bold mb-1">${cad.touch_2_diagnostic.title || ''}</p>
+              <pre class="font-body whitespace-pre-wrap text-[12px] text-light-on-surface-variant leading-relaxed bg-white p-3 border rounded-xs">${cad.touch_2_diagnostic.body || ''}</pre>
+            </div>
+          `;
+        }
+
+        if (cad.touch_3_proof) {
+          html += `
+            <div class="border border-light-outline-variant p-4 rounded-xs bg-light-surface-container-low">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono font-bold text-light-secondary uppercase">Touch 3 · ${cad.touch_3_proof.timing || 'Day 7'}</span>
+                <button onclick="navigator.clipboard.writeText(\`${cad.touch_3_proof.body.replace(/`/g, '\\`')}\`); showTactileToast('Copied Day 7 proof to clipboard!');" class="font-mono text-[11px] text-light-primary hover:underline cursor-pointer">Copy Message</button>
+              </div>
+              <p class="font-bold mb-1">${cad.touch_3_proof.title || ''}</p>
+              <pre class="font-body whitespace-pre-wrap text-[12px] text-light-on-surface-variant leading-relaxed bg-white p-3 border rounded-xs">${cad.touch_3_proof.body || ''}</pre>
+            </div>
+          `;
+        }
+
+        if (cad.agency_margin_shield) {
+          html += `
+            <div class="border border-amber-300 p-4 rounded-xs bg-amber-50/50">
+              <span class="font-mono font-bold text-amber-800 uppercase block mb-1">Agency Recruiter Margin Shield</span>
+              <pre class="font-body whitespace-pre-wrap text-[12px] text-amber-900 leading-relaxed">${cad.agency_margin_shield}</pre>
+            </div>
+          `;
+        }
+
+        body.innerHTML = html;
+      } catch (err) {
+        body.innerHTML = '<div class="text-rose-600 font-mono">Error generating cadence pack.</div>';
+      }
+    }
+
+    function closeCadenceModal() {
+      document.getElementById('cadence-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

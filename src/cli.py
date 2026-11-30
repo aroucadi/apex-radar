@@ -75,7 +75,7 @@ def list_leads(
     )
 
     if not leads:
-        console.print("[yellow]No contract leads found matching your criteria.[/yellow]")
+        console.print("[yellow]Zero contract leads match your current criteria. Run 'apex-radar sync' to ingest fresh postings.[/yellow]")
         return
 
     table = Table(title="Scored Remote Contract Opportunities", border_style="cyan")
@@ -124,7 +124,7 @@ def show(posting_id: str):
     db = Database()
     lead = db.get_lead(posting_id)
     if not lead:
-        console.print(f"[red]No lead found with ID: {posting_id}[/red]")
+        console.print(f"[red]Zero leads match ID: {posting_id}[/red]")
         return
 
     rate_eur = lead.get("daily_rate_eur")

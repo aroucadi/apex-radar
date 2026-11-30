@@ -437,8 +437,8 @@ class AutonomousMarketScout:
         eur_multiplier = float(knowledge.get("eur_rate", 1.0))
         local_base_rate = int(target_eur / max(eur_multiplier, 0.001))
         # Round nicely
-        step = 100 if local_base_rate < 10000 else 1000
-        rate_low = max(step, (local_base_rate // step) * step)
+        round_step = 100 if local_base_rate < 10000 else 1000
+        rate_low = max(round_step, (local_base_rate // round_step) * round_step)
         rate_high = int(rate_low * 1.25)
 
         # Build 3 tailored mandates

@@ -181,6 +181,33 @@ class RadarOrchestrator:
             # Extract skills using SpanBlankingMatcher
             extracted_skills = self.matcher.extract(f"{raw.title} {raw.full_text}")
 
+            # Compute Stage 5 Negotiation Leverage & Decision Maker Intelligence
+            from src.evaluator.leverage_scorer import NegotiationLeverageScorer
+            from src.evaluator.decision_maker import DecisionMakerIntelligence
+
+            leverage = NegotiationLeverageScorer.evaluate(
+                {
+                    "title": raw.title,
+                    "company": raw.company,
+                    "age_days": age_days,
+                    "is_agency": gate_res.is_agency,
+                    "agency_name": gate_res.agency_name,
+                    "skills_detected": extracted_skills,
+                    "daily_rate_eur": compensation.daily_rate_eur,
+                    "full_description": raw.full_text,
+                }
+            )
+            decision_maker = DecisionMakerIntelligence.identify_buyer(
+                {
+                    "title": raw.title,
+                    "company": raw.company,
+                    "is_agency": gate_res.is_agency,
+                    "agency_name": gate_res.agency_name,
+                    "industry_domain": gate_res.industry_domain,
+                    "full_description": raw.full_text,
+                }
+            )
+
             # Create lead
             lead = ContractLead(
                 posting_id=posting_id,
@@ -206,6 +233,8 @@ class RadarOrchestrator:
                 skills_detected=extracted_skills,
                 is_agency=gate_res.is_agency,
                 agency_name=gate_res.agency_name,
+                leverage=leverage.model_dump(),
+                decision_maker=decision_maker.model_dump(),
                 status=status,
             )
 
@@ -214,6 +243,10 @@ class RadarOrchestrator:
 
             # Semantic evaluation
             evaluation = self.evaluator.evaluate(lead)
+            if not evaluation.leverage:
+                evaluation.leverage = leverage
+            if not evaluation.decision_maker:
+                evaluation.decision_maker = decision_maker
             self.db.save_evaluation(evaluation)
 
             if evaluation.tier == "Tier-A":

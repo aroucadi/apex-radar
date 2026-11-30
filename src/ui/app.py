@@ -11,7 +11,6 @@ if str(BASE_DIR) not in sys.path:
 
 from fastapi import FastAPI, Query, HTTPException, Body, File, UploadFile, Form
 from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.requests import Request
 
@@ -19,8 +18,6 @@ from src.pipeline.orchestrator import RadarOrchestrator
 from src.storage.database import Database
 from src.evaluator.proposal_generator import StrikeProposalGenerator
 from src.evaluator.cv_parser import CVParser
-from src.evaluator.dynamic_scorer import DynamicScorer
-from src.models.user_profile import UserProfile
 
 app = FastAPI(
     title="Apex Radar · Multi-Tenant Opportunity Terminal",
@@ -477,7 +474,7 @@ async def api_user_update_lead_status(user_id: str, posting_id: str, payload: di
     status = payload.get("status", "active")
     db = Database()
     success = db.update_user_lead_status(user_id, posting_id, status)
-    return {"status": "ok", "user_id": user_id, "posting_id": posting_id, "new_status": status}
+    return {"status": "ok", "user_id": user_id, "posting_id": posting_id, "new_status": status, "success": success}
 
 
 # ---------------- Backward Compatible Endpoints ----------------

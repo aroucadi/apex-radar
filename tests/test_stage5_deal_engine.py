@@ -11,7 +11,6 @@ Verifies:
 7. FastAPI Routes (/pipeline, /api/pipeline/update-stage, /api/cadence/{id}, /api/user-pipeline/{user_id}).
 """
 
-import pytest
 from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 

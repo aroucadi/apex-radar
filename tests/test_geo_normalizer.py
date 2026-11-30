@@ -93,6 +93,7 @@ def test_dynamic_geo_registry_registration(tmp_path):
 
     # Initially unknown town
     res_before = normalizer.normalize("Zug-Baar, Switzerland")
+    assert res_before.city != "Zug"
     # Register dynamic alias
     normalizer.register_city_alias("zug-baar", "Zug", "Switzerland", "switzerland")
 
@@ -100,3 +101,10 @@ def test_dynamic_geo_registry_registration(tmp_path):
     assert res_after.city == "Zug"
     assert res_after.country == "Switzerland"
     assert res_after.region == "switzerland"
+
+
+def test_normalize_geo_convenience_function():
+    """Verify module-level normalize_geo helper function."""
+    res = normalize_geo("Geneva, Switzerland")
+    assert res.city == "Geneva"
+    assert res.country == "Switzerland"

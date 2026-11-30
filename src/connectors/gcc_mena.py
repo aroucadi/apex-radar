@@ -7,10 +7,8 @@ Qatar, and GCC/MENA remote tech advisory and delivery leadership mandates.
 import hashlib
 import json
 import logging
-import re
 from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
-from bs4 import BeautifulSoup
 
 from src.connectors.base import BaseConnector
 from src.models.lead import RawPosting

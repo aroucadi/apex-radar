@@ -119,7 +119,7 @@ class RuleBasedEvaluator:
         # Persona identification
         best_persona = "AI Delivery Lead"
         max_matches = -1
-        for persona_key, p_data in TARGET_PERSONAS.items():
+        for p_data in TARGET_PERSONAS.values():
             matches = sum(1 for kw in p_data["keywords"] if re.search(r"\b" + re.escape(kw) + r"\b", text))
             if matches > max_matches:
                 max_matches = matches

@@ -9,10 +9,7 @@ Pre-filters for high-yield contractor, freelance, interim, and advisory keywords
 with built-in response caching, backoff, and mock fallback when credentials are absent.
 """
 
-import json
 import logging
-import re
-import time
 from datetime import datetime, timezone
 from typing import Any
 

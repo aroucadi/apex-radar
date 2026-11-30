@@ -1,7 +1,6 @@
 """Multi-tenant User Profile and Workspace Data Models."""
 
 from datetime import datetime, timezone
-from typing import Any
 from pydantic import BaseModel, Field
 
 

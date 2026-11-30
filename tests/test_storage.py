@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from src.models.lead import Compensation, ContractLead, RawPosting
-from src.models.evaluation import MatchEvaluation, TelegramAlert, SyncRunReport
+from src.models.lead import Compensation, ContractLead
+from src.models.evaluation import MatchEvaluation, TelegramAlert
 from src.storage.database import Database
 
 
@@ -54,6 +54,8 @@ def test_save_and_retrieve_lead(temp_db):
 
     is_new = temp_db.save_lead(lead)
     assert is_new is True
+    assert temp_db.lead_exists("hash_test_123") is True
+    assert temp_db.lead_exists("non_existent_id") is False
 
     # Re-saving should update, not insert duplicate
     is_new_again = temp_db.save_lead(lead)

@@ -48,3 +48,10 @@ def test_dynamic_role_learning_and_registration(tmp_path):
     res = classifier.classify("Lead Quantum Computing Architect", "Working with Qiskit and quantum circuits.")
     assert res.role_specialization == "quantum_computing_lead"
     assert res.role_family == "Emerging Tech"
+
+
+def test_classify_role_convenience_function():
+    """Verify module-level classify_role helper function."""
+    res = classify_role("Senior GenAI & LLM Solutions Engineer", "Deploying agentic RAG workflows.")
+    assert res.role_specialization == "genai_llm"
+    assert res.role_family == "AI & GenAI"

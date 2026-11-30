@@ -7,10 +7,8 @@ and European Pan-Continental IT contracts (TJM €700 - €1,200/day).
 import hashlib
 import json
 import logging
-import re
 from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
-from bs4 import BeautifulSoup
 
 from src.connectors.base import BaseConnector
 from src.models.lead import RawPosting

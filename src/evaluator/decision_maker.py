@@ -21,14 +21,12 @@ class DecisionMakerIntelligence:
             company = str(lead.get("company", "Company")).strip()
             is_agency = bool(lead.get("is_agency", False))
             agency_name = str(lead.get("agency_name") or "Staffing Firm").strip()
-            industry = str(lead.get("industry_domain", "General")).lower()
             full_text = f"{title} {lead.get('full_description', '')}".lower()
         else:
             title = str(lead.title).lower()
             company = str(lead.company).strip()
             is_agency = bool(lead.is_agency)
             agency_name = str(lead.agency_name or "Staffing Firm").strip()
-            industry = str(lead.industry_domain).lower()
             full_text = f"{title} {lead.full_description}".lower()
 
         clean_company = company.replace('"', '').replace("'", "")

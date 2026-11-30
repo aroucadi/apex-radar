@@ -34,7 +34,6 @@ class NegotiationLeverageScorer:
             is_agency = bool(lead.get("is_agency", False))
             agency_name = lead.get("agency_name")
             skills = [str(s).lower() for s in (lead.get("skills_detected") or [])]
-            company = str(lead.get("company", "Company"))
             daily_rate = float(lead.get("daily_rate_eur") or 0.0)
             full_text = f"{lead.get('title', '')} {lead.get('full_description', '')}".lower()
         else:
@@ -42,7 +41,6 @@ class NegotiationLeverageScorer:
             is_agency = bool(lead.is_agency)
             agency_name = lead.agency_name
             skills = [str(s).lower() for s in (lead.skills_detected or [])]
-            company = str(lead.company)
             daily_rate = float(lead.compensation.daily_rate_eur or 0.0)
             full_text = f"{lead.title} {lead.full_description}".lower()
 

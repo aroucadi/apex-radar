@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 from src.evaluator.cv_parser import CVParser
 from src.evaluator.dynamic_scorer import DynamicScorer
 from src.models.lead import Compensation, ContractLead
-from src.models.user_profile import TargetPersona, UserProfile
 from src.storage.database import Database
 from src.ui.app import app
 

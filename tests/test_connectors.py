@@ -1,6 +1,5 @@
 """Unit tests for connectors."""
 
-import json
 from src.connectors.switzerland_dach import SwitzerlandDACHConnector
 from src.connectors.europe_uk import EuropeUKConnector
 from src.connectors.gcc_mena import GCCMenaConnector

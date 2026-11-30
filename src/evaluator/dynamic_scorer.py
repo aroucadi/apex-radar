@@ -1,7 +1,6 @@
 """Dynamic Profile Scorer & Proposal Synthesizer for Multi-Tenant Contracts & Jobs."""
 
 import hashlib
-import re
 from typing import Any
 from src.config import settings
 from src.models.evaluation import MatchEvaluation
@@ -64,7 +63,7 @@ class DynamicScorer:
         # 2. Persona / Target Role Match
         best_persona = self.profile.headline
         max_kw_hits = -1
-        for p_name, p_data in self.profile.target_personas.items():
+        for p_data in self.profile.target_personas.values():
             hits = len(self.matcher.match_competencies(p_data.keywords, text))
             if hits > max_kw_hits:
                 max_kw_hits = hits

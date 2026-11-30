@@ -1,4 +1,4 @@
-"""Rich CLI interface for Remote AI Contract Radar."""
+"""Rich CLI interface for Apex Radar."""
 
 import sys
 from pathlib import Path
@@ -21,8 +21,8 @@ from src.pipeline.orchestrator import RadarOrchestrator
 from src.storage.database import Database
 
 app = typer.Typer(
-    name="radar",
-    help="Remote AI Contract Radar: High-Ticket Contract Opportunity Engine for Europe, MENA & Global Tech.",
+    name="apex",
+    help="Apex Radar: High-Ticket Contract Opportunity Engine for Europe, MENA & Global Tech.",
     add_completion=False,
 )
 console = Console()
@@ -34,7 +34,7 @@ def scan(
     region: str = typer.Option("all", "--region", help="Filter connectors: all, europe_uk, gcc_mena, global_remote"),
 ):
     """Run full radar scan across Europe/UK, GCC/MENA, and Global tech feeds."""
-    console.print(Panel.fit("[bold cyan]Remote AI Contract Radar[/bold cyan] - Starting Multi-Region Ingestion & Evaluation", border_style="cyan"))
+    console.print(Panel.fit("[bold cyan]Apex Radar[/bold cyan] - Starting Multi-Region Ingestion & Evaluation", border_style="cyan"))
 
     orchestrator = RadarOrchestrator()
     region_arg = None if region == "all" else region
@@ -152,7 +152,7 @@ def stats():
     db = Database()
     st = db.get_stats()
 
-    table = Table(title="Remote AI Contract Radar - Portfolio Telemetry", border_style="cyan")
+    table = Table(title="Apex Radar - Portfolio Telemetry", border_style="cyan")
     table.add_column("Category", style="bold cyan")
     table.add_column("Metric", style="bold white")
 

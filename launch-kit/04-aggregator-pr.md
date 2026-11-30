@@ -4,7 +4,7 @@
 **Target File**: `README.md` under `# Developer & Career Tools`
 
 ```markdown
-- [Apex Radar](https://github.com/<owner>/remote-ai-contract-radar) - Autonomous intelligence engine for high-ticket remote contracts (€700–€2,000/day), featuring direct ATS feed ingestion (Greenhouse, Lever, Ashby), DOM-free content extraction, and dynamic 4-part strike pack generation.
+- [Apex Radar](https://github.com/aroucadi/apex-radar) - Autonomous intelligence engine for high-ticket remote contracts (€700–€2,000/day), featuring direct ATS feed ingestion (Greenhouse, Lever, Ashby), DOM-free content extraction, and dynamic 4-part strike pack generation.
 ```
 
 ---
@@ -13,7 +13,7 @@
 **Target File**: `README.md` under `# Web Scraping & Crawling` or `# Business Intelligence`
 
 ```markdown
-- [Apex Radar](https://github.com/<owner>/remote-ai-contract-radar) - High-ticket contract and mandate intelligence engine built with FastAPI, SQLite WAL mode, and direct ATS JSON ingestion.
+- [Apex Radar](https://github.com/aroucadi/apex-radar) - High-ticket contract and mandate intelligence engine built with FastAPI, SQLite WAL mode, and direct ATS JSON ingestion.
 ```
 
 ---
@@ -22,5 +22,5 @@
 **Target File**: `README.md` under `# Job Discovery & Automation`
 
 ```markdown
-- [Apex Radar](https://github.com/<owner>/remote-ai-contract-radar) - Open-source mandate radar for senior freelancers and fractional consultants targeting €700–€2,000/day contracts across Switzerland, UK, Europe, and Remote.
+- [Apex Radar](https://github.com/aroucadi/apex-radar) - Open-source mandate radar for senior freelancers and fractional consultants targeting €700–€2,000/day contracts across Switzerland, UK, Europe, and Remote.
 ```

@@ -1,4 +1,4 @@
-"""Configuration management for Remote AI Contract Radar."""
+"""Configuration management for Apex Radar."""
 
 import os
 from pathlib import Path

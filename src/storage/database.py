@@ -1,4 +1,4 @@
-"""SQLite persistence layer for Remote AI Contract Radar."""
+"""SQLite persistence layer for Apex Radar."""
 
 import json
 import sqlite3
@@ -12,7 +12,7 @@ from src.models.evaluation import MatchEvaluation, TelegramAlert, SyncRunReport
 
 
 class Database:
-    """Persistence client for Remote AI Contract Radar (SQLite or Firestore)."""
+    """Persistence client for Apex Radar (SQLite or Firestore)."""
 
     def __new__(cls, *args, **kwargs):
         if settings.storage_backend == "firestore":

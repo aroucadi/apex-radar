@@ -10,7 +10,7 @@ client = TestClient(app)
 def test_dashboard_html_render():
     response = client.get("/")
     assert response.status_code == 200
-    assert "Remote AI Contract Radar" in response.text
+    assert "Apex Radar" in response.text
     assert "Alaa Eddine Roucadi" in response.text
     assert "Apex Terminal" in response.text
     # Verify in-situ drawers and strategic narrative lenses

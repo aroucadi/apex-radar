@@ -47,6 +47,6 @@ A few weeks ago, I decided to build a proper engineering solution to automate th
 - Full text DOM-free extraction works great on 95% of company job portals, but SPAs with zero server-side rendering still benefit from pasting the raw text directly into the probe modal.
 
 The repo is completely open source:
-👉 **GitHub**: https://github.com/<owner>/remote-ai-contract-radar
+👉 **GitHub**: https://github.com/aroucadi/apex-radar
 
 I'd love to hear your thoughts on contract rate normalization or features that would make your mandate search faster.

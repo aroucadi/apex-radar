@@ -13,7 +13,7 @@ def test_cli_help():
     """Verify top-level help exits cleanly."""
     res = runner.invoke(app, ["--help"])
     assert res.exit_code == 0
-    assert "Remote AI Contract Radar" in res.output
+    assert "Apex Radar" in res.output
 
 
 def test_scan_options_support_dry_run_and_no_dry_run():

@@ -39,4 +39,4 @@ Built with Python 3.11, FastAPI, Pydantic v2, and SQLite (WAL mode).
 - MIT Licensed
 - 60-second install: `git clone ... && py -m src.cli serve`
 
-Code & Docs: https://github.com/<owner>/remote-ai-contract-radar
+Code & Docs: https://github.com/aroucadi/apex-radar

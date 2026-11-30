@@ -10,8 +10,8 @@ Apex Radar is engineered with high standards of reliability: zero dead code, det
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/your-org/remote-ai-contract-radar.git
-cd remote-ai-contract-radar
+git clone https://github.com/aroucadi/apex-radar.git
+cd apex-radar
 
 # 2. Set up virtual environment
 python -m venv .venv

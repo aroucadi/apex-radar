@@ -31,13 +31,13 @@ Get Apex Radar running locally with a single copy-paste command:
 
 ### Option A: Local Python Environment
 ```bash
-git clone https://github.com/apex-radar/apex-radar.git && cd apex-radar && pip install -r requirements.txt && py -m src.cli serve --port 8080
+git clone https://github.com/aroucadi/apex-radar.git && cd apex-radar && pip install -e . && apex serve --port 8080
 ```
 Open [http://localhost:8080](http://localhost:8080) to access the interactive Cockpit.
 
 ### Option B: Docker Container
 ```bash
-docker run -d -p 8080:8080 -e STORAGE_BACKEND=sqlite ghcr.io/apex-radar/apex-radar:latest
+docker run -d -p 8080:8080 -e STORAGE_BACKEND=sqlite ghcr.io/aroucadi/apex-radar:latest
 ```
 
 ---

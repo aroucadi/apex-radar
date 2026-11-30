@@ -4,7 +4,7 @@
 `Show HN: Apex Radar – Autonomous AI engine for high-ticket remote contracts`
 
 ## Submission URL
-`https://github.com/<owner>/remote-ai-contract-radar`
+`https://github.com/aroucadi/apex-radar`
 
 ## First Comment (Post Immediately After Submitting)
 
@@ -43,6 +43,6 @@ Instead of spending 10+ hours a week manually checking portals or wrestling with
 - While the DOM-free extractor works across 95% of corporate career pages, heavily JavaScript-rendered single-page apps (SPAs) without pre-rendered HTML still require passing raw text or using headless fetchers.
 
 The project is completely open source under the MIT License:
-GitHub: https://github.com/<owner>/remote-ai-contract-radar
+GitHub: https://github.com/aroucadi/apex-radar
 
 Would love feedback on rate normalization, additional regional ATS feeds, or pitch pack calibration!

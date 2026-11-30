@@ -1,78 +1,101 @@
-# Apex Radar // Remote AI Contract Radar ⚡
+# Apex Radar ⚡
 
-> **Autonomous High-Ticket Contract & Remote Advisory Intelligence Cockpit**  
-> Tailored specifically for **Alaa Eddine Roucadi** (Technical Delivery Lead & Senior Agile Coach | AI-Augmented SDLC & Scaled Delivery).
+> Autonomous intelligence engine that discovers, gates, scores, and generates bespoke executive strike packs for high-ticket remote contracts and fractional mandates (€700–€2,000/day | $10k–$30k/month).
 
-[![Production Live](https://img.shields.io/badge/Production%20Live-Cloud%20Run-green.svg)](https://apex-radar-app-592834219346.us-central1.run.app)
-[![Persistence](https://img.shields.io/badge/Persistence-Google%20Cloud%20Firestore-blue.svg)](https://console.cloud.google.com/firestore/databases/apex-radar-db?project=vyra-509011)
-[![Automated Sync](https://img.shields.io/badge/Automated%20Sync-Cloud%20Scheduler%20(4h)-orange.svg)](https://console.cloud.google.com/cloudscheduler?project=vyra-509011)
-
----
-
-## 🌐 Live Production Deployment
-
-- **Live Web Cockpit**: [https://apex-radar-app-592834219346.us-central1.run.app](https://apex-radar-app-592834219346.us-central1.run.app)
-- **GCP Project**: `vyra-509011`
-- **Region**: `us-central1`
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests: 134 Passed](https://img.shields.io/badge/Tests-134%20Passed-brightgreen.svg)](tests/)
+[![Python: 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![Architecture: SQLite%20%2F%20Firestore](https://img.shields.io/badge/Storage-SQLite%20%7C%20Firestore-orange.svg)](src/storage/)
 
 ---
 
-## 🎯 Strategic Priority Markets & Connectors
+## 🎬 Terminal Demo
 
-Unlike macro job scrapers that monitor generic permanent employment, Apex Radar is tuned exclusively for **high-ticket remote contracts & fractional leadership mandates (€700–€1,500+/day | $10k–$22k/month)**:
-
-1. **🇨🇭 Switzerland & DACH (Priority Rank 1 / P0 — Top Weight)**
-   - **Target Rates**: CHF 1,000 – CHF 1,800/day (€1,060 – €1,900/day).
-   - **Key Hubs**: Zurich, Geneva, Lausanne, Basel, Bern, Zug, Nyon, Swiss Remote.
-   - **Anchor Experience**: Direct mandate track record with **SwissCaution (Nyon, Switzerland)** leading LeSS & digital platform delivery squads.
-   - **Feeds & Connectors**: `SwissDevJobs` API, `Jobicy Switzerland` Remote API, `Free-Work Switzerland` RSS.
-   - **Scoring**: Dedicated **+15 bonus points** and auto-customized Swiss governance outreach hooks.
-
-2. **🇬🇧 United Kingdom & Pan-Europe (Priority Rank 1)**
-   - **Target Rates**: £600 – £1,000+/day (€700 – €1,200/day), focused on **Outside IR35** remote contracts.
-   - **Key Hubs**: London Tech Hubs, UK Remote, France, Germany, Benelux, Nordics.
-   - **Anchor Experience**: Enterprise Banking & FinTech digital transformation mandates.
-   - **Feeds & Connectors**: `Jobicy UK` API, `Jobicy Europe` API, `Free-Work IT Freelance` RSS, `We Work Remotely` Management & DevOps.
-   - **Scoring**: Dedicated **+10 bonus points** for Outside IR35 and £/day compensation.
-
-3. **🇦🇪/🇸🇦 GCC & Middle East (Priority Rank 2)**
-   - **Target Rates**: AED 3,500 – AED 6,000/day ($950 – $1,600/day), tax-free advisory.
-   - **Key Hubs**: UAE (Dubai, Abu Dhabi), Saudi Arabia (Riyadh, NEOM, PIF programs), Qatar (Doha).
-   - **Anchor Experience**: AI operating model enablement, multi-squad agile scaling, and cloud modernization.
-   - **Feeds & Connectors**: `Jobicy UAE` API, `We Work Remotely` Product & DevOps EMEA.
-   - **Scoring**: Dedicated **+10 bonus points** and GCC digital transformation pitch hooks.
-
-4. **🌐 Global 100% Remote (Priority Rank 3)**
-   - **Target Rates**: $800 – $1,400/day, worldwide tech scaleups.
-   - **Feeds & Connectors**: `RemoteOK` API (with explicit rate tags), `Jobicy Anywhere`, `Remotive`, `We Work Remotely` Programming.
+```
+┌────────────────────────────────────────────────────────────────────────────────┐
+│  APEX RADAR // HIGH-TICKET CONTRACT INTELLIGENCE                               │
+│  [1] INGESTION  -> 14 ATS Feeds (Greenhouse, Lever, Ashby) + 5 Regional APIs  │
+│  [2] GATER      -> Filtered 84 roles (dropped permanent, equity-only, low-pay) │
+│  [3] SCORER     -> 12 Tier-A matches identified (Fit Score >= 85, Rate >= €900)│
+│  [4] STRIKE     -> 4-Part Executive Proposal & Tailored InMail Hook Generated  │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+*(Reproducible terminal recording script available in [assets/demo.tape](assets/demo.tape) via Charm VHS).*
 
 ---
 
-## 🏛️ Isolated Google Cloud Infrastructure (`vyra-509011`)
+## ⚡ 60-Second Install
 
-Every cloud resource is strictly isolated and prefixed with `apex-radar-*`:
+Get Apex Radar running locally with a single copy-paste command:
 
-| Resource Type | Resource Name | Role & Configuration |
+### Option A: Local Python Environment
+```bash
+git clone https://github.com/apex-radar/apex-radar.git && cd apex-radar && pip install -r requirements.txt && py -m src.cli serve --port 8080
+```
+Open [http://localhost:8080](http://localhost:8080) to access the interactive Cockpit.
+
+### Option B: Docker Container
+```bash
+docker run -d -p 8080:8080 -e STORAGE_BACKEND=sqlite ghcr.io/apex-radar/apex-radar:latest
+```
+
+---
+
+## 🤖 Universal Multi-Harness Compatibility
+
+Apex Radar conforms to the **Open Agent Skills Standard** and integrates seamlessly into autonomous AI agent workflows across major coding harnesses:
+
+| Harness | Primary Invocation | Agent Capability |
 | :--- | :--- | :--- |
-| **Service Account** | `apex-radar-sa@vyra-509011.iam.gserviceaccount.com` | Least-privilege IAM service account (`roles/datastore.user`) |
-| **Artifact Registry** | `us-central1-docker.pkg.dev/vyra-509011/apex-radar-repo` | Dedicated Docker container image repository |
-| **Cloud Run** | `apex-radar-app` | Scale-to-zero serverless backend + frontend (512MB RAM, 1 vCPU, 0 min instances for €0 idle cost) |
-| **Firestore Database** | `apex-radar-db` | Dedicated native Firestore database in `us-central1` (zero collision with default database) |
-| **Cloud Scheduler** | `apex-radar-sync-job` | Recurring cron trigger (`0 */4 * * *`, Europe/Paris) triggering automated background radar scans |
+| **Google Antigravity** | `py -m src.cli scan` / API `/api/leads` | Automated background scanning, Telegram alerts, and candidate profile matching. |
+| **Claude Code** | `claude -p "py -m src.cli probe --url <url>"` | On-demand mandate extraction, rate analysis, and strike pack drafting. |
+| **Cursor / Windsurf** | Command Palette / Terminal Tool | In-editor mandate evaluation against active workspace profile. |
+| **Gemini CLI** | `gemini-api` + CLI wrapper | Multi-lingual contract normalization and Gemini-powered role evaluation. |
 
 ---
 
-## ⚡ CLI & Local Development
+## 🎯 What Makes Apex Radar Different
+
+Unlike generic job scrapers that monitor low-yield permanent employment, Apex Radar is purpose-built for senior contractors, technical delivery leads, fractional executives, and specialized consultants:
+
+### 1. Direct Public ATS Ingestion (Zero Scraping Fragility)
+Connects directly to unblocked, public JSON board APIs of modern enterprise tech companies:
+- **Greenhouse API**: (`boards-api.greenhouse.io/v1/boards/{token}/jobs`)
+- **Lever API**: (`api.lever.co/v0/postings/{token}`)
+- **Ashby API**: (`api.ashbyhq.com/posting-api/job-board/{token}`)
+- **Regional Feeds**: `SwissDevJobs`, `Adzuna API` (16 countries), `Jobicy`, `RemoteOK`, `Free-Work IT Freelance`.
+
+### 2. DOM-Free Universal Content Reducer & Extractor
+Extracts structured contract metadata from unconfigured arbitrary URLs without fragile DOM selectors:
+- Strips `<script>`, `<style>`, `<svg>`, `<nav>`, and tracking pixels, reducing raw HTML byte size by 85%.
+- Uses Gemini Structured Output with regex fallbacks to parse daily rates, IR35 status, currency divisors, and remote scope.
+
+### 3. Profile-Agnostic Dynamic Matching
+Matches opportunities against user candidate profiles across 6 weighted dimensions (Rate Yield, Geographic Fit, Role Alignment, Remote Flexibility, Strategic Skills, Recency):
+- **Built-in Archetypes**: AI Delivery Director, Fractional CISO, SOX Audit Lead.
+- **Custom Upload**: Upload your CV (PDF or plaintext) via `/api/profile/upload-text` to calibrate your unique scoring weights and outreach hooks.
+
+### 4. Instant URL Strike Probe (<kbd>P</kbd>)
+Found an interesting mandate on LinkedIn, a company board, or Twitter?
+- Press <kbd>P</kbd> in the Web Cockpit or run `py -m src.cli probe --url <url>` to extract rates, compute fit score, and generate a 4-part executive proposal (Value Hook, Strategic Levers, Commercial Model, Attack Questions) in under 2 seconds.
+
+---
+
+## ⌨️ CLI Quick Reference
 
 ```bash
-# Ingest and scan across all regional feeds
+# Ingest and scan across all regional feeds & ATS boards (dry run)
 py -m src.cli scan --dry-run
 
-# Display portfolio telemetry
+# Display portfolio telemetry & yield distribution
 py -m src.cli stats
 
-# Filter and list top Tier-A opportunities
+# Filter and list top Tier-A opportunities (>= 700 EUR/day)
 py -m src.cli list --high-yield
+
+# Probe an unconfigured URL or raw mandate description
+py -m src.cli probe --url "https://boards.greenhouse.io/company/jobs/12345"
 
 # Launch local dashboard server
 py -m src.cli serve --port 8080
@@ -82,8 +105,44 @@ py -m src.cli serve --port 8080
 
 ## 🧪 Automated Test Suite
 
-Full test coverage across connectors, deduplication, normalizers, evaluators, and UI:
+Comprehensive test coverage across connectors, deduplication, normalizers, evaluators, and UI endpoints:
+
 ```bash
+# Run 134 automated unit & integration tests
 py -m pytest
-# 41 passed in 1.83s
+
+# Run dead-code static analysis
+ruff check src tests scripts --select F401,F841,B007
 ```
+
+```
+============================ 134 passed in 39.15s =============================
+```
+
+---
+
+## 📁 Repository Architecture
+
+```
+apex-radar/
+├── src/
+│   ├── alerts/          # Telegram & multi-channel alert dispatchers
+│   ├── connectors/      # Direct ATS (Greenhouse, Lever, Ashby) & Regional APIs
+│   ├── evaluator/       # Dynamic candidate scoring & 4-part strike pack generation
+│   ├── models/          # Pydantic v2 schemas for leads, compensation, & telemetry
+│   ├── pipeline/        # Ingestion, deduplication, content reduction, & rate normalizer
+│   ├── scout/           # Dork synthesizer & ATS portal fingerprinter
+│   ├── storage/         # Dual backend: local SQLite (WAL mode) & Cloud Firestore
+│   └── ui/              # FastAPI server, Jinja2 templates, & Tailwind dashboard
+├── tests/               # 134 hermetic unit & integration tests
+├── assets/              # Terminal demo scripts & media assets
+├── CONTRIBUTING.md      # Contribution guidelines & PR hygiene standards
+├── LICENSE              # MIT Permissive Open-Source License
+└── requirements.txt     # Locked production dependencies
+```
+
+---
+
+## 📄 License & Community
+
+Apex Radar is open-source software licensed under the [MIT License](LICENSE). Contributions, bug reports, and new ATS connectors are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.

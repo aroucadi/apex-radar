@@ -22,8 +22,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ /app/src/
 COPY data/ /app/data/
 
-# Default environment configurations for GCP
-ENV STORAGE_BACKEND=firestore
+# Default environment configurations (SQLite for local zero-config, override with firestore for GCP)
+ENV STORAGE_BACKEND=sqlite
 ENV FIRESTORE_DATABASE=apex-radar-db
 ENV GCP_PROJECT_ID=vyra-509011
 

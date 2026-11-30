@@ -204,12 +204,25 @@ def test_telemetry_persistence():
 
 def test_api_scan_async_nonblocking():
     """Verify POST /api/scan runs asynchronously without blocking event loop."""
-    res = client.post("/api/scan?dry_run=true")
-    assert res.status_code == 200
-    data = res.json()
-    assert data["status"] == "completed"
-    assert "report" in data
-    assert "run_id" in data["report"]
+    from unittest.mock import patch
+    from datetime import datetime, timezone
+    from src.pipeline.orchestrator import SyncRunReport
+
+    mock_report = SyncRunReport(
+        run_id="run_mock_20261130_000000",
+        started_at=datetime.now(timezone.utc),
+        status="success",
+        total_ingested=12,
+        total_gated=5,
+        total_evaluated=4,
+    )
+    with patch("src.ui.app.RadarOrchestrator.run_sync", return_value=mock_report):
+        res = client.post("/api/scan?dry_run=true")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "completed"
+        assert "report" in data
+        assert "run_id" in data["report"]
 
 
 def test_upload_cv_text_endpoint():

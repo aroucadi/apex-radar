@@ -1,0 +1,23 @@
+name: "💡 Feature or Connector Request"
+description: "Suggest a new ATS job board, regional currency, or pipeline capability"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We actively welcome suggestions for new enterprise ATS boards, regional feeds, and scoring improvements.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Feature or Connector Description"
+      description: "What new capability or job board feed would you like to see?"
+      placeholder: "Support for Workday or SmartRecruiters public JSON feeds..."
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: "Value & Use Case"
+      description: "Why would this benefit high-ticket contractors and consultants?"
+    validations:
+      required: true

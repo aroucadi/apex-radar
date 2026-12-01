@@ -1,0 +1,38 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Caches and environments
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+venv/
+env/
+.venv/
+
+# Local database, cache, and evaluation artifacts
+data/
+reports/
+.claude/
+*.log
+*.sqlite
+*.db
+
+# Temporary planning, audit, and scratch files
+*PLAN*.md
+*AUDIT*.md
+*REPORT*.md
+*.tmp
+*.bak
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

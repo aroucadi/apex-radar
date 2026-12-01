@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="100%" height="100%" style="background: transparent; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#181825"/>
+      <stop offset="100%" stop-color="#11111b"/>
+    </linearGradient>
+
+    <!-- Header Gradient -->
+    <linearGradient id="header-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e1e2e"/>
+      <stop offset="100%" stop-color="#24273a"/>
+    </linearGradient>
+
+    <!-- Glow & Shadow Filters -->
+    <filter id="terminal-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+
+    <filter id="emerald-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Main Terminal Window Frame -->
+  <g filter="url(#terminal-shadow)">
+    <!-- Terminal Outer Rounded Box -->
+    <rect x="40" y="30" width="1120" height="620" rx="14" fill="url(#bg-grad)" stroke="#313244" stroke-width="1.5"/>
+
+    <!-- Terminal Header Bar -->
+    <path d="M 40 44 A 14 14 0 0 1 54 30 L 1146 30 A 14 14 0 0 1 1160 44 L 1160 76 L 40 76 Z" fill="url(#header-grad)" stroke="#313244" stroke-width="1.5"/>
+
+    <!-- macOS Window Control Dots -->
+    <circle cx="72" cy="53" r="6.5" fill="#ed8796" stroke="#ee99a0" stroke-width="0.5"/>
+    <circle cx="94" cy="53" r="6.5" fill="#eed49f" stroke="#f5a97f" stroke-width="0.5"/>
+    <circle cx="116" cy="53" r="6.5" fill="#a6da95" stroke="#8bd5ca" stroke-width="0.5"/>
+
+    <!-- Terminal Title -->
+    <text x="600" y="58" fill="#a5adcb" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0.5">apex scan --dry-run · Apex Radar Engine v1.0.0</text>
+
+    <!-- Terminal Status Badge -->
+    <rect x="1030" y="43" width="105" height="20" rx="4" fill="#182a24" stroke="#2d5e4a" stroke-width="1"/>
+    <circle cx="1042" cy="53" r="3.5" fill="#a6da95"/>
+    <text x="1052" y="57" fill="#a6da95" font-size="11" font-weight="600">LIVE COCKPIT</text>
+  </g>
+
+  <!-- Terminal Content Lines -->
+  <g transform="translate(75, 115)" font-size="14" line-height="1.6">
+    <!-- Command Prompt 1 -->
+    <text x="0" y="0">
+      <tspan fill="#c6a0f6" font-weight="700">apex</tspan>
+      <tspan fill="#cad3f5"> on </tspan>
+      <tspan fill="#8aadf4" font-weight="600">main</tspan>
+      <tspan fill="#eed49f"> [$]</tspan>
+      <tspan fill="#8bd5ca"> apex scan --dry-run</tspan>
+    </text>
+
+    <!-- Ingestion Pipeline Output -->
+    <text x="0" y="32" fill="#6e738d">[18:24:02] </text>
+    <text x="90" y="32" fill="#8aadf4" font-weight="600">INFO</text>
+    <text x="140" y="32" fill="#cad3f5">Ingesting live ATS boards: Greenhouse, Lever, Ashby, Workable (14 feeds)</text>
+
+    <text x="0" y="58" fill="#6e738d">[18:24:03] </text>
+    <text x="90" y="58" fill="#a6da95" font-weight="600">GATER</text>
+    <text x="140" y="58" fill="#cad3f5">Processed 134 open postings · </text>
+    <text x="360" y="58" fill="#ed8796">89 dropped (junior/lowball)</text>
+    <text x="560" y="58" fill="#cad3f5">· </text>
+    <text x="575" y="58" fill="#a6da95">45 passed B2B criteria</text>
+
+    <text x="0" y="84" fill="#6e738d">[18:24:04] </text>
+    <text x="90" y="84" fill="#c6a0f6" font-weight="600">EVAL</text>
+    <text x="140" y="84" fill="#cad3f5">Scoring against Candidate Profile: </text>
+    <text x="390" y="84" fill="#f5bde6" font-weight="600">AI Delivery Director &amp; Fractional CISO</text>
+
+    <!-- Results Table Header Box -->
+    <rect x="0" y="112" width="1050" height="28" rx="4" fill="#24273a"/>
+    <text x="16" y="131" fill="#8aadf4" font-size="12" font-weight="700">STATUS</text>
+    <text x="120" y="131" fill="#8aadf4" font-size="12" font-weight="700">TIER</text>
+    <text x="210" y="131" fill="#8aadf4" font-size="12" font-weight="700">FIT SCORE</text>
+    <text x="330" y="131" fill="#8aadf4" font-size="12" font-weight="700">ROLE &amp; CLIENT</text>
+    <text x="680" y="131" fill="#8aadf4" font-size="12" font-weight="700">RATE / TJM</text>
+    <text x="880" y="131" fill="#8aadf4" font-size="12" font-weight="700">ACTION</text>
+
+    <!-- Row 1: High Yield Tier A -->
+    <rect x="0" y="146" width="1050" height="42" rx="4" fill="#1e1e2e" stroke="#2d5e4a" stroke-width="1"/>
+    <circle cx="28" cy="167" r="5" fill="#a6da95"/>
+    <rect x="110" y="156" width="60" height="22" rx="4" fill="#182a24"/>
+    <text x="124" y="172" fill="#a6da95" font-size="12" font-weight="700">TIER A</text>
+    <text x="235" y="173" fill="#a6da95" font-size="14" font-weight="700">96 / 100</text>
+    <text x="330" y="165" fill="#cad3f5" font-size="13" font-weight="600">Interim AI Platform Lead</text>
+    <text x="330" y="180" fill="#6e738d" font-size="11">Fintech Tier-1 · Remote (Zurich / London)</text>
+    <text x="680" y="172" fill="#eed49f" font-size="14" font-weight="700">€1,450 / day</text>
+    <text x="880" y="172" fill="#8bd5ca" font-size="12" font-weight="600">[Strike Pack Ready]</text>
+
+    <!-- Row 2: High Yield Tier A -->
+    <rect x="0" y="194" width="1050" height="42" rx="4" fill="#1e1e2e" stroke="#2d5e4a" stroke-width="1"/>
+    <circle cx="28" cy="215" r="5" fill="#a6da95"/>
+    <rect x="110" y="204" width="60" height="22" rx="4" fill="#182a24"/>
+    <text x="124" y="220" fill="#a6da95" font-size="12" font-weight="700">TIER A</text>
+    <text x="235" y="221" fill="#a6da95" font-size="14" font-weight="700">92 / 100</text>
+    <text x="330" y="213" fill="#cad3f5" font-size="13" font-weight="600">Fractional CISO &amp; Governance Advisor</text>
+    <text x="330" y="228" fill="#6e738d" font-size="11">Enterprise Healthcare SaaS · Outside IR35</text>
+    <text x="680" y="220" fill="#eed49f" font-size="14" font-weight="700">£1,200 / day</text>
+    <text x="880" y="220" fill="#8bd5ca" font-size="12" font-weight="600">[Strike Pack Ready]</text>
+
+    <!-- Row 3: Tier B -->
+    <rect x="0" y="242" width="1050" height="42" rx="4" fill="#181825" stroke="#313244" stroke-width="0.75"/>
+    <circle cx="28" cy="263" r="5" fill="#f5a97f"/>
+    <rect x="110" y="252" width="60" height="22" rx="4" fill="#2d221c"/>
+    <text x="124" y="268" fill="#f5a97f" font-size="12" font-weight="700">TIER B</text>
+    <text x="235" y="269" fill="#f5a97f" font-size="14" font-weight="700">84 / 100</text>
+    <text x="330" y="261" fill="#cad3f5" font-size="13" font-weight="600">Staff AI Systems &amp; LLMOps Architect</text>
+    <text x="330" y="276" fill="#6e738d" font-size="11">Cloud Infrastructure Scaleup · Remote EU</text>
+    <text x="680" y="268" fill="#eed49f" font-size="14" font-weight="700">€950 / day</text>
+    <text x="880" y="268" fill="#a5adcb" font-size="12">[Queued Review]</text>
+
+    <!-- Summary Metrics Card -->
+    <g transform="translate(0, 310)">
+      <rect x="0" y="0" width="1050" height="130" rx="8" fill="#181825" stroke="#313244" stroke-width="1"/>
+
+      <!-- Metric 1 -->
+      <text x="30" y="32" fill="#8aadf4" font-size="12" font-weight="600">SCAN METRICS</text>
+      <text x="30" y="65" fill="#cad3f5" font-size="24" font-weight="700">134</text>
+      <text x="30" y="85" fill="#6e738d" font-size="11">Total Feed Ingestions</text>
+      <text x="30" y="105" fill="#a6da95" font-size="11">14 ATS APIs Queried</text>
+
+      <line x1="240" y1="20" x2="240" y2="110" stroke="#313244" stroke-width="1"/>
+
+      <!-- Metric 2 -->
+      <text x="270" y="32" fill="#8aadf4" font-size="12" font-weight="600">HIGH-YIELD SURFACED</text>
+      <text x="270" y="65" fill="#a6da95" font-size="24" font-weight="700">12 Leads</text>
+      <text x="270" y="85" fill="#6e738d" font-size="11">Fit Score &gt;= 85% &amp; Rate &gt;= €700</text>
+      <text x="270" y="105" fill="#eed49f" font-size="11">Avg Rate: €1,180 / day</text>
+
+      <line x1="510" y1="20" x2="510" y2="110" stroke="#313244" stroke-width="1"/>
+
+      <!-- Metric 3 -->
+      <text x="540" y="32" fill="#8aadf4" font-size="12" font-weight="600">PROPOSAL SPEED</text>
+      <text x="540" y="65" fill="#f5bde6" font-size="24" font-weight="700">&lt; 1.8s</text>
+      <text x="540" y="85" fill="#6e738d" font-size="11">4-Part Strike Pack Generation</text>
+      <text x="540" y="105" fill="#8bd5ca" font-size="11">Zero Hallucinations</text>
+
+      <line x1="780" y1="20" x2="780" y2="110" stroke="#313244" stroke-width="1"/>
+
+      <!-- Metric 4 -->
+      <text x="810" y="32" fill="#8aadf4" font-size="12" font-weight="600">PRIVACY ARCHITECTURE</text>
+      <text x="810" y="65" fill="#a6da95" font-size="24" font-weight="700">100%</text>
+      <text x="810" y="85" fill="#6e738d" font-size="11">Local-First SQLite Engine</text>
+      <text x="810" y="105" fill="#8bd5ca" font-size="11">0 Outbound Tracking / Leaks</text>
+    </g>
+
+    <!-- Bottom Command Prompt Hint -->
+    <g transform="translate(0, 465)">
+      <text x="0" y="0">
+        <tspan fill="#a6da95">✔</tspan>
+        <tspan fill="#cad3f5"> Cockpit listening at </tspan>
+        <tspan fill="#8aadf4" font-weight="600">http://localhost:8080</tspan>
+        <tspan fill="#6e738d"> · Press </tspan>
+        <tspan fill="#eed49f" font-weight="700">[P]</tspan>
+        <tspan fill="#6e738d"> to probe any job URL</tspan>
+      </text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,57 @@
+name: Daily Apex Radar Scan & Push
+
+on:
+  schedule:
+    # Run every morning at 07:00 UTC (08:00 CET)
+    - cron: '0 7 * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+
+permissions:
+  contents: write
+
+jobs:
+  radar-sync:
+    name: Automated Radar Sync
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run Live Radar Scan & Push Telegram Alerts
+        env:
+          PYTHONPATH: .
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MIN_HIGH_YIELD_RATE_EUR: 700
+          TIER_A_SCORE_THRESHOLD: 85
+        run: |
+          apex scan --no-dry-run
+
+      - name: Upload Scanned Radar Database Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-database
+          path: data/radar.db
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Commit & push updated radar database (if on tracked branch)
+        continue-on-error: true
+        run: |
+          git config user.name "Apex Radar Bot"
+          git config user.email "bot@remote-ai-radar.local"
+          git add -f data/radar.db 2>/dev/null || true
+          git commit -m "chore(radar): automated daily lead synchronization [skip ci]" || echo "No DB changes to commit"
+          git push || echo "Push skipped"

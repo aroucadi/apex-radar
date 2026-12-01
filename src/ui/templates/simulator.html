@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Radar // Rate Simulator &amp; Yield Analytics</title>
+  <meta name="description" content="Financial Modeling & Margin Defense for High-Ticket B2B Remote Contracts.">
+  
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#D94E28',
+            'success': '#1B5E4A',
+            'warning': '#A16207',
+            'light-primary': '#AB2E07',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#FFE8E0',
+            'light-on-primary-container': '#611300',
+            'light-secondary': '#1B5E4A',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#D8EFE6',
+            'light-on-secondary-container': '#0B3B2D',
+            'light-tertiary': '#005A87',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#DCEEF8',
+            'light-on-tertiary-container': '#00344F',
+            'light-background': '#F5F2EB',
+            'light-on-background': '#1A1916',
+            'light-surface': '#F5F2EB',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#FAF8F3',
+            'light-surface-container': '#EFECE3',
+            'light-on-surface': '#1A1916',
+            'light-surface-variant': '#E6E1D6',
+            'light-on-surface-variant': '#524E46',
+            'light-outline': '#787267',
+            'light-outline-variant': '#D4CEC2',
+          },
+          borderRadius: {
+            'xs': '2px',
+            'sm': '4px',
+            'DEFAULT': '4px',
+            'md': '6px',
+            'lg': '8px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'display': ['"Faustina"', 'serif'],
+            'headline': ['"Faustina"', 'serif'],
+            'title': ['"Poppins"', 'sans-serif'],
+            'body': ['"Poppins"', 'sans-serif'],
+            'mono': ['"Red Hat Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-metric': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Faustina:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .drafting-ground {
+      background-color: #F5F2EB;
+      background-image: radial-gradient(#D4CEC2 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col drafting-ground">
+
+    <!-- STICKY INSTRUMENT HEADER -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded-sm bg-light-on-surface text-light-surface flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"></circle>
+              <line x1="12" y1="2" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <circle cx="16.5" cy="7.5" r="1.75" fill="#D94E28" stroke="none"></circle>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-headline-md text-light-on-surface tracking-tight">Apex Radar</span>
+              <span class="font-mono text-label-sm text-light-on-surface-variant">// RATE &amp; YIELD ANALYTICS</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              Target: <strong class="font-semibold text-light-on-surface">Alaa Eddine Roucadi</strong> · B2B Remote Contracts
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="flex flex-col items-end pr-gutter-md border-r border-light-outline-variant">
+            <span class="font-mono text-label-sm text-light-on-surface-variant uppercase">Gross Pipeline</span>
+            <span class="font-mono text-title-md tabular-nums text-light-primary font-bold">€{{ "{:,.0f}".format(stats.pipeline_potential_eur or 1420000) }}</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <a href="/" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span class="font-body text-label-lg font-semibold">Back to Terminal</span>
+            </a>
+            <a href="/calibration" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface rounded-sm border border-light-outline-variant hover:border-light-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+              <span class="font-body text-label-lg font-semibold">Calibration</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Page Masthead -->
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm text-light-primary uppercase font-semibold">Financial Modeling &amp; Margin Defense</span>
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance font-bold">
+          B2B Rate Simulator &amp; Pipeline Yield
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+          Model daily TJM rates, billable utilization, and regional benchmark spreads across active European, UK, and GCC remote mandates.
+        </p>
+      </section>
+
+      <!-- Interactive Simulator + Live Readout Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-gutter-lg items-stretch">
+        <!-- Controls Panel -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-lg shadow-sm">
+          <header class="pb-gutter-sm border-b border-light-outline-variant flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface font-bold">Parameters</h2>
+            <span class="font-mono text-label-sm text-light-secondary font-bold">EUR BASE</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="rate-slider" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Daily Target Rate (TJM)</label>
+                <span id="rate-val" class="font-mono text-label-sm tabular-nums text-light-primary font-bold">€920/d</span>
+              </div>
+              <input id="rate-slider" type="range" min="600" max="1500" step="10" value="920" class="w-full accent-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="days-slider" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Billable Days / Month</label>
+                <span id="days-val" class="font-mono text-label-sm tabular-nums text-light-on-surface font-bold">20 days</span>
+              </div>
+              <input id="days-slider" type="range" min="12" max="22" step="1" value="20" class="w-full accent-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="months-slider" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Mandate Horizon</label>
+                <span id="months-val" class="font-mono text-label-sm tabular-nums text-light-on-surface font-bold">6 months</span>
+              </div>
+              <input id="months-slider" type="range" min="3" max="18" step="1" value="6" class="w-full accent-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="margin-slider" class="font-mono text-label-sm text-light-on-surface-variant font-medium">Effective Net Retention</label>
+                <span id="margin-val" class="font-mono text-label-sm tabular-nums text-light-secondary font-bold">72%</span>
+              </div>
+              <input id="margin-slider" type="range" min="50" max="90" step="1" value="72" class="w-full accent-light-secondary">
+            </div>
+          </div>
+
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap gap-gutter-xs">
+            <button type="button" data-preset="750" class="preset-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-label-sm text-light-on-surface hover:border-light-on-surface">Floor €750</button>
+            <button type="button" data-preset="920" class="preset-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-container border border-light-primary font-mono text-label-sm text-light-on-primary-container font-bold">Target €920</button>
+            <button type="button" data-preset="1100" class="preset-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-label-sm text-light-on-surface hover:border-light-on-surface">GCC €1,100</button>
+          </div>
+        </article>
+
+        <!-- Output Telemetry Cards -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-sm shadow-sm">
+              <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-medium">Monthly Gross</span>
+              <p id="out-monthly" class="font-mono text-mono-metric tabular-nums text-light-on-surface font-bold">€18,400</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Invoiced monthly B2B</span>
+            </article>
+
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-sm shadow-sm">
+              <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-medium">Horizon Gross</span>
+              <p id="out-horizon" class="font-mono text-mono-metric tabular-nums text-light-primary font-bold">€110,400</p>
+              <span id="out-days-total" class="font-body text-body-sm text-light-on-surface-variant">120 billable days</span>
+            </article>
+
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-sm shadow-sm">
+              <span class="font-mono text-label-sm text-light-on-surface-variant uppercase font-medium">Est. Net Retained</span>
+              <p id="out-net" class="font-mono text-mono-metric tabular-nums text-light-secondary font-bold">€79,488</p>
+              <span class="font-body text-body-sm text-light-secondary font-medium">Post-corporate overhead</span>
+            </article>
+          </div>
+
+          <!-- Regional Rate Benchmark Table -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md flex-1 shadow-sm">
+            <header class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+              <h2 class="font-headline text-headline-md text-light-on-surface font-bold">Regional Mandate Yield Benchmarks</h2>
+              <span class="font-mono text-label-sm text-light-on-surface-variant font-bold">{{ stats.total_active_contracts }} ACTIVE SIGNALS</span>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant">
+                    <th class="py-gutter-sm font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Corridor</th>
+                    <th class="py-gutter-sm font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Active Leads</th>
+                    <th class="py-gutter-sm font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Median TJM</th>
+                    <th class="py-gutter-sm font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Top Quartile</th>
+                    <th class="py-gutter-sm font-mono text-label-sm text-light-on-surface-variant uppercase font-semibold">Tier-A Share</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant font-mono text-mono-sm">
+                  <tr>
+                    <td class="py-gutter-sm font-body text-title-sm text-light-on-surface font-medium">Europe &amp; UK (CET/GMT)</td>
+                    <td class="py-gutter-sm tabular-nums text-light-on-surface font-bold">{{ stats.europe_uk_count }}</td>
+                    <td class="py-gutter-sm tabular-nums text-light-on-surface font-bold">€850/d</td>
+                    <td class="py-gutter-sm tabular-nums text-light-primary font-bold">€950/d</td>
+                    <td class="py-gutter-sm tabular-nums text-light-secondary font-bold">62%</td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm font-body text-title-sm text-light-on-surface font-medium">GCC &amp; MENA (GST)</td>
+                    <td class="py-gutter-sm tabular-nums text-light-on-surface font-bold">{{ stats.gcc_mena_count }}</td>
+                    <td class="py-gutter-sm tabular-nums text-light-on-surface font-bold">€910/d</td>
+                    <td class="py-gutter-sm tabular-nums text-light-primary font-bold">€1,150/d</td>
+                    <td class="py-gutter-sm tabular-nums text-light-secondary font-bold">50%</td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm font-body text-title-sm text-light-on-surface font-medium">Global Async Remote</td>
+                    <td class="py-gutter-sm tabular-nums text-light-on-surface font-bold">{{ stats.global_count }}</td>
+                    <td class="py-gutter-sm tabular-nums text-light-on-surface font-bold">€740/d</td>
+                    <td class="py-gutter-sm tabular-nums text-light-primary font-bold">€820/d</td>
+                    <td class="py-gutter-sm tabular-nums text-light-secondary font-bold">50%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    window.telemetry = window.telemetry || {
+      track: function (eventName, properties) {
+        try {
+          fetch('/api/telemetry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: eventName, properties: properties || {} })
+          }).catch(() => {});
+        } catch (_) {}
+      }
+    };
+    telemetry.track('onboarding_step_completed', { step_name: 'simulator_viewed' });
+
+    (function () {
+      const r = document.getElementById('rate-slider');
+      const d = document.getElementById('days-slider');
+      const m = document.getElementById('months-slider');
+      const n = document.getElementById('margin-slider');
+      const fmt = (v) => '€' + Math.round(v).toLocaleString('en-US');
+
+      function recalc() {
+        const rate = Number(r.value);
+        const days = Number(d.value);
+        const months = Number(m.value);
+        const netPct = Number(n.value) / 100;
+
+        document.getElementById('rate-val').textContent = `${fmt(rate)}/d`;
+        document.getElementById('days-val').textContent = `${days} days`;
+        document.getElementById('months-val').textContent = `${months} months`;
+        document.getElementById('margin-val').textContent = `${Math.round(netPct * 100)}%`;
+
+        const monthly = rate * days;
+        const horizon = monthly * months;
+        const net = horizon * netPct;
+
+        document.getElementById('out-monthly').textContent = fmt(monthly);
+        document.getElementById('out-horizon').textContent = fmt(horizon);
+        document.getElementById('out-days-total').textContent = `${days * months} billable days`;
+        document.getElementById('out-net').textContent = fmt(net);
+      }
+
+      [r, d, m, n].forEach((el) => el.addEventListener('input', () => {
+        recalc();
+        telemetry.track('onboarding_step_completed', { step_name: 'simulator_recalculated' });
+      }));
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          r.value = btn.dataset.preset;
+          recalc();
+          telemetry.track('onboarding_step_completed', { step_name: 'simulator_preset_applied' });
+        });
+      });
+
+      recalc();
+    })();
+  </script>
+
+</body>
+</html>

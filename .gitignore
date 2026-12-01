@@ -13,7 +13,9 @@ venv/
 env/
 .venv/
 
-# Local databases and cache
+# Evaluator reports and local harness links
+reports/
+.claude/
 data/*.db
 data/*.sqlite
 data/*.json

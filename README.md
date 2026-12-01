@@ -1,25 +1,25 @@
 <div align="center">
 
-# Apex Radar ⚡
+# Apex Radar
 
-<h4>Autonomous Mandate & Contract Intelligence Engine: Direct ATS Ingestion, Deterministic B2B Gating, Multi-Factor Scoring, and 4-Part Strike Proposals</h4>
+<h4>Autonomous Mandate &amp; Contract Intelligence Engine: Direct ATS Ingestion, Deterministic B2B Gating, Multi-Factor Scoring, and 4-Part Strike Proposals</h4>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python: 3.11 | 3.12 | 3.13](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
-[![NVIDIA SkillEvaluator](https://img.shields.io/badge/NVIDIA%20SkillEvaluator-Grade%20A%20100%2F100-76B900.svg)](.agents/skills/apex-radar/)
-[![Tests](https://img.shields.io/badge/Tests-134%20Passed-brightgreen.svg)](tests/)
-[![Security: Clean](https://img.shields.io/badge/Security-0%20Issues%20%7C%20Safe-brightgreen.svg)](SECURITY.md)
-[![Privacy: Local-First](https://img.shields.io/badge/Privacy-100%25%20Local%20SQLite-orange.svg)](src/storage/)
-[![Stars](https://img.shields.io/github/stars/aroucadi/apex-radar?style=flat)](https://github.com/aroucadi/apex-radar/stargazers)
-[![Forks](https://img.shields.io/github/forks/aroucadi/apex-radar?style=flat)](https://github.com/aroucadi/apex-radar/network/members)
+<p>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg?style=flat-square" alt="Python 3.11+" /></a>
+  <a href="./tests/"><img src="https://img.shields.io/badge/CI%20Build-Passing%20(134%20Tests)-brightgreen.svg?style=flat-square" alt="CI Status" /></a>
+  <a href="./.agents/skills/apex-radar/"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator-Grade%20A%20%C2%B7%20100%2F100-76B900.svg?style=flat-square" alt="NVIDIA SkillEvaluator" /></a>
+  <a href="https://github.com/aroucadi/apex-radar/releases/latest"><img src="https://img.shields.io/badge/Release-v1.0.0-blue.svg?style=flat-square" alt="Release v1.0.0" /></a>
+</p>
 
-<p align="center">
-  <a href="#-30-second-quickstart">Get Started</a> •
-  <a href="#-how-it-works">How It Works</a> •
-  <a href="#-flagship-agent-skill-nvidia-certified">Flagship Agent Skill</a> •
-  <a href="#-3-ways-to-use-apex-radar">3 Ways to Use</a> •
-  <a href="#-benchmarking--differentiators">Differentiators</a> •
-  <a href="#-frequently-asked-questions-faq">FAQ</a> •
+<p>
+  <a href="#-30-second-quickstart">Quickstart</a> &middot;
+  <a href="#-how-it-works">Architecture</a> &middot;
+  <a href="#-flagship-agent-skill-nvidia-certified">Agent Skill</a> &middot;
+  <a href="#-capabilities--trigger-to-output-matrix">Capabilities</a> &middot;
+  <a href="#-3-ways-to-use-apex-radar">Usage Modes</a> &middot;
+  <a href="#-benchmarking--differentiators">Differentiators</a> &middot;
+  <a href="#-configuration--environment-variables">Configuration</a> &middot;
   <a href="#-governance--community">Governance</a>
 </p>
 
@@ -27,16 +27,22 @@
 
 ---
 
-> **Tired of sifting through thousands of lowball job listings?**  
-> **Apex Radar** is an autonomous, self-hosted engine that pulls high-paying contracts & executive mandates (€700–€2,000/day | $10k–$30k/month) directly from enterprise ATS endpoints (Greenhouse, Lever, Ashby), matches them against your resume, and generates ready-to-send executive proposals in seconds.
+<p align="center">
+  <img src="assets/terminal-preview.svg" alt="Apex Radar Terminal &amp; Cockpit Preview" width="100%" />
+</p>
+
+---
+
+> **Tired of sifting through thousands of lowball job listings and recruiter spam?**  
+> **Apex Radar** is an autonomous, self-hosted engine that pulls high-paying contracts &amp; executive mandates (€700–€2,000/day | $10k–$30k/month) directly from enterprise ATS endpoints (Greenhouse, Lever, Ashby, Workable), matches them against your profile, and generates ready-to-send executive proposals in seconds.
 
 ---
 
 ## ⚡ 30-Second Quickstart
 
-You don't need to configure cloud accounts or set up databases. Launch in one command:
+Launch the engine and local web cockpit in a single command with zero cloud dependencies:
 
-### 1. One-Line Installers
+### 1. One-Line Automated Installers
 ```bash
 # macOS & Linux
 curl -fsSL https://raw.githubusercontent.com/aroucadi/apex-radar/main/install.sh | bash
@@ -45,17 +51,33 @@ curl -fsSL https://raw.githubusercontent.com/aroucadi/apex-radar/main/install.sh
 iwr -useb https://raw.githubusercontent.com/aroucadi/apex-radar/main/install.ps1 | iex
 ```
 
-### 2. Manual Clone & Launch
+### 2. Manual Clone & Instant Launch
 ```bash
 git clone https://github.com/aroucadi/apex-radar.git && cd apex-radar && python quickstart.py
 ```
 
-`quickstart.py` automatically installs dependencies, initializes your local database, seeds demo mandates, and opens the Cockpit at **http://localhost:8080** in your browser.
+`quickstart.py` automatically installs dependencies, initializes your local database, seeds demo mandates, and opens the Cockpit at **http://localhost:8080** in your default browser.
 
-*Prefer Docker?*
+> [!TIP]
+> **Zero API Keys Required for Local Operation**: Apex Radar includes a built-in heuristic and regex engine that normalizes rates, parses contracts, and filters noise **100% offline with zero external API keys**. Adding `GEMINI_API_KEY` in `.env` is entirely optional.
+
+<details>
+<summary><strong>Alternative deployment methods (Docker, pip / editable install)</strong></summary>
+
+#### Docker Container
 ```bash
 docker run -d -p 8080:8080 -e STORAGE_BACKEND=sqlite ghcr.io/aroucadi/apex-radar:latest
 ```
+
+#### Python Virtualenv (Direct CLI)
+```bash
+python -m venv .venv
+# Activate: source .venv/bin/activate (Linux/macOS) or .venv\Scripts\activate (Windows)
+pip install -e .
+apex scan --dry-run
+```
+
+</details>
 
 ---
 
@@ -63,11 +85,11 @@ docker run -d -p 8080:8080 -e STORAGE_BACKEND=sqlite ghcr.io/aroucadi/apex-radar
 
 ```mermaid
 flowchart LR
-    A["📄 Your Resume / Profile<br/>(PDF or Text)"] --> D["🧠 Matcher & Dynamic Scorer"]
-    B["🌐 14 Enterprise ATS Feeds<br/>(Greenhouse, Lever, Ashby)"] --> C["🛡️ B2B Gater<br/>(Drops junior & low-pay)"]
+    A["📄 Candidate Profile<br/>(PDF or Text)"] --> D["🧠 Matcher & Dynamic Scorer"]
+    B["🌐 14 Enterprise ATS Feeds<br/>(Greenhouse, Lever, Ashby)"] --> C["🛡️ B2B Rate Gater<br/>(Drops junior & low-pay)"]
     C --> D
-    D --> E["📊 Interactive Web Cockpit<br/>(Sorted by Fit Score & Day Rate)"]
-    E --> F["⚡ 4-Part Strike Proposal<br/>(Hooks, Levers, Rate Terms, Questions)"]
+    D --> E["📊 Interactive Web Cockpit<br/>(Sorted by Fit & Day Rate)"]
+    E --> F["⚡ 4-Part Strike Proposal<br/>(Hooks, Levers, Terms, Questions)"]
 ```
 
 ---
@@ -76,7 +98,7 @@ flowchart LR
 
 Apex Radar includes an official, certified agent skill under [`.agents/skills/apex-radar`](.agents/skills/apex-radar/SKILL.md) conforming strictly to the **Open Agent Skills Standard** (`agentskills.io`).
 
-Audited by **NVIDIA SkillEvaluator** (`v1.3.1`) with static security scanning via **SkillSpector**, **Gitleaks**, and **Bandit**:
+Audited and verified by **NVIDIA SkillEvaluator** (`v1.3.1`) with static security scanning via **SkillSpector**, **Gitleaks**, and **Bandit**:
 
 ```text
 ╭─ NVIDIA SkillEvaluator · Tier 1 Validation Results ──────────────────────────────────────────╮
@@ -89,7 +111,7 @@ Audited by **NVIDIA SkillEvaluator** (`v1.3.1`) with static security scanning vi
 ╰─────────────────────────────────────────────────────────────────────── 12 of 12 Checks Passed ╯
 ```
 
-### Agent Harness Compatibility
+### Agent Harness Compatibility Matrix
 | Harness | Loading Status | Interaction Pattern |
 | :--- | :--- | :--- |
 | **Google Antigravity** | ✅ Native | Automated background scans, Telegram alerts, dynamic scoring |
@@ -99,6 +121,18 @@ Audited by **NVIDIA SkillEvaluator** (`v1.3.1`) with static security scanning vi
 | **OpenClaw** | ✅ Supported | Sandboxed rate gating and ATS board ingestion |
 | **OpenCode** | ✅ Supported | Direct skill caching and CLI execution |
 | **Pi** | ✅ Supported | Project skill trust verification |
+
+---
+
+## 📋 Capabilities & Trigger-to-Output Matrix
+
+| Trigger / User Intent | Command / Skill Prompt | Gating & Scoring Action | Deterministic Output |
+| :--- | :--- | :--- | :--- |
+| **Scan all ATS boards** | `apex scan` | Queries Greenhouse, Lever, Ashby, Workable APIs | Normalized leads stored in SQLite |
+| **Inspect lead metrics** | `apex stats` | Computes portfolio distributions | Total leads, Tier A/B breakdown, average day rate |
+| **Filter high-yield (€700+)** | `apex list --high-yield` | Applies `MIN_HIGH_YIELD_RATE_EUR` threshold | Scannable terminal table of qualified contracts |
+| **Probe external job link** | `apex probe --url <url>` | Runs DOM-free content reduction (85% stripped) | Extracted rate, contract type, and client entity |
+| **Draft Strike Proposal** | Cockpit UI / Skill | Executes 4-Part Strike Pack synthesis | Tailored InMail hook, rate justification, questions |
 
 ---
 
@@ -124,7 +158,7 @@ Open **`http://localhost:8080`**:
 Found an external link?
 - Press **<kbd>P</kbd>** in the Web Cockpit or run `apex probe --url <url>`.
 - Cleans page with DOM-free content reduction (strips 85% HTML bloat).
-- Extracts daily compensation & contract status in sub-2 seconds.
+- Extracts daily compensation &amp; contract status in sub-2 seconds.
 
 </td>
 <td width="33%">
@@ -161,6 +195,40 @@ apex probe --url "https://..."
 
 ---
 
+## ⚙️ Configuration & Environment Variables
+
+Apex Radar works immediately with zero configuration out of the box. For customized thresholds or external dispatches, copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+<details>
+<summary><strong>Environment Variables &amp; Threshold Reference</strong></summary>
+
+| Variable | Required | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `RADAR_DB_PATH` | No | `data/radar.db` | Path to local SQLite storage file |
+| `MIN_HIGH_YIELD_RATE_EUR` | No | `700` | Minimum daily rate threshold for high-yield classification |
+| `TIER_A_SCORE_THRESHOLD` | No | `85` | Match fit score threshold for Tier A contract status (0–100) |
+| `TIER_B_SCORE_THRESHOLD` | No | `70` | Match fit score threshold for Tier B contract status (0–100) |
+| `CACHE_DIR` | No | `data/cache` | Directory for cached ATS raw responses and payloads |
+| `GEMINI_API_KEY` | No | — | Optional Google Gemini key for deep proposal reasoning |
+| `TELEGRAM_BOT_TOKEN` | No | — | Optional bot token for automated Tier A contract alerts |
+| `TELEGRAM_CHAT_ID` | No | — | Optional destination chat ID for contract notifications |
+
+</details>
+
+---
+
+## 🔒 Privacy, Security & Token Transparency
+
+- **Local Storage Architecture**: All resumes, extracted postings, and score logs reside strictly inside `data/radar.db` on your local filesystem. No telemetry or analytics are collected.
+- **Zero Token Cost Default**: Baseline rate normalization, B2B gating, and heuristic scoring run 100% locally with zero LLM tokens and zero API costs.
+- **Scandboxed Permissions**: The skill requests minimal scoped execution rights (`allowed-tools: "Bash(python3:*) Read"`) and makes outbound network calls solely to public ATS job board endpoints.
+
+---
+
 ## ❓ Frequently Asked Questions (FAQ)
 
 <details>
@@ -168,11 +236,11 @@ apex probe --url "https://..."
 
 **No.** While the engine was originally inspired by AI engineering mandates, it classifies and scores roles across **all technical and leadership professions**:
 - Software Engineering (Backend, Frontend, Fullstack, Cloud, Python, Java, Go, Rust)
-- DevOps, Platform & Kubernetes
-- Cybersecurity, SecOps & Fractional CISO
-- Technical Delivery, Agile Coaching & Program Management
-- Finance, IT Audit & SOX Compliance
-- AI, Machine Learning & Data Engineering
+- DevOps, Platform &amp; Kubernetes
+- Cybersecurity, SecOps &amp; Fractional CISO
+- Technical Delivery, Agile Coaching &amp; Program Management
+- Finance, IT Audit &amp; SOX Compliance
+- AI, Machine Learning &amp; Data Engineering
 </details>
 
 <details>
@@ -210,7 +278,7 @@ Apex Radar adheres to standard enterprise open-source repository governance:
 
 <div align="center">
 
-**Apex Radar** is crafted for elite independent consultants, fractional executives, and autonomous AI agents.  
-⭐ **Star us on GitHub** if you find this tool valuable!
+**Apex Radar** is free, open-source software released under the [MIT License](LICENSE).  
+Built for independent consultants, fractional executives, and autonomous AI agents.
 
 </div>

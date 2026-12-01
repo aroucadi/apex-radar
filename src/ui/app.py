@@ -582,15 +582,21 @@ async def api_dispatch_telegram(posting_id: str, payload: dict[str, Any] = Body(
 
     dispatcher = TelegramDispatcher()
     eval_dict = lead_dict.get("evaluation") or {}
+    fit_score = lead_dict.get("fit_score") if lead_dict.get("fit_score") is not None else 75
+    tier = lead_dict.get("tier") or "Tier-A"
+    target_persona = lead_dict.get("target_persona") or "Delivery Lead"
+    matched_strengths = lead_dict.get("matched_strengths") or ["Delivery", "Agile"]
+    outreach_hook = lead_dict.get("outreach_hook") or "Ready to deliver."
+
     evaluation = MatchEvaluation(
         evaluation_id=f"eval_{posting_id[:16]}",
         posting_id=posting_id,
-        fit_score=lead_dict.get("fit_score", 75),
-        tier=lead_dict.get("tier", "Tier-A"),
-        target_persona=lead_dict.get("target_persona", "Delivery Lead"),
-        matched_strengths=lead_dict.get("matched_strengths", ["Delivery", "Agile"]),
-        concerns_or_gaps=eval_dict.get("concerns_or_gaps", []),
-        outreach_hook=lead_dict.get("outreach_hook", ""),
+        fit_score=fit_score,
+        tier=tier,
+        target_persona=target_persona,
+        matched_strengths=matched_strengths,
+        concerns_or_gaps=eval_dict.get("concerns_or_gaps") or [],
+        outreach_hook=outreach_hook,
     )
     comp = Compensation(
         currency="EUR",

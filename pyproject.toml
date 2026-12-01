@@ -53,3 +53,7 @@ apex-radar = "src.cli:app"
 Homepage = "https://github.com/aroucadi/apex-radar"
 Repository = "https://github.com/aroucadi/apex-radar"
 Issues = "https://github.com/aroucadi/apex-radar/issues"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

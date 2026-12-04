@@ -1,29 +1,25 @@
-<div align="center">
+![apex-radar banner](assets/banner-v2.svg)
 
-# Apex Radar
+# apex-radar
 
-<h4>Autonomous Mandate &amp; Contract Intelligence Engine: Direct ATS Ingestion, Deterministic B2B Gating, Multi-Factor Scoring, and 4-Part Strike Proposals</h4>
+> Autonomous contract intelligence scanning European markets for senior consulting & advisory mandates. · **12 SOURCES** · 24/7 RUNTIME · **€1200+ TJM FOCUS** · EUROPEAN CONTRACT SCAN · DAILY RATE FILTER.
 
-<p>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT" /></a>
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg?style=flat-square" alt="Python 3.11+" /></a>
-  <a href="./tests/"><img src="https://img.shields.io/badge/CI%20Build-Passing%20(134%20Tests)-brightgreen.svg?style=flat-square" alt="CI Status" /></a>
-  <a href="./.agents/skills/apex-radar/"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator-Grade%20A%20%C2%B7%20100%2F100-76B900.svg?style=flat-square" alt="NVIDIA SkillEvaluator" /></a>
-  <a href="https://github.com/aroucadi/apex-radar/releases/latest"><img src="https://img.shields.io/badge/Release-v1.0.0-blue.svg?style=flat-square" alt="Release v1.0.0" /></a>
+Built by **[Alaa Eddine Roucadi](https://www.linkedin.com/in/aroucadi/)** — Enterprise Transformation & Agentic Delivery Systems.
+
+<p align="center">
+  <a href="https://github.com/aroucadi/apex-radar/actions">
+    <img src="https://img.shields.io/badge/CI-Passing-10b981?style=flat-square" alt="CI" />
+  </a>
+  <a href="https://github.com/aroucadi/apex-radar/releases">
+    <img src="https://img.shields.io/badge/Release-v1.2.0-38bdf8?style=flat-square" alt="Release" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-f6b44b?style=flat-square" alt="License" />
+  </a>
+  <a href="https://github.com/aroucadi/apex-radar">
+    <img src="https://img.shields.io/badge/Harnesses-Antigravity%20%7C%20Claude%20%7C%20Codex-brightgreen?style=flat-square" alt="Harnesses" />
+  </a>
 </p>
-
-<p>
-  <a href="#-30-second-quickstart">Quickstart</a> &middot;
-  <a href="#-how-it-works">Architecture</a> &middot;
-  <a href="#-flagship-agent-skill-nvidia-certified">Agent Skill</a> &middot;
-  <a href="#-capabilities--trigger-to-output-matrix">Capabilities</a> &middot;
-  <a href="#-3-ways-to-use-apex-radar">Usage Modes</a> &middot;
-  <a href="#-benchmarking--differentiators">Differentiators</a> &middot;
-  <a href="#-configuration--environment-variables">Configuration</a> &middot;
-  <a href="#-governance--community">Governance</a>
-</p>
-
-</div>
 
 ---
 
@@ -275,10 +271,3 @@ Apex Radar adheres to standard enterprise open-source repository governance:
 - **[License](LICENSE)**: Released under the permissive **MIT License**.
 
 ---
-
-<div align="center">
-
-**Apex Radar** is free, open-source software released under the [MIT License](LICENSE).  
-Built for independent consultants, fractional executives, and autonomous AI agents.
-
-</div>
